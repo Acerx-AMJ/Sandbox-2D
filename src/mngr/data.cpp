@@ -1,4 +1,5 @@
 #include "mngr/data.hpp"
+#include "mngr/log.hpp"
 #include "objs/item.hpp"
 #include "objs/map.hpp"
 #include "SRU/assets.hpp"
@@ -10,34 +11,34 @@
 // data functions
 
 void loadData() {
-   printf("Reading all config files...\n");
+   log(INFO, "Reading all config files...\n");
    std::vector<Header> blockHeaders = getHeadersFromConfig("assets/config/blocks.txt", "#", "[", "]", '=');
    std::vector<Header> liquidHeaders = getHeadersFromConfig("assets/config/liquids.txt", "#", "[", "]", '=');
    std::vector<Header> furnitureHeaders = getHeadersFromConfig("assets/config/furniture.txt", "#", "[", "]", '=');
    std::vector<Header> itemHeaders = getHeadersFromConfig("assets/config/items.txt", "#", "[", "]", '=');
    std::vector<Header> dropHeaders = getHeadersFromConfig("assets/config/drop_tables.txt", "#", "[", "]", '=');
 
-   printf("Sizing all containers...\n");
+   log(INFO, "Sizing all containers...\n");
    reserveBlockContainers(blockHeaders.size());
    reserveLiquidContainers(liquidHeaders.size());
    reserveFurnitureContainers(furnitureHeaders.size());
    reserveItemContainers(itemHeaders.size());
    reserveDropTableContainers(dropHeaders.size());
 
-   printf("Running pre-pass for all files...\n");
+   log(INFO, "Running pre-pass for all files...\n");
    loadPrepass(blockHeaders, liquidHeaders, furnitureHeaders, itemHeaders, dropHeaders);
 
-   printf("Loading block data from 'assets/config/blocks.txt'...\n");
+   log(INFO, "Loading block data from 'assets/config/blocks.txt'...\n");
    loadBlockData(blockHeaders);
-   printf("Loading liquid data from 'assets/config/liquids.txt'...\n");
+   log(INFO, "Loading liquid data from 'assets/config/liquids.txt'...\n");
    loadLiquidData(liquidHeaders);
-   printf("Loading furniture data from 'assets/config/furniture.txt'...\n");
+   log(INFO, "Loading furniture data from 'assets/config/furniture.txt'...\n");
    loadFurnitureData(furnitureHeaders);
-   printf("Loading item data from 'assets/config/items.txt'...\n");
+   log(INFO, "Loading item data from 'assets/config/items.txt'...\n");
    loadItemData(itemHeaders);
-   printf("Loading drop table data from 'assets/config/drop_tables.txt'...\n");
+   log(INFO, "Loading drop table data from 'assets/config/drop_tables.txt'...\n");
    loadDropTableData(dropHeaders);
-   printf("Loading done!\n");
+   log(INFO, "Loading done!\n");
 }
 
 void loadPrepass(std::vector<Header> &blockHeaders, std::vector<Header> &liquidHeaders, std::vector<Header> &furnitureHeaders, std::vector<Header> &itemHeaders, std::vector<Header> &dropHeaders) {
@@ -79,7 +80,7 @@ void loadBlockData(std::vector<Header> &headers) {
          }
          else if (field == "drop_table") {
             if (!isDropTableNameValid(value)) {
-               printf("loadBlockData: Drop table '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadBlockData: Drop table '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.dropTable = getDropTableIdFromName(value);
@@ -95,14 +96,14 @@ void loadBlockData(std::vector<Header> &headers) {
          }
          else if (field == "tool_type") {
             if (!isToolTypeValid(value)) {
-               printf("loadBlockData: Tool type '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadBlockData: Tool type '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.toolType = getToolTypeFromString(value);
          }
          else if (field == "drop_table_wall") {
             if (!isDropTableNameValid(value)) {
-               printf("loadBlockData: Drop table '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadBlockData: Drop table '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.wallDropTable = getDropTableIdFromName(value);
@@ -118,7 +119,7 @@ void loadBlockData(std::vector<Header> &headers) {
          }
          else if (field == "tool_type_wall") {
             if (!isToolTypeValid(value)) {
-               printf("loadBlockData: Tool type '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadBlockData: Tool type '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.wallToolType = getToolTypeFromString(value);
@@ -127,7 +128,7 @@ void loadBlockData(std::vector<Header> &headers) {
             std::vector<std::string> attributes = getArrayValue(value);
             for (std::string &attribute: attributes) {
                if (!isBlockTypeValid(attribute)) {
-                  printf("loadBlockData: Invalid block attribute '%s'.\n", attribute.c_str());
+                  log(WARNING, "loadBlockData: Invalid block attribute '%s'.\n", attribute.c_str());
                   continue;
                }
                data.attributes = data.attributes | getBlockTypeFromString(attribute);
@@ -135,13 +136,13 @@ void loadBlockData(std::vector<Header> &headers) {
          }
          else if (field == "dirt_grass_opposite") {
             if (!isBlockNameValid(value)) {
-               printf("loadBlockData: Dirt/Grass opposite (block) '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadBlockData: Dirt/Grass opposite (block) '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.dirtGrassOpposite = getBlockIdFromName(value);
          }
          else {
-            printf("loadBlockData: Invalid field '%s'.\n", field.c_str());
+            log(WARNING, "loadBlockData: Invalid field '%s'.\n", field.c_str());
          }
       }
 
@@ -192,19 +193,19 @@ void loadLiquidData(std::vector<Header> &headers) {
             std::vector<Line> dictionary = getDictionaryValue(value, ',', '=');
             for (auto &[field, value]: dictionary) {
                if (!isBlockNameValid(value)) {
-                  printf("loadLiquidData: Block '%s' does not exist.\n", value.c_str());
+                  log(WARNING, "loadLiquidData: Block '%s' does not exist.\n", value.c_str());
                   continue;
                }
 
                if (!isLiquidNameValid(field)) {
-                  printf("loadLiquidData: Liquid '%s' does not exist.\n", field.c_str());
+                  log(WARNING, "loadLiquidData: Liquid '%s' does not exist.\n", field.c_str());
                   continue;
                }
                data.conversionTable[getLiquidIdFromName(field)] = getBlockIdFromName(value);
             }
          }
          else {
-            printf("loadLiquidData: Invalid field '%s'.\n", field.c_str());
+            log(WARNING, "loadLiquidData: Invalid field '%s'.\n", field.c_str());
          }
       }
 
@@ -233,7 +234,7 @@ void loadFurnitureData(std::vector<Header> &headers) {
          }
          else if (field == "type") {
             if (!isFurnitureTypeValid(value)) {
-               printf("loadFurnitureData: Invalid type '%s'.\n", value.c_str());
+               log(WARNING, "loadFurnitureData: Invalid type '%s'.\n", value.c_str());
                continue;
             }
             data.type = getFurnitureTypeFromString(value);
@@ -261,7 +262,7 @@ void loadFurnitureData(std::vector<Header> &headers) {
          }
          else if (field == "sapling_grows_into") {
             if (!isFurnitureNameValid(value)) {
-               printf("loadFurnitureData: No such furniture type '%s'.\n", value.c_str());
+               log(WARNING, "loadFurnitureData: No such furniture type '%s'.\n", value.c_str());
                continue;
             }
             data.saplingGrowsInto = getFurnitureIdFromName(value);
@@ -282,7 +283,7 @@ void loadFurnitureData(std::vector<Header> &headers) {
             std::vector<std::string> array = getArrayValue(value);
             for (std::string &soil: array) {
                if (!isBlockNameValid(soil)) {
-                  printf("loadFurnitureData: Block '%s' does not exist.\n", soil.c_str());
+                  log(WARNING, "loadFurnitureData: Block '%s' does not exist.\n", soil.c_str());
                   continue;
                }
                saplingSoils.push_back(getBlockIdFromName(soil));
@@ -292,7 +293,7 @@ void loadFurnitureData(std::vector<Header> &headers) {
             std::vector<std::string> array = getArrayValue(value);
             for (std::string &soil: array) {
                if (!isBlockNameValid(soil)) {
-                  printf("loadFurnitureData: Block '%s' does not exist.\n", soil.c_str());
+                  log(WARNING, "loadFurnitureData: Block '%s' does not exist.\n", soil.c_str());
                   continue;
                }
                treeSoils.push_back(getBlockIdFromName(soil));
@@ -300,7 +301,7 @@ void loadFurnitureData(std::vector<Header> &headers) {
          }
          else if (field == "drop_table") {
             if (!isDropTableNameValid(value)) {
-               printf("loadFurnitureData: Drop table '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadFurnitureData: Drop table '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.dropTable = getDropTableIdFromName(value);
@@ -316,13 +317,13 @@ void loadFurnitureData(std::vector<Header> &headers) {
          }
          else if (field == "tool_type") {
             if (!isToolTypeValid(value)) {
-               printf("loadFurnitureData: Tool type '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadFurnitureData: Tool type '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.toolType = getToolTypeFromString(value);
          }
          else {
-            printf("loadFurnitureData: Invalid field '%s'.\n", field.c_str());
+            log(WARNING, "loadFurnitureData: Invalid field '%s'.\n", field.c_str());
          }
       }
 
@@ -350,28 +351,28 @@ void loadItemData(std::vector<Header> &headers) {
          }
          else if (field == "block") {
             if (!isBlockNameValid(value)) {
-               printf("loadItemData: Block '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadItemData: Block '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.block = getBlockIdFromName(value);
          }
          else if (field == "wall") {
             if (!isBlockNameValid(value)) {
-               printf("loadItemData: Wall '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadItemData: Wall '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.wall = getBlockIdFromName(value);
          }
          else if (field == "furniture") {
             if (!isFurnitureNameValid(value)) {
-               printf("loadItemData: Furniture '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadItemData: Furniture '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.furniture = getFurnitureIdFromName(value);
          }
          else if (field == "liquid") {
             if (!isLiquidNameValid(value)) {
-               printf("loadItemData: Liquid '%s' does not exist.\n", value.c_str());
+               log(WARNING, "loadItemData: Liquid '%s' does not exist.\n", value.c_str());
                continue;
             }
             data.liquid = getLiquidIdFromName(value);
@@ -381,14 +382,14 @@ void loadItemData(std::vector<Header> &headers) {
          }
          else if (field == "action") {
             if (!isItemActionValid(value)) {
-               printf("loadItemData: Invalid action '%s'.\n", value.c_str());
+               log(WARNING, "loadItemData: Invalid action '%s'.\n", value.c_str());
                continue;
             }
             data.action = getItemActionTypeFromString(value);
          }
          else if (field == "tool_type") {
             if (!isToolTypeValid(value)) {
-               printf("loadItemData: Invalid tool type '%s'.\n", value.c_str());
+               log(WARNING, "loadItemData: Invalid tool type '%s'.\n", value.c_str());
                continue;
             }
             data.toolType = getToolTypeFromString(value);
@@ -401,12 +402,12 @@ void loadItemData(std::vector<Header> &headers) {
             data.toolBreakMultiplier = getFloatValue(value);
          }
          else {
-            printf("loadItemData: Invalid field '%s'.\n", field.c_str());
+            log(WARNING, "loadItemData: Invalid field '%s'.\n", field.c_str());
          }
       }
 
       if (data.action != ItemActionType::tool && data.toolType != ToolType::none) {
-         printf("loadItemData: Cannot change the action of a tool (%s).\n", header.name.c_str());
+         log(WARNING, "loadItemData: Cannot change the action of a tool (%s).\n", header.name.c_str());
          continue;
       }
 
@@ -429,11 +430,11 @@ void loadDropTableData(std::vector<Header> &headers) {
             for (auto &[item, values]: dictionary) {
                std::vector<std::string> array = clean(split(values, ';'));
                if (array.size() > 3) {
-                  printf("loadDropTableData: Too many values for drop table '%s=%s'.\n", item.c_str(), values.c_str());
+                  log(WARNING, "loadDropTableData: Too many values for drop table '%s=%s'.\n", item.c_str(), values.c_str());
                   continue;
                }
                if (!isItemNameValid(item)) {
-                  printf("loadDropTableData: Item '%s' does not exist.\n", item.c_str());
+                  log(WARNING, "loadDropTableData: Item '%s' does not exist.\n", item.c_str());
                   continue;
                }
                itemid_t id = getItemIdFromName(item);
@@ -444,7 +445,7 @@ void loadDropTableData(std::vector<Header> &headers) {
             }
          }
          else {
-            printf("loadDropTableData: Invalid field '%s'.\n", field.c_str());
+            log(WARNING, "loadDropTableData: Invalid field '%s'.\n", field.c_str());
          }
       }
       setDropTable(header.name, data);

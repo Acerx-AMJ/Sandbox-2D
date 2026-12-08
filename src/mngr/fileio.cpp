@@ -1,4 +1,5 @@
 #include "mngr/fileio.hpp"
+#include "mngr/log.hpp"
 #include "objs/console.hpp"
 #include "objs/inventory.hpp"
 #include "objs/map.hpp"
@@ -19,7 +20,7 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
    std::ofstream file (filename, std::ios::binary);
 
    if (!file.is_open()) {
-      printf("saveWorldData: Failed to save world '%s'.\n", filename.c_str());
+      log(ERROR, "saveWorldData: Failed to save world '%s'.\n", filename.c_str());
       return;
    }
 
@@ -201,7 +202,7 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
    auto end = std::chrono::steady_clock::now();
    file.close();
    size_t writeSize = std::filesystem::file_size(filename);
-   printf("Successfully wrote %zuB (%zuKB) to '%s'. Took %ldms.\n", writeSize, writeSize / 1000, filename.c_str(), std::chrono::duration_cast<std::chrono::milliseconds>(end - begin).count());
+   log(INFO, "Successfully wrote %zuB (%zuKB) to '%s'. Took %ldms.\n", writeSize, writeSize / 1000, filename.c_str(), std::chrono::duration_cast<std::chrono::milliseconds>(end - begin).count());
 }
 
 void loadWorldData(const std::string &name, Player &player, float &zoom, Map &map, Console &console, Inventory &inventory, std::vector<DroppedItem> &droppedItems) {
@@ -210,7 +211,7 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
    std::ifstream file (filename, std::ios::binary);
 
    if (!file.is_open()) {
-      printf("loadWorldData: Failed to load world '%s'.\n", filename.c_str());
+      log(ERROR, "loadWorldData: Failed to load world '%s'.\n", filename.c_str());
       return;
    }
 
@@ -350,7 +351,7 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
    auto end = std::chrono::steady_clock::now();
    file.close();
    size_t writeSize = std::filesystem::file_size(filename);
-   printf("Successfully read %zuB (%zuKB) from '%s'. Took %ldms.\n", writeSize, writeSize / 1000, filename.c_str(), std::chrono::duration_cast<std::chrono::milliseconds>(end - begin).count());
+   log(INFO, "Successfully read %zuB (%zuKB) from '%s'. Took %ldms.\n", writeSize, writeSize / 1000, filename.c_str(), std::chrono::duration_cast<std::chrono::milliseconds>(end - begin).count());
 }
 
 // delete a world
@@ -360,17 +361,17 @@ bool deleteWorld(const std::string &name) {
    uintmax_t deleteCount = std::filesystem::remove_all(filename);
 
    if (deleteCount > 0) {
-      printf("Successfully deleted world '%s' (%zuKB).\n", filename.c_str(), size / 1000);
+      log(INFO, "Successfully deleted world '%s' (%zuKB).\n", filename.c_str(), size / 1000);
       return true;
    }
-   printf("Failed to delete world '%s'.\n", filename.c_str());
+   log(ERROR, "Failed to delete world '%s'.\n", filename.c_str());
    return false;
 }
 
 int getFileVersion(const std::string &name) {
    std::ifstream file ("data/worlds/" + name + ".bin", std::ios::binary);
    if (!file.is_open()) {
-      printf("getFileVersion: Failed to load world 'data/worlds/%s.bin'.\n", name.c_str());
+      log(ERROR, "getFileVersion: Failed to load world 'data/worlds/%s.bin'.\n", name.c_str());
       return 0;
    }
 

@@ -393,7 +393,7 @@ void Player::updateAnimation() {
       }
 
       if (frameX != lastFrameX && (frameX == 4 || frameX == 11)) {
-         playSound("footstep", 0.7f);
+         playSound("footstep", randomFloat(0.8f, 1.2f), 0.7f);
       }
 
       walkTimer -= .04f;

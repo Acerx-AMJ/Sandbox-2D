@@ -89,6 +89,7 @@ sapling_grow_speed_min=30
 sapling_grow_speed_max=200
 sapling_soil=grass,dirt
 break_speed=0.3
+tool_type=pickaxe
 
 [palm_sapling]
 type=sapling
@@ -98,6 +99,7 @@ sapling_grow_speed_min=30
 sapling_grow_speed_max=200
 sapling_soil=sand
 break_speed=0.3
+tool_type=pickaxe
 
 [pine_sapling]
 type=sapling
@@ -107,6 +109,7 @@ sapling_grow_speed_min=30
 sapling_grow_speed_max=200
 sapling_soil=snow
 break_speed=0.3
+tool_type=pickaxe
 
 [jungle_sapling]
 type=sapling
@@ -116,6 +119,7 @@ sapling_grow_speed_min=30
 sapling_grow_speed_max=200
 sapling_soil=jungle_grass,mud
 break_speed=0.3
+tool_type=pickaxe
 
 [cactus_seed]
 type=sapling
@@ -125,6 +129,7 @@ sapling_grow_speed_min=45
 sapling_grow_speed_max=240
 sapling_soil=sand
 break_speed=0.3
+tool_type=pickaxe
 
 [table]
 type=table
@@ -132,6 +137,7 @@ size=3,2
 face_player=true
 drop_table=table
 break_speed=0.5
+tool_type=pickaxe
 
 [chair]
 type=chair
@@ -139,6 +145,7 @@ size=1,2
 face_player=true
 drop_table=chair
 break_speed=0.5
+tool_type=pickaxe
 
 [door]
 type=door
@@ -146,3 +153,4 @@ size=1,3
 face_player=true
 drop_table=door
 break_speed=0.5
+tool_type=pickaxe
