@@ -202,14 +202,14 @@ tool_power_required=true
 attributes=solid
 drop_table=gold_lump
 break_speed=2.6
-tool_power=1
+tool_power=2
 tool_power_required=true
 
 [mythril_ore]
 attributes=solid
 drop_table=mythril_lump
 break_speed=3.1
-tool_power=1
+tool_power=3
 tool_power_required=true
 
 [palm_planks]

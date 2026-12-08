@@ -12,6 +12,14 @@ enum class ItemActionType: unsigned char {
    placeWall,
    placeFurniture,
    placeLiquid,
+   tool
+};
+
+enum class ToolType: unsigned char {
+   none,
+   pickaxe,
+   axe,
+   hammer,
 };
 
 struct ItemData {
@@ -22,6 +30,9 @@ struct ItemData {
    furnitureid_t furniture = 0;
    liquidid_t liquid = 0;
    int stackSize = 9999;
+   int toolPower = 0;
+   float toolBreakMultiplier = 1.0f;
+   ToolType toolType = ToolType::none;
 };
 
 bool isItemActionValid(const std::string &action);
@@ -75,12 +86,6 @@ struct DroppedItem {
 };
 
 // drop data
-
-enum class ToolType: unsigned char {
-   pickaxe,
-   axe,
-   hammer,
-};
 
 struct Drop {
    Drop(itemid_t item, float dropChance, int dropMin, int dropMax)

@@ -4,6 +4,7 @@
 - add tools and fix tool config for drops
 - implement block replacing
 - player full state reset upon dying
+- logging system instead of printfs
 
 ### Furniture
 - Add furniture with chest logic.

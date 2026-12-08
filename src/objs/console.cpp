@@ -688,6 +688,15 @@ bool c_listitems(Console &console, std::vector<std::string> &args, GameState &st
       case ItemActionType::placeWall: type = "Wall"; break;
       case ItemActionType::placeFurniture: type = "Furniture"; break;
       case ItemActionType::placeLiquid: type = "Liquid"; break;
+      case ItemActionType::tool: {
+         switch (item.toolType) {
+         case ToolType::pickaxe: type = "Pickaxe"; break;
+         case ToolType::axe: type = "Axe"; break;
+         case ToolType::hammer: type = "Hammer"; break;
+         default: type = "Tool"; break;
+         }
+         break;
+      }
       default: type = "Material"; break;
       }
       console.output(TextFormat("%3zu: %s - %s", i, getItemNameFromId(i).c_str(), type), WHITE);

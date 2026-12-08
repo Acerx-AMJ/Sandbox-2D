@@ -386,9 +386,28 @@ void loadItemData(std::vector<Header> &headers) {
             }
             data.action = getItemActionTypeFromString(value);
          }
+         else if (field == "tool_type") {
+            if (!isToolTypeValid(value)) {
+               printf("loadItemData: Invalid tool type '%s'.\n", value.c_str());
+               continue;
+            }
+            data.toolType = getToolTypeFromString(value);
+            data.action = ItemActionType::tool;
+         }
+         else if (field == "tool_power") {
+            data.toolPower = getIntValue(value);
+         }
+         else if (field == "tool_break_multiplier") {
+            data.toolBreakMultiplier = getFloatValue(value);
+         }
          else {
             printf("loadItemData: Invalid field '%s'.\n", field.c_str());
          }
+      }
+
+      if (data.action != ItemActionType::tool && data.toolType != ToolType::none) {
+         printf("loadItemData: Cannot change the action of a tool (%s).\n", header.name.c_str());
+         continue;
       }
 
       if (!noTexture && data.texture.id == 0) {

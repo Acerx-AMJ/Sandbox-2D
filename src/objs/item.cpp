@@ -14,6 +14,7 @@ constexpr float droppedItemFloatSpeed  = 1.5f;
 constexpr float droppedItemFloatHeight = 0.25f;
 constexpr Vector2 droppedItemSize      = {0.8f, 0.8f};
 
+// do not add 'tool' to this map. That is an automatically assigned action
 static const std::unordered_map<std::string, ItemActionType> itemActionTypeStrings {{
    {"none", ItemActionType::none}, {"place_block", ItemActionType::placeBlock}, {"place_wall", ItemActionType::placeWall},
    {"place_furniture", ItemActionType::placeFurniture}, {"place_liquid", ItemActionType::placeLiquid}
