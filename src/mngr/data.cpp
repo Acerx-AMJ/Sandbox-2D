@@ -133,6 +133,13 @@ void loadBlockData(std::vector<Header> &headers) {
                data.attributes = data.attributes | getBlockTypeFromString(attribute);
             }
          }
+         else if (field == "dirt_grass_opposite") {
+            if (!isBlockNameValid(value)) {
+               printf("loadBlockData: Dirt/Grass opposite (block) '%s' does not exist.\n", value.c_str());
+               continue;
+            }
+            data.dirtGrassOpposite = getBlockIdFromName(value);
+         }
          else {
             printf("loadBlockData: Invalid field '%s'.\n", field.c_str());
          }

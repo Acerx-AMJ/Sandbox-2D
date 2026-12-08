@@ -58,6 +58,7 @@ struct BlockData {
    int wallToolPower = 0;
    bool wallToolPowerRequired = false;
    ToolType wallToolType = ToolType::hammer;
+   blockid_t dirtGrassOpposite = 0;
 };
 
 struct Block {

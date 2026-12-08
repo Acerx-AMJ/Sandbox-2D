@@ -12,6 +12,7 @@
 # tool_power_wall=NUMBER
 # tool_power_required_wall=true/false
 # tool_type_wall=pickaxe/axe/hammer
+# dirt_grass_opposite=NAME # for dirt/grass only. The opposite block that it gets replaced with when turning into grass/dirt
 
 [air]
 attributes=empty,translucent,flowable
@@ -19,11 +20,13 @@ texture=
 
 [grass]
 attributes=solid,grass
+dirt_grass_opposite=dirt
 drop_table=dirt
 break_speed=0.5
 
 [dirt]
 attributes=solid,dirt
+dirt_grass_opposite=grass
 drop_table=dirt
 break_speed=0.5
 drop_table_wall=dirt_wall
@@ -127,11 +130,13 @@ break_speed_wall=0.5
 
 [jungle_grass]
 attributes=solid,grass
+dirt_grass_opposite=mud
 drop_table=mud
 break_speed=0.5
 
 [mud]
 attributes=solid,dirt
+dirt_grass_opposite=jungle_grass
 drop_table=mud
 break_speed=0.5
 drop_table_wall=mud_wall

@@ -1,4 +1,4 @@
-Made by Acerxamj!
+Made by Daniel Vishnevsky!
 Thanks to Jhyde927 for making Windows builds!
 Thanks to DTChords for making SFX!
 Made with C++ and Raylib!
@@ -25,3 +25,4 @@ Hold shift while deleting worlds to batch delete!
 Now includes a stone pickaxe!
 Ctrl + Tab in game to cheat.
 Can't wait for the 3D version!
+Hint: you can mod the game by playing around in assets/config ;)

@@ -622,10 +622,13 @@ bool c_set(Console &console, std::vector<std::string> &args, GameState &state) {
 
    // print the real value since we aren't sure if the conversion from string actually succeeded
    switch (it->second.type) {
-   case VariableType::boolean:
-      *it->second.bvalue = getBoolValue(args[2]);
+   case VariableType::boolean: {
+      bool ok;
+      *it->second.bvalue = getBoolValue(args[2], &ok);
+      if (!ok) *it->second.bvalue = (getIntValue(args[2]) == 1); // allow 'set player.creative 1'
       console.output(TextFormat("set: set variable '%s' to '%s'.", args[1].c_str(), (*it->second.bvalue ? "true" : "false")));
       break;
+   }
    case VariableType::integer:
       *it->second.ivalue = getIntValue(args[2]);
       console.output(TextFormat("set: set variable '%s' to '%d'.", args[1].c_str(), *it->second.ivalue));
@@ -665,7 +668,7 @@ bool c_list(Console &console, std::vector<std::string> &args, GameState &state) 
       console.output(msg);
    }
    console.output("Scroll back with the scroll wheel to see more variables.", GRAY);
-   console.output("Changing these might result in crashes or unrecoverable worlds. Use at your own risk.", GRAY);
+   console.output("Changing some of these might result in crashes or unrecoverable worlds. Use at your own risk.", GRAY);
    return true;
 }
 

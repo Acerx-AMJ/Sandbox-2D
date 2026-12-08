@@ -440,12 +440,7 @@ void GameState::updateGrassPhysics(int x, int y) {
    if (block.value >= block.value2) {
       block.value = 0;
       block.value2 = 0;
-
-      // This might be a tripping point in the future, when more dirt and
-      // grass is added. I don't care though, I don't want to create a map
-      // here, which'll also be a tripping point. Just define grass exactly
-      // before dirt in objs/map.cpp, please.
-      map.setBlock(x, y, block.id + 1);
+      map.setBlock(x, y, getBlockData(block.id).dirtGrassOpposite);
    }
 }
 
@@ -463,10 +458,7 @@ void GameState::updateDirtPhysics(int x, int y) {
    if (block.value >= block.value2) {
       block.value = 0;
       block.value2 = 0;
-   
-      // Same as before. Just define grass exactly before dirt, so IDs
-      // match right
-      map.setBlock(x, y, block.id - 1);
+      map.setBlock(x, y, getBlockData(block.id).dirtGrassOpposite);
    }
 }
 
