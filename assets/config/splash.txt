@@ -23,6 +23,7 @@ Over 150 commits on Github!
 Make sure to star the repository on Github!
 Hold shift while deleting worlds to batch delete!
 Now includes a stone pickaxe!
-Ctrl + Tab in game to cheat.
+Press ~ or ` in game to cheat.
 Can't wait for the 3D version!
 Hint: you can mod the game by playing around in assets/config ;)
+give sandbox2d 1

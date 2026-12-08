@@ -34,7 +34,7 @@ The game is a WIP, so stay tuned for new features! Currently it includes;
 - ESC - Toggle pause screen
 - MINUS - zoom in
 - EQUAL - zoom out
-- CTRL+TAB - open console
+- GRAVE - open console
 
 - F11 - toggle fullscreen
 

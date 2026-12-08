@@ -68,6 +68,7 @@ bool c_help(Console &console, std::vector<std::string> &args, GameState&) {
    console.output("give [NAME] [COUNT] - give specified item to the player.");
    console.output("set [VAR] [VALUE] - set VAR to VALUE.");
    console.output("list - list all variables.");
+   console.output("listitems - list all items in game.");
    console.output("cinv - clear the inventory.");
    console.output("tp [X] [Y] - teleport player to the given coordinates.");
    console.output("spawnpoint [X] [Y] - set player spawn point to the given coordinates.");
@@ -573,28 +574,31 @@ bool c_give(Console &console, std::vector<std::string> &args, GameState &state) 
    Item item;
    item.count = 1;
 
-   try {
-      if (isItemNameValid(args[1])) {
-         item.id = getItemIdFromName(args[1]);
-      }
-      else {
-         console.output("give: invalid first argument, expected valid item name.", RED);
+   if (isItemNameValid(args[1])) {
+      item.id = getItemIdFromName(args[1]);
+   }
+   else {
+      bool ok;
+      item.id = getIntValue(args[1], &ok);
+      if (!ok || item.id <= 0 || item.id >= getItemCount()) {
+         console.output("give: invalid first argument, expected valid item name or ID.", RED);
          return false;
       }
-
-      if (args.size() == 3) {
-         item.count = stoi(args[2]);
-      }
-
-      if (item.count > getItemData(item.id).stackSize) {
-         console.output("give: invalid second argument, count exceeded stack size. Defaulting to stack size.", RED);
-         item.count = getItemData(item.id).stackSize;
-      }
-   } catch (...) {
-      console.output("give: expected second argument to be number.", RED);
-      return false;
    }
 
+   if (args.size() == 3) {
+      bool ok;
+      item.count = getIntValue(args[2], &ok);
+      if (!ok) {
+         console.output("give: expected second argument to be number.", RED);
+         return false;
+      }
+   }
+
+   if (item.count > getItemData(item.id).stackSize) {
+      console.output("give: invalid second argument, count exceeded stack size. Defaulting to stack size.", RED);
+      item.count = getItemData(item.id).stackSize;
+   }
    console.output(TextFormat("give: gave %d of '%s'.", item.count, args[1].c_str()));
    state.inventory.placeItemOrDrop(item);
    return true;
@@ -672,6 +676,27 @@ bool c_list(Console &console, std::vector<std::string> &args, GameState &state) 
    return true;
 }
 
+bool c_listitems(Console &console, std::vector<std::string> &args, GameState &state) {
+   console.output("Items:", GRAY);
+   size_t itemCount = getItemCount();
+   for (size_t i = 1; i < itemCount; ++i) {
+      const ItemData &item = getItemData(i);
+      const char *type;
+
+      switch (item.action) {
+      case ItemActionType::placeBlock: type = "Block"; break;
+      case ItemActionType::placeWall: type = "Wall"; break;
+      case ItemActionType::placeFurniture: type = "Furniture"; break;
+      case ItemActionType::placeLiquid: type = "Liquid"; break;
+      default: type = "Material"; break;
+      }
+      console.output(TextFormat("%3zu: %s - %s", i, getItemNameFromId(i).c_str(), type), WHITE);
+   }
+   console.output("Scroll back with the scroll wheel to see more items.", GRAY);
+   console.output("Get them with the 'give NAME/ID COUNT' command.", GRAY);
+   return true;
+}
+
 // command map
 
 using Command = bool(*)(Console&, std::vector<std::string>&, GameState&);
@@ -679,7 +704,7 @@ static inline const std::unordered_map<std::string, Command> commands {
    {"help", c_help}, {"echo", c_echo}, {"tp", c_tp}, {"spawnpoint", c_spawnpoint}, {"pos", c_pos}, {"clear", c_clear},
    {"cinv", c_cinv}, {"exit", c_exit}, {"hp", c_hp}, {"maxhp", c_maxhp}, {"kill", c_kill}, {"time", c_time}, {"hist", c_hist},
    {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew}, {"fillw", c_fillw}, {"placeq", c_placeq},
-   {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list},
+   {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list}, {"listitems", c_listitems}
 };
 
 // init
@@ -799,6 +824,11 @@ void Console::output(const std::string &string, Color color) {
 // Update
 
 void Console::update(float dt, GameState &state) {
+   if (ignoreCharsForThisFrame) {
+      ignoreCharsForThisFrame = false;
+      return;
+   }
+
    bool wastyping = input.typing;
    input.update(dt);
 

@@ -161,8 +161,9 @@ void GameState::updatePlaying() {
 
    // Console
    setInputBlocking(false);
-   if (IsKeyDown(KEY_LEFT_CONTROL) && isKeyPressed(KEY_TAB)) {
+   if (isKeyPressed(KEY_GRAVE)) {
       console.input.typing = !console.input.typing;
+      console.ignoreCharsForThisFrame = true;
    }
    console.update(dt, *this);
 
