@@ -19,7 +19,7 @@ Trash items in the inventory by holding down CTRL and clicking!
 Generating World 'Dizzy Canyons'... Wait... what?
 TODO: fix this.
 Code is open-source on Github!
-Over 150 commits on Github!
+Over 300 commits on Github!
 Make sure to star the repository on Github!
 Hold shift while deleting worlds to batch delete!
 Now includes a stone pickaxe!
@@ -27,3 +27,4 @@ Press ~ or ` in game to cheat.
 Can't wait for the 3D version!
 Hint: you can mod the game by playing around in assets/config ;)
 give sandbox2d 1
+Since November 8th 2025
