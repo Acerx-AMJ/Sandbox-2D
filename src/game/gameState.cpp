@@ -229,29 +229,44 @@ void GameState::updatePlaying() {
       }
    }
    else if (actionPossible && isMouseDownOutsideUI(MOUSE_BUTTON_LEFT)) {
+      const ItemData &item = (inventory.anyItemSelected() ? inventory.getSelectedItem() : ItemData{});
       const Block &block = map.getBlock(mouseX, mouseY);
       bool breakingFurniture = (block.tile == TileType::ghost);
       bool breakingWall = (!breakingFurniture && map.isNotSolid(mouseX, mouseY));
       float breakSpeed = 0.0f;
-      
+
+      ToolType breakTool = ToolType::none;
+      int breakPower = 0;
+      bool breakPowerRequired = false;
+
       if (breakingFurniture) {
          FurnitureData &data = getFurnitureData(block.id);
          breakSpeed = data.breakSpeed;
+         breakTool = data.toolType;
+         breakPowerRequired = data.toolPowerRequired;
+         breakPower = data.toolPower;
       }
       else if (breakingWall) {
          BlockData &data = getBlockData(map.getWall(mouseX, mouseY).id);
          breakSpeed = data.wallBreakSpeed;
+         breakTool = data.toolType;
+         breakPowerRequired = data.toolPowerRequired;
+         breakPower = data.toolPower;
       }
       else {
          BlockData &data = getBlockData(block.id);
          breakSpeed = data.breakSpeed;
+         breakTool = data.toolType;
+         breakPowerRequired = data.toolPowerRequired;
+         breakPower = data.toolPower;
       }
 
-      if (mouseX != player.lastBreakingX || mouseY != player.lastBreakingY || breakingFurniture != player.breakingFurniture || breakingWall != player.breakingWall) {
+      bool optimalTool = (breakTool == item.toolType && (!breakPowerRequired || (breakPowerRequired && item.toolPower >= breakPower))) || breakPower == 0;
+      if (!optimalTool || mouseX != player.lastBreakingX || mouseY != player.lastBreakingY || breakingFurniture != player.breakingFurniture || breakingWall != player.breakingWall) {
          player.breakTime = 0.0f;
       }
 
-      player.breakTime += realDt;
+      player.breakTime += (optimalTool ? realDt * item.toolBreakMultiplier : realDt);
       player.breakSpeed = breakSpeed;
       player.lastBreakingX = mouseX;
       player.lastBreakingY = mouseY;
@@ -259,7 +274,7 @@ void GameState::updatePlaying() {
       player.breakingWall = breakingWall;
       player.breakingBlock = true;
 
-      if (player.breakTime >= breakSpeed) {
+      if (player.breakTime >= breakSpeed && optimalTool) {
          if (breakingFurniture) {
             pushDropTable(getFurnitureData(block.id).dropTable);
             map.furniture[block.ghostId].destroy(map);
@@ -272,6 +287,9 @@ void GameState::updatePlaying() {
             pushDropTable(getBlockData(block.id).dropTable);
             map.deleteBlockWithoutDeletingLiquids(mouseX, mouseY);
          }
+      }
+
+      if (player.breakTime >= breakSpeed) {
          player.breakTime = 0.0f;
       }
    }
