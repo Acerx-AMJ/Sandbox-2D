@@ -3,6 +3,8 @@
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
 #include "SRU/random.hpp"
+#include <SRU/render.hpp>
+#include <SRU/util.hpp>
 #include <raymath.h>
 
 // Player's keybinds shouldn't overlap with any other keybinds in GameState. It
@@ -444,22 +446,28 @@ void Player::placeBlock() {
 // render functions
 
 void Player::render(float accumulator) const {
-   Texture2D &texture = getTexture("player");
+   const Texture2D &texture = getTexture("player");
    const Vector2 drawPos = Vector2Lerp(previousPosition, position, accumulator / fixedUpdateDT);
+   const Color drawColor = (timeSinceLastDamage <= 0.3f ? RED : WHITE);
+   const float flippedFrameX = (flipX ? -playerFrameSizeX : playerFrameSizeX);
 
-   DrawTexturePro(texture, {frameX * playerFrameSizeX, 0.f, (flipX ? -playerFrameSizeX : playerFrameSizeX), playerFrameSizeY}, {drawPos.x, drawPos.y, playerSize.x, playerSize.y}, {0, 0}, 0, (timeSinceLastDamage <= 0.3f ? RED : WHITE));
-   DrawTexturePro(texture, {playerFrameSizeX * (breakingBlock || placedBlockAnimation ? 16 + breakAnimation : frameX), playerFrameSizeY, (flipX ? -playerFrameSizeX : playerFrameSizeX), playerFrameSizeY}, {drawPos.x, drawPos.y, playerSize.x, playerSize.y}, {0, 0}, 0, (timeSinceLastDamage <= 0.3f ? RED : WHITE));
+   // render the player
+   drawTexture(texture, drawPos, playerSize, TOP_LEFT, drawColor, {frameX * playerFrameSizeX, 0.f, flippedFrameX, playerFrameSizeY});
+   drawTexture(texture, drawPos, playerSize, TOP_LEFT, drawColor, {playerFrameSizeX * (breakingBlock || placedBlockAnimation ? 16 + breakAnimation : frameX), playerFrameSizeY, flippedFrameX, playerFrameSizeY});
 
-   // Hard-coded tool animation 
-   // if (breakingBlock && itemTexture) {
-   //    if (breakAnimation == 0) {
-   //       DrawTexturePro(*itemTexture, {0, 0, (float)itemTexture->width, (float)itemTexture->height}, {drawPos.x + ((flipX ? 12.0f : 13.0f) / 8.0f) - flipX, drawPos.y + (5.5f / 8.0f), 1.0f, 1.0f}, {1.0f, 1.0f}, 45.0f, WHITE);
-   //    } else if (breakAnimation == 1) {
-   //       DrawTexturePro(*itemTexture, {0, 0, (float)itemTexture->width, (float)itemTexture->height}, {drawPos.x + ((flipX ? 15.0f : 10.0f) / 8.0f) - flipX, drawPos.y + (8.0f / 8.0f) - flipX, 1.0f, 1.0f}, {(float)!flipX, 1.0f}, (flipX ? 90.0f : 0.0f), WHITE);
-   //    } else {
-   //       DrawTexturePro(*itemTexture, {0, 0, (float)itemTexture->width, (float)itemTexture->height}, {drawPos.x + ((flipX ? 20.0f : 7.0f) / 8.0f) - flipX, drawPos.y + (16.0f / 8.0f) - (flipX * 0.7f), 1.0f, 1.0f}, {(float)!flipX, 1.0f}, (flipX ? 135.0f : -45.0f), WHITE);
-   //    }
-   // }
+   constexpr static Vector2 toolOffsets[] = {
+      {13.0f / 8, 5.5f / 8},
+      {10.0f / 8, 8.0f / 8},
+      {7.0f / 8, 16.0f / 8},
+   };
+
+   if ((placedBlockAnimation || breakingBlock) && IsTextureValid(itemTexture)) {
+      const float flip = (flipX ? -1.0f : 1.0f);
+      const float toolSize = (holdingTool ? 1.33f : 1.0f);
+      const float toolOffset = (holdingTool ? -1.4f : -1.75f);
+      const Vector2 toolPos = drawPos + toolOffsets[breakAnimation] * V2(flip, 1.0f);
+      drawTexture(itemTexture, toolPos, V2(toolSize), V2(flipX ? toolOffset : 1.0f, 1.0f), WHITE, R4(0, 0, flip * itemTexture.width, itemTexture.height));
+   }
 }
 
 // Getter functions

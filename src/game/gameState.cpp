@@ -202,7 +202,9 @@ void GameState::updatePlaying() {
       inventory.pickItem(blockId, wallId, furnitureId, liquidId);
    }
    else if (actionPossible && isMouseDownOutsideUI(MOUSE_BUTTON_RIGHT) && inventory.anyItemSelected() && player.canPlaceBlock) {
-      ItemData &data = inventory.getSelectedItem();
+      const ItemData &data = inventory.getSelectedItem();
+      player.itemTexture = data.texture;
+      player.holdingTool = (data.toolType != ToolType::none);
 
       if (data.action == ItemActionType::placeBlock && map.isNotSolid(mouseX, mouseY) && map.blockNear(mouseX, mouseY)) {
          map.setBlock(mouseX, mouseY, data.block);
@@ -261,7 +263,10 @@ void GameState::updatePlaying() {
          breakPower = data.toolPower;
       }
 
+      player.itemTexture = item.texture;
+      player.holdingTool = (item.toolType != ToolType::none);
       bool optimalTool = (breakTool == item.toolType && (!breakPowerRequired || (breakPowerRequired && item.toolPower >= breakPower))) || breakPower == 0;
+
       if (!optimalTool || mouseX != player.lastBreakingX || mouseY != player.lastBreakingY || breakingFurniture != player.breakingFurniture || breakingWall != player.breakingWall) {
          player.breakTime = 0.0f;
       }
