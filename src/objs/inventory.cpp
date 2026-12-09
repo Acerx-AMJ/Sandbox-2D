@@ -340,7 +340,7 @@ void Inventory::renderFrame(Font font, float fontSize, Vector2 position, Vector2
 
    if (i < inventoryWidth || externalSlot) {
       Vector2 textPosition = position - size / 3.0f;
-      drawText(font, textPosition, (i == trashSlot ? "BIN" : TextFormat("%d", i)), fontSize);
+      drawText(font, textPosition, (i == trashSlot ? "BIN" : TextFormat("%d", i + 1)), fontSize);
    }
 }
 
