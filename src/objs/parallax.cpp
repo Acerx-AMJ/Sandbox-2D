@@ -141,7 +141,7 @@ void drawBackground(float bgSpeed, float fgSpeed, float daySpeed) {
          star.size.x = star.size.y = randomFloat(starSizeMin.x, starSizeMax.x);
          
          star.position = {randomFloat(0.0f, 1.0f), randomFloat(0.0f, 0.5f)};
-         star.frameX = randomInt(0, 3);
+         star.frameX = randomInt(0, 7);
       }
    }
 
