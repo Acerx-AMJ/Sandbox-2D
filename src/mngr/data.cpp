@@ -401,6 +401,9 @@ void loadItemData(std::vector<Header> &headers) {
          else if (field == "tool_break_multiplier") {
             data.toolBreakMultiplier = getFloatValue(value);
          }
+         else if (field == "action_size_multiplier") {
+            data.actionSizeMultiplier = getFloatValue(value);
+         }
          else {
             log(WARNING, "loadItemData: Invalid field '%s'.\n", field.c_str());
          }

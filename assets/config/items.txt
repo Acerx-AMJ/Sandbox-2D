@@ -7,6 +7,7 @@
 # furniture=FURNITURE_NAME # furniture to place
 # liquid=LIQUID_NAME # liquid to place
 # stack_size=NUMBER # stack size of the item. by default is 9999
+# action_size_multiplier=NUMBER # how much bigger the item is when used (default is 1)
 # tool_type=TYPE # pickaxe, axe, hammer
 # tool_power=NUMBER # tool power defines which blocks it can destroy
 # tool_break_multiplier=NUMBER # how much faster does it break things than using bare hands
@@ -213,6 +214,7 @@ action=none
 action=place_furniture
 furniture=sapling
 texture=sapling_item
+action_size_multiplier=2
 
 [cactus_seed]
 action=place_furniture
@@ -222,15 +224,18 @@ texture=cactus_seed_item
 [table]
 action=place_furniture
 furniture=table
+action_size_multiplier=3
 
 [chair]
 action=place_furniture
 furniture=chair
+action_size_multiplier=2
 
 [door]
 action=place_furniture
 furniture=door
 texture=door_item
+action_size_multiplier=3
 
 [water_bucket]
 action=place_liquid
@@ -275,16 +280,19 @@ texture=jungle_planks
 action=place_furniture
 furniture=palm_sapling
 texture=palm_sapling_item
+action_size_multiplier=2
 
 [pine_sapling]
 action=place_furniture
 furniture=pine_sapling
 texture=pine_sapling_item
+action_size_multiplier=2
 
 [jungle_sapling]
 action=place_furniture
 furniture=jungle_sapling
 texture=jungle_sapling_item
+action_size_multiplier=2
 
 [wooden_pickaxe]
 texture=wooden_pickaxe
@@ -292,6 +300,7 @@ tool_type=pickaxe
 tool_power=1
 tool_break_multiplier=1.1
 stack_size=1
+action_size_multiplier=1.4
 
 [stone_pickaxe]
 texture=stone_pickaxe
@@ -299,6 +308,7 @@ tool_type=pickaxe
 tool_power=1
 tool_break_multiplier=1.3
 stack_size=1
+action_size_multiplier=1.4
 
 [iron_pickaxe]
 texture=iron_pickaxe
@@ -306,6 +316,7 @@ tool_type=pickaxe
 tool_power=2
 tool_break_multiplier=1.7
 stack_size=1
+action_size_multiplier=1.4
 
 [gold_pickaxe]
 texture=gold_pickaxe
@@ -313,6 +324,7 @@ tool_type=pickaxe
 tool_power=3
 tool_break_multiplier=2.1
 stack_size=1
+action_size_multiplier=1.4
 
 [mythril_pickaxe]
 texture=mythril_pickaxe
@@ -320,3 +332,4 @@ tool_type=pickaxe
 tool_power=4
 tool_break_multiplier=2.5
 stack_size=1
+action_size_multiplier=1.4

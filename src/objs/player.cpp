@@ -464,7 +464,7 @@ void Player::render(float accumulator) const {
 
    if ((placedBlockAnimation || breakingBlock) && isItemIdValid(itemTexture)) {
       const float flip = (flipX ? -1.0f : 1.0f);
-      const Vector2 toolSize = getItemSize(itemTexture, V2(holdingTool ? 1.33f : 1.0f));
+      const Vector2 toolSize = getItemSize(itemTexture, V2(getItemData(itemTexture).actionSizeMultiplier));
       const Vector3 tool = toolData[breakAnimation];
       const Vector2 toolPos = {drawPos.x + playerSize.x * 0.5f + tool.x * flip, drawPos.y + tool.y};
       const Texture toolTexture = getItemTexture(itemTexture);

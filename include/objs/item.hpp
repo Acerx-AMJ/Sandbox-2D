@@ -32,6 +32,7 @@ struct ItemData {
    int stackSize = 9999;
    int toolPower = 0;
    float toolBreakMultiplier = 1.0f;
+   float actionSizeMultiplier = 1.0f;
    ToolType toolType = ToolType::none;
 };
 
