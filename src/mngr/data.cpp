@@ -2,6 +2,7 @@
 #include "mngr/log.hpp"
 #include "objs/item.hpp"
 #include "objs/map.hpp"
+#include "objs/recipes.hpp"
 #include "SRU/assets.hpp"
 #include <SRU/file.hpp>
 #include "SRU/particles.hpp"
@@ -17,6 +18,7 @@ void loadData() {
    std::vector<Header> furnitureHeaders = getHeadersFromConfig("assets/config/furniture.txt", "#", "[", "]", '=');
    std::vector<Header> itemHeaders = getHeadersFromConfig("assets/config/items.txt", "#", "[", "]", '=');
    std::vector<Header> dropHeaders = getHeadersFromConfig("assets/config/drop_tables.txt", "#", "[", "]", '=');
+   std::vector<Header> recipeHeaders = getHeadersFromConfig("assets/config/recipes.txt", "#", "[", "]", '=');
 
    log(INFO, "Sizing all containers...\n");
    reserveBlockContainers(blockHeaders.size());
@@ -24,9 +26,10 @@ void loadData() {
    reserveFurnitureContainers(furnitureHeaders.size());
    reserveItemContainers(itemHeaders.size());
    reserveDropTableContainers(dropHeaders.size());
+   reserveRecipeContainers(recipeHeaders.size());
 
    log(INFO, "Running pre-pass for all files...\n");
-   loadPrepass(blockHeaders, liquidHeaders, furnitureHeaders, itemHeaders, dropHeaders);
+   loadPrepass(blockHeaders, liquidHeaders, furnitureHeaders, itemHeaders, dropHeaders, recipeHeaders);
 
    log(INFO, "Loading block data from 'assets/config/blocks.txt'...\n");
    loadBlockData(blockHeaders);
@@ -38,10 +41,12 @@ void loadData() {
    loadItemData(itemHeaders);
    log(INFO, "Loading drop table data from 'assets/config/drop_tables.txt'...\n");
    loadDropTableData(dropHeaders);
+   log(INFO, "Loading recipe data from 'assets/config/recipes.txt'...\n");
+   loadRecipeData(recipeHeaders);
    log(INFO, "Loading done!\n");
 }
 
-void loadPrepass(std::vector<Header> &blockHeaders, std::vector<Header> &liquidHeaders, std::vector<Header> &furnitureHeaders, std::vector<Header> &itemHeaders, std::vector<Header> &dropHeaders) {
+void loadPrepass(std::vector<Header> &blockHeaders, std::vector<Header> &liquidHeaders, std::vector<Header> &furnitureHeaders, std::vector<Header> &itemHeaders, std::vector<Header> &dropHeaders, std::vector<Header> &recipeHeaders) {
    for (Header &header: blockHeaders) {
       pushBlock(header.name);
    }
@@ -60,6 +65,10 @@ void loadPrepass(std::vector<Header> &blockHeaders, std::vector<Header> &liquidH
 
    for (Header &header: dropHeaders) {
       pushDropTable(header.name);
+   }
+
+   for (Header &header: recipeHeaders) {
+      pushRecipe(header.name);
    }
 }
 
@@ -452,6 +461,50 @@ void loadDropTableData(std::vector<Header> &headers) {
          }
       }
       setDropTable(header.name, data);
+   }
+}
+
+void loadRecipeData(std::vector<Header> &headers) {
+   for (Header &header: headers) {
+      RecipeData data;
+
+      for (auto &[field, value]: header.lines) {
+         if (field == "output") {
+            if (!isItemNameValid(value)) {
+               log(WARNING, "loadRecipeData: Invalid item name '%s' (output).\n", value.c_str());
+               continue;
+            }
+            data.result = getItemIdFromName(value);
+         }
+         else if (field == "count") {
+            data.count = getIntValue(value);
+         }
+         else if (field == "input") {
+            std::vector<std::string> values = getArrayValue(value, ',');
+            data.inputs.reserve(data.inputs.size() + values.size());
+
+            for (const std::string &value: values) {
+               std::vector<std::string> input = getArrayValue(value, ';');
+               if (input.empty() || input.size() > 2) {
+                  log(WARNING, "loadRecipeData: Invalid input, expected item name and count, got %zu element object instead.\n", input.size());
+                  continue;
+               }
+
+               if (!isItemNameValid(input[0])) {
+                  log(WARNING, "loadRecipeData: Invalid input, expected first element to be an item name.\n");
+                  continue;
+               }
+               RecipeInput recipeInput;
+               recipeInput.item = getItemIdFromName(input[0]);
+               recipeInput.count = (input.size() == 1 ? 1 : getIntValue(input[1]));
+               data.inputs.push_back(recipeInput);
+            }
+         }
+         else {
+            log(WARNING, "loadRecipeData: Invalid field '%s'.\n", field.c_str());
+         }
+      }
+      setRecipe(header.name, data);
    }
 }
 

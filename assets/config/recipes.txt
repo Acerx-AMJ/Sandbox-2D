@@ -1,0 +1,21 @@
+# Lines starting with '#' are ignored. white space is trimmed automatically
+# [RECIPE_NAME]
+# input=ITEM_NAME1;COUNT1,ITEM_NAME2;COUNT2 # name of item and the count required to craft
+# output=ITEM_NAME # name of the result
+# count=NUMBER # number of result items, by default 1
+
+[Handle]
+input=planks;8
+output=handle
+
+[Wooden Pickaxe]
+input=planks;12,handle;1
+output=wooden_pickaxe
+
+[Wooden Axe]
+input=planks;8,handle;1
+output=wooden_axe
+
+[Wooden Hammer]
+input=planks;6,handle;1
+output=wooden_hammer

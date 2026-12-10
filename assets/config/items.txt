@@ -413,3 +413,8 @@ tool_power=4
 tool_break_multiplier=2.5
 stack_size=1
 action_size_multiplier=2.0
+
+[handle]
+action=none
+texture=handle
+action_size_multiplier=1.4

@@ -3,6 +3,7 @@
 - lightmap, light color, range in liquid config
 - implement block replacing
 - player full state reset upon dying
+- update data for more robust error reporting
 
 ### Furniture
 - Add furniture with chest logic.

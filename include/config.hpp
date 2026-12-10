@@ -1,9 +1,10 @@
 #pragma once
 
-using liquidlayer_t = unsigned char;
+typedef unsigned char liquidlayer_t;
+typedef unsigned char liquidid_t;
 
-using blockid_t = unsigned short;
-using furnitureid_t = unsigned short;
-using liquidid_t = unsigned char;
-using itemid_t = unsigned short;
-using droptableid_t = unsigned short;
+typedef unsigned short blockid_t;
+typedef unsigned short furnitureid_t;
+typedef unsigned short itemid_t;
+typedef unsigned short droptableid_t;
+typedef unsigned short recipeid_t;
