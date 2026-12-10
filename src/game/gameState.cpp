@@ -231,45 +231,40 @@ void GameState::updatePlaying() {
    }
    else if (actionPossible && isMouseDownOutsideUI(MOUSE_BUTTON_LEFT)) {
       const ItemData &item = (inventory.anyItemSelected() ? inventory.getSelectedItem() : ItemData{});
+      player.itemTexture = inventory.getSelectedItemID();
+
       const Block &block = map.getBlock(mouseX, mouseY);
       bool breakingFurniture = (block.tile == TileType::ghost);
       bool breakingWall = (!breakingFurniture && map.isNotSolid(mouseX, mouseY));
       float breakSpeed = 0.0f;
-
-      ToolType breakTool = ToolType::none;
-      int breakPower = 0;
-      bool breakPowerRequired = false;
+      bool canBreak = false, optimalTool = false;
 
       if (breakingFurniture) {
          FurnitureData &data = getFurnitureData(block.id);
          breakSpeed = data.breakSpeed;
-         breakTool = data.toolType;
-         breakPowerRequired = data.toolPowerRequired;
-         breakPower = data.toolPower;
+         canBreak = (item.toolType == ToolType::axe || item.toolType == ToolType::none);
+         optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
       }
       else if (breakingWall) {
          BlockData &data = getBlockData(map.getWall(mouseX, mouseY).id);
          breakSpeed = data.wallBreakSpeed;
-         breakTool = data.toolType;
-         breakPowerRequired = data.toolPowerRequired;
-         breakPower = data.toolPower;
+         canBreak = (item.toolType == ToolType::hammer || item.toolType == ToolType::none);
+         optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
       }
       else {
          BlockData &data = getBlockData(block.id);
          breakSpeed = data.breakSpeed;
-         breakTool = data.toolType;
-         breakPowerRequired = data.toolPowerRequired;
-         breakPower = data.toolPower;
+         canBreak = (item.toolType == ToolType::pickaxe || item.toolType == ToolType::none);
+         optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
       }
 
-      player.itemTexture = inventory.getSelectedItemID();
-      bool optimalTool = (breakTool == item.toolType && (!breakPowerRequired || (breakPowerRequired && item.toolPower >= breakPower))) || breakPower == 0;
-
-      if (!optimalTool || mouseX != player.lastBreakingX || mouseY != player.lastBreakingY || breakingFurniture != player.breakingFurniture || breakingWall != player.breakingWall) {
+      if (!optimalTool || !canBreak || mouseX != player.lastBreakingX || mouseY != player.lastBreakingY || breakingFurniture != player.breakingFurniture || breakingWall != player.breakingWall) {
          player.breakTime = 0.0f;
       }
+      else {
+         player.breakTime += (canBreak && optimalTool ? realDt * item.toolBreakMultiplier : realDt);
+      }
 
-      player.breakTime += (optimalTool ? realDt * item.toolBreakMultiplier : realDt);
       player.breakSpeed = breakSpeed;
       player.lastBreakingX = mouseX;
       player.lastBreakingY = mouseY;
@@ -277,7 +272,7 @@ void GameState::updatePlaying() {
       player.breakingWall = breakingWall;
       player.breakingBlock = true;
 
-      if (player.breakTime >= breakSpeed && optimalTool) {
+      if (player.breakTime >= breakSpeed && canBreak && optimalTool) {
          if (breakingFurniture) {
             pushDropTable(getFurnitureData(block.id).dropTable);
             map.furniture[block.ghostId].destroy(map);
