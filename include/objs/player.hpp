@@ -87,7 +87,7 @@ struct Player {
    float breakSpeed = 0.0f;
    float breakAnimationTimer = 0.0f;
    bool holdingTool = false;
-   Texture itemTexture = {0};
+   itemid_t itemTexture = 0;
 
    bool creative = false;
 };

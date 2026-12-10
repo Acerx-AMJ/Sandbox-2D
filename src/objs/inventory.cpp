@@ -296,6 +296,10 @@ ItemData &Inventory::getSelectedItem() {
    return getItemData(selection.selected ? selection.item.id : items[selected].id);
 }
 
+size_t Inventory::getSelectedItemID() {
+   return selection.selected ? selection.item.id : items[selected].id;
+}
+
 void Inventory::useSelectedItem() {
    if (selection.selected) {
       selection.item.count -= 1;

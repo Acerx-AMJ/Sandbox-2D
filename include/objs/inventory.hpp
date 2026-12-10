@@ -28,6 +28,7 @@ struct Inventory {
 
    bool anyItemSelected();
    ItemData &getSelectedItem();
+   size_t getSelectedItemID();
    void useSelectedItem();
 
    // frame functions

@@ -455,18 +455,20 @@ void Player::render(float accumulator) const {
    drawTexture(texture, drawPos, playerSize, TOP_LEFT, drawColor, {frameX * playerFrameSizeX, 0.f, flippedFrameX, playerFrameSizeY});
    drawTexture(texture, drawPos, playerSize, TOP_LEFT, drawColor, {playerFrameSizeX * (breakingBlock || placedBlockAnimation ? 16 + breakAnimation : frameX), playerFrameSizeY, flippedFrameX, playerFrameSizeY});
 
-   constexpr static Vector2 toolOffsets[] = {
-      {13.0f / 8, 5.5f / 8},
-      {10.0f / 8, 8.0f / 8},
-      {7.0f / 8, 16.0f / 8},
+   // offset X, offset Y, rotation
+   constexpr static Vector3 toolData[] = {
+      {6.5f / 8, 5.5f  / 8,  45.0f},
+      {5.0f / 8, 8.0f  / 8,  0.0f},
+      {3.5f / 8, 16.0f / 8, -45.0f},
    };
 
-   if ((placedBlockAnimation || breakingBlock) && IsTextureValid(itemTexture)) {
+   if ((placedBlockAnimation || breakingBlock) && isItemIdValid(itemTexture)) {
       const float flip = (flipX ? -1.0f : 1.0f);
-      const float toolSize = (holdingTool ? 1.33f : 1.0f);
-      const float toolOffset = (holdingTool ? -1.4f : -1.75f);
-      const Vector2 toolPos = drawPos + toolOffsets[breakAnimation] * V2(flip, 1.0f);
-      drawTexture(itemTexture, toolPos, V2(toolSize), V2(flipX ? toolOffset : 1.0f, 1.0f), WHITE, R4(0, 0, flip * itemTexture.width, itemTexture.height));
+      const Vector2 toolSize = getItemSize(itemTexture, V2(holdingTool ? 1.33f : 1.0f));
+      const Vector3 tool = toolData[breakAnimation];
+      const Vector2 toolPos = {drawPos.x + playerSize.x * 0.5f + tool.x * flip, drawPos.y + tool.y};
+      const Texture toolTexture = getItemTexture(itemTexture);
+      drawTexture(toolTexture, toolPos, toolSize, V2(!flipX, 1.0f), WHITE, R4(0, 0, flip * toolTexture.width, toolTexture.height), flip * tool.z);
    }
 }
 
