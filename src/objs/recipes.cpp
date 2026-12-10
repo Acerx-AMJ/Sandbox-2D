@@ -15,7 +15,7 @@ bool isRecipeNameValid(const std::string &name) {
 }
 
 bool isRecipeIdValid(recipeid_t id) {
-   return id >= 1 && id < recipeCount;
+   return id >= 0 && id < recipeCount;
 }
 
 RecipeData &getRecipeData(recipeid_t id) {

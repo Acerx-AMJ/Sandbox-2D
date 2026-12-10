@@ -72,7 +72,7 @@ drop_table_wall=brick_wall
 break_speed_wall=1.5
 
 [glass]
-attributes=solid
+attributes=solid,translucent
 drop_table=glass
 break_speed=0.2
 drop_table_wall=glass_wall

@@ -136,7 +136,7 @@ void Input::render() {
       // kind of hacky. we need to translate cursor for wrapInPlace and account for any new dashes inserted into the text.
       // we just check if there's a dash followed by a newline and if so then increment it by 2.
       size_t wrappedCursor = cursor;
-      for (size_t i = 0; i < wrappedCursor; ++i) {
+      for (size_t i = 0; i < wrappedCursor && i < text.size(); ++i) {
          wrappedCursor += (selected[i] == '-' && i + 1 < selected.size() && selected[i + 1] == '\n') * 2;
       }
 
