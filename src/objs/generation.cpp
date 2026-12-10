@@ -2,6 +2,7 @@
 #include "objs/generation.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/random.hpp"
+#include <array>
 #include <thread>
 
 // Constants
@@ -55,13 +56,13 @@ void MapGenerator::generate() {
    rockStartHeights.resize(map.sizeX);
 
    setInfo("Seeding Noise...", 0.0f);
-   biomeTemperatureNoise.reseed(rand());
-   biomeMoistureNoise.reseed(rand());
-   heightNoise.reseed(rand());
-   sandDebriNoise.reseed(rand());
-   dirtDebriNoise.reseed(rand());
-   oreNoise1.reseed(rand());
-   oreNoise2.reseed(rand());
+   biomeTemperatureNoise.seed(rand());
+   biomeMoistureNoise.seed(rand());
+   heightNoise.seed(rand());
+   sandDebriNoise.seed(rand());
+   dirtDebriNoise.seed(rand());
+   oreNoise1.seed(rand());
+   oreNoise2.seed(rand());
 
    generateTerrain();
    generateDebri();
@@ -87,7 +88,7 @@ void MapGenerator::generateTerrain() {
    int rockOffset = rockOffsetStart, waterLength = 0;
 
    for (int x = 0; x < map.sizeX; ++x) {
-      float value = normalizedNoise2D(heightNoise, x, y, 0.01f);
+      float value = heightNoise.noise(4, 0.01f, x, y);
       last = current;
       current = getBiome(x);
 
@@ -175,20 +176,20 @@ void MapGenerator::generateDebri() {
 
    for (int x = 0; x < map.sizeX; ++x) {
       for (int y = rockStartHeights[x]; y < map.sizeY; ++y) {
-         float value = dirtDebriNoise.octave2D(x * 0.05f, y * 0.05f, 3);
+         float value = 2.0f * dirtDebriNoise.noise(3, 0.05f, x, y) - 1.0f;
 
          // Debris
          if (value >= 0.6125f) {
             map.setBlock(x, y, clayid);
          } else if (value <= -0.6f) {
             map.setBlock(x, y, dirtid);
-         } else if (sandDebriNoise.octave2D(x * 0.05f, y * 0.05f, 3) <= -0.7f) {
+         } else if (sandDebriNoise.noise(3, 0.05f, x, y) <= -0.7) {
             map.setBlock(x, y, sandid);
 
          // Tier 1 ores (coal, iron)
          } else {
 
-         float ovalue1 = oreNoise1.octave2D(x * 0.1f, y * 0.1f, 3);
+         float ovalue1 = 2.0f * oreNoise1.noise(3, 0.1f, x, y) - 1.0f;
          if (ovalue1 >= 0.65f) {
             map.setBlock(x, y, coalid);
          } else if (ovalue1 <= -0.7f) {
@@ -197,7 +198,7 @@ void MapGenerator::generateDebri() {
          // Tier 2 ores (gold, mythril)
          } else if (y >= tier2OreY) {
 
-         float ovalue2 = oreNoise2.octave2D(x * 0.125f, y * 0.125f, 3);
+         float ovalue2 = 2.0f * oreNoise2.noise(3, 0.125f, x, y) - 1.0f;
          if (ovalue2 >= 0.725f) {
             map.setBlock(x, y, goldid);
          } else if (ovalue2 <= -0.75f) {
@@ -274,8 +275,8 @@ Vector2 MapGenerator::findPlayerSpawnLocation() {
 // Getter functions
 
 MapGenerator::Biome MapGenerator::getBiome(int x) {
-   float temperature = normalizedNoise1D(biomeTemperatureNoise, x, 0.004f);
-   float moisture = normalizedNoise1D(biomeMoistureNoise, x, 0.004f);
+   float temperature = biomeTemperatureNoise.noise(4, 0.004f, x);
+   float moisture = biomeMoistureNoise.noise(4, 0.004f, x);
 
    if (temperature < .35f) {
       // Cold biomes
@@ -301,14 +302,6 @@ MapGenerator::Biome MapGenerator::getBiome(int x) {
          return Biome::jungle;
       }
    }
-}
-
-float MapGenerator::normalizedNoise1D(siv::PerlinNoise &noise, int x, float amplitude) {
-   return (noise.octave1D(x * amplitude, 4) + 1.f) / 2.f;
-}
-
-float MapGenerator::normalizedNoise2D(siv::PerlinNoise &noise, int x, int y, float amplitude) {
-   return (noise.octave2D(x * amplitude, y * amplitude, 4) + 1.f) / 2.f;
 }
 
 // Other functions

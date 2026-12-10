@@ -1,6 +1,6 @@
 #pragma once
 #include "objs/map.hpp"
-#include "PerlinNoise.hpp"
+#include "noise.hpp"
 #include <atomic>
 #include <mutex>
 #include <string>
@@ -26,8 +26,6 @@ struct MapGenerator {
    // Getter functions
 
    Biome getBiome(int x);
-   float normalizedNoise1D(siv::PerlinNoise &noise, int x, float amplitude);
-   float normalizedNoise2D(siv::PerlinNoise &noise, int x, int y, float amplitude);
 
    // Other functions
 
@@ -45,13 +43,13 @@ struct MapGenerator {
 
    std::atomic<bool> isCompleted = false;
 
-   siv::PerlinNoise biomeTemperatureNoise;
-   siv::PerlinNoise biomeMoistureNoise;
-   siv::PerlinNoise heightNoise;
-   siv::PerlinNoise sandDebriNoise;
-   siv::PerlinNoise dirtDebriNoise;
-   siv::PerlinNoise oreNoise1;
-   siv::PerlinNoise oreNoise2;
+   Noise biomeTemperatureNoise;
+   Noise biomeMoistureNoise;
+   Noise heightNoise;
+   Noise sandDebriNoise;
+   Noise dirtDebriNoise;
+   Noise oreNoise1;
+   Noise oreNoise2;
 };
 
 // This is so cheap that it is useless to do it in a different thread

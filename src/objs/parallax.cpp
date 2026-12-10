@@ -3,6 +3,7 @@
 #include "SRU/random.hpp"
 #include "SRU/render.hpp"
 #include "SRU/util.hpp"
+#include <array>
 #include <cmath>
 #include <string>
 #include <vector>

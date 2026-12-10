@@ -56,6 +56,5 @@ This game was possible thanks to these people and organizations:
 - Thanks to Google for creating the "Roboto" font!
 - [Raylib](https://www.raylib.com/), which is used in everything from input and rendering to playing sounds and doing math.
 - [SRU-Lib](https://github.com/Acerx-AMJ/SRU-Library), which is used for utilities for Raylib.
-- [siv::PerlinNoise](https://github.com/Reputeless/PerlinNoise), which is used to generate worlds.
 
 This project is licensed under the [MIT License](LICENSE). Feel free to contribute.
