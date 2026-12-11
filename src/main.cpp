@@ -27,6 +27,7 @@ int main() {
       current->updateStateLogic();
       current->renderStateLogic();
    }
+   if (current) delete current;
    CloseWindow();
    CloseAudioDevice();
 }

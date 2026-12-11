@@ -7,6 +7,7 @@
 - update data for more robust error reporting
 - update generation thresholds
 - SRULib noise and remove get...Value() warnings
+- add more commands for listing and retrieving stats of the map
 
 ### Furniture
 - Add furniture with chest logic.

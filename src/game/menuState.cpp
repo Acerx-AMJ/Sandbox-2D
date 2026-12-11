@@ -443,15 +443,21 @@ void MenuState::updateLevelRenaming() {
       }
 
       std::string newName = TextFormat("data/worlds/%s.bin", renameInput.text.c_str());
-      if (std::filesystem::exists(newName) && std::filesystem::is_regular_file(newName)) {
+      std::error_code ec;
+
+      if ((std::filesystem::exists(newName, ec) && std::filesystem::is_regular_file(newName, ec)) || ec.value()) {
          insertPopup("Invalid World Name", TextFormat("World with the name '%s' already exists.", renameInput.text.c_str()), PopupType::error);
          return;
       }
 
-      std::filesystem::rename(TextFormat("data/worlds/%s.bin", selectedWorld.c_str()), newName);
+      std::filesystem::rename(TextFormat("data/worlds/%s.bin", selectedWorld.c_str()), newName, ec);
+      if (ec.value()) {
+         insertPopup("Failed to Rename", TextFormat("Could not rename world '%s' to '%s'. Reason: %s", selectedWorld.c_str(), renameInput.text.c_str(), ec.value()), PopupType::error);
+         return;
+      }
 
       if (wasFavoriteBeforeRenaming) {
-         favoriteWorlds.erase(std::remove(favoriteWorlds.begin(), favoriteWorlds.end(), renameInput.text), favoriteWorlds.end());
+         favoriteWorlds.erase(std::remove(favoriteWorlds.begin(), favoriteWorlds.end(), selectedWorld), favoriteWorlds.end());
          favoriteWorlds.push_back(renameInput.text);
          writeFile("data/favorites.txt", favoriteWorlds);
       }

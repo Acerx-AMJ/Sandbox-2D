@@ -173,7 +173,10 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
    file.write(reinterpret_cast<const char*>(liquidHeights.data()), liquidHeights.size() * sizeof(int));
 
    // Write the furniture
-   size_t furnitureCount = map.furniture.size();
+
+   // count how much furniture is actually valid
+   size_t furnitureCount = 0;
+   for (const Furniture &obj: map.furniture) furnitureCount += (obj.id != 0);
    file.write(reinterpret_cast<const char*>(&furnitureCount), sizeof(furnitureCount));
 
    for (const Furniture &obj: map.furniture) {

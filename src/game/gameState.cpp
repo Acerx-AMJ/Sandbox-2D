@@ -240,19 +240,19 @@ void GameState::updatePlaying() {
       bool canBreak = false, optimalTool = false;
 
       if (breakingFurniture) {
-         FurnitureData &data = getFurnitureData(block.id);
+         const FurnitureData &data = getFurnitureData(block.id);
          breakSpeed = data.breakSpeed;
          canBreak = (item.toolType == ToolType::axe || item.toolType == ToolType::none);
          optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
       }
       else if (breakingWall) {
-         BlockData &data = getBlockData(map.getWall(mouseX, mouseY).id);
+         const BlockData &data = getBlockData(map.getWall(mouseX, mouseY).id);
          breakSpeed = data.wallBreakSpeed;
          canBreak = (item.toolType == ToolType::hammer || item.toolType == ToolType::none);
-         optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
+         optimalTool = (data.wallToolPowerRequired && item.toolPower >= data.wallToolPower) || !data.wallToolPowerRequired;
       }
       else {
-         BlockData &data = getBlockData(block.id);
+         const BlockData &data = getBlockData(block.id);
          breakSpeed = data.breakSpeed;
          canBreak = (item.toolType == ToolType::pickaxe || item.toolType == ToolType::none);
          optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
