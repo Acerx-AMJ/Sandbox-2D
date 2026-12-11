@@ -160,3 +160,12 @@ table=jungle_planks=1
 
 [jungle_plank_wall]
 table=jungle_plank_wall=1
+
+[ice_cactus_block]
+table=ice_cactus_block=1
+
+[ice_cactus_wall]
+table=ice_cactus_wall=1
+
+[ice_cactus]
+table=ice_cactus_block=1;5;12,ice_cactus_seed=1;1;2

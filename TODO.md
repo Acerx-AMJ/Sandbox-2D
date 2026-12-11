@@ -10,7 +10,7 @@
 - add more commands for listing and retrieving stats of the map
 - add back drawfps, enableliquidshaders and enablelighting in console
 - move getAsset(...) calls outside of render loops
-- ice cactus
+- physics ticks for furniture!
 
 ### Furniture
 - Add furniture with chest logic.

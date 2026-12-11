@@ -582,7 +582,7 @@ bool c_set(Console &console, std::vector<std::string> &args, GameState &state) {
       console.output(TextFormat("set: set variable '%s' to '%.2f'.", args[1].c_str(), *it->second.fvalue));
       break;
    case VariableType::string:
-      *it->second.svalue = getStringValue(args[2]);
+      *it->second.svalue = args[2];
       console.output(TextFormat("set: set variable '%s' to '%s'.", args[1].c_str(), it->second.svalue->c_str()));
       break;
    default: break;

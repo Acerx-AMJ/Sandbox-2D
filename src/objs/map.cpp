@@ -15,7 +15,7 @@ static const std::unordered_map<std::string, BlockType> blockAttributeStrings {{
    {"bouncy", BlockType::bouncy},
 }};
 
-Registry<BlockData, blockid_t> Blocks ("air", {});
+Registry<BlockData, blockid_t> Blocks ("air", {.attributes = BlockType::empty | BlockType::translucent | BlockType::flowable});
 Registry<LiquidData, liquidid_t> Liquids ("none", {});
 
 const BlockType *getBlockTypeFromString(const std::string &name) {

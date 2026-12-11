@@ -114,7 +114,7 @@ void loadBlockData(std::vector<Header> &headers) {
             data.wallToolType = *type;
          }
          else if (field == "attributes") {
-            std::vector<std::string> attributes = getArrayValue(value);
+            std::vector<std::string> attributes = clean(split(value, ','));
             for (std::string &attribute: attributes) {
                const BlockType *type = getBlockTypeFromString(attribute);
                if (type == nullptr) {
@@ -271,7 +271,7 @@ void loadFurnitureData(std::vector<Header> &headers) {
             data.shouldFacePlayer = getBoolValue(value);
          }
          else if (field == "sapling_soil") {
-            std::vector<std::string> array = getArrayValue(value);
+            std::vector<std::string> array = clean(split(value, ','));
             for (std::string &soil: array) {
                if (!Blocks.isNameValid(soil)) {
                   log(WARNING, "loadFurnitureData: Block '%s' does not exist.\n", soil.c_str());
@@ -281,7 +281,7 @@ void loadFurnitureData(std::vector<Header> &headers) {
             }
          }
          else if (field == "tree_soil") {
-            std::vector<std::string> array = getArrayValue(value);
+            std::vector<std::string> array = clean(split(value, ','));
             for (std::string &soil: array) {
                if (!Blocks.isNameValid(soil)) {
                   log(WARNING, "loadFurnitureData: Block '%s' does not exist.\n", soil.c_str());
@@ -465,11 +465,11 @@ void loadRecipeData(std::vector<Header> &headers) {
             data.count = getIntValue(value);
          }
          else if (field == "input") {
-            std::vector<std::string> values = getArrayValue(value, ',');
+            std::vector<std::string> values = clean(split(value, ','));
             data.inputs.reserve(data.inputs.size() + values.size());
 
             for (const std::string &value: values) {
-               std::vector<std::string> input = getArrayValue(value, ';');
+               std::vector<std::string> input = clean(split(value, ';'));
                if (input.empty() || input.size() > 2) {
                   log(WARNING, "loadRecipeData: Invalid input, expected item name and count, got %zu element object instead.\n", input.size());
                   continue;

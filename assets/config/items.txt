@@ -418,3 +418,17 @@ action_size_multiplier=2.0
 action=none
 texture=handle
 action_size_multiplier=1.4
+
+[ice_cactus_seed]
+action=place_furniture
+furniture=ice_cactus_seed
+texture=ice_cactus_seed_item
+
+[ice_cactus_block]
+action=place_block
+block=ice_cactus_block
+
+[ice_cactus_wall]
+action=place_wall
+wall=ice_cactus_block
+texture=ice_cactus_block
