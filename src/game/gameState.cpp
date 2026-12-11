@@ -511,7 +511,7 @@ void GameState::render() {
    drawBackground(delta, delta, (phase == Phase::paused ? 0.0f : 1.0f) * dt);
 
    BeginMode2D(camera);
-   map.render(droppedItems, player, accumulator, cameraBounds, camera, inventory);
+   map.render(droppedItems, player, accumulator, cameraBounds, camera);
    drawParticles();
 
    // Render effects
@@ -584,7 +584,7 @@ void GameState::render() {
       float startingX = player.getCenter().x - padding * 5;
 
       float static sineCounter = 0.0f;
-      sineCounter += 1.0f - float(player.breath) / maxBreath;
+      sineCounter += dt * 60.0f * (1.0f - float(player.breath) / maxBreath);
       float sine = std::sin(sineCounter * 0.5f) / 20.0f;
       float halfSine = sine / 2.0f;
 
@@ -598,7 +598,7 @@ void GameState::render() {
    // Render all of the hearts dynamically
    if (!player.creative) {
       float static sineCounter = 0.0f;
-      sineCounter += 1.0f - float(player.hearts) / player.maxHearts;
+      sineCounter += dt * 60.0f * (1.0f - float(player.hearts) / player.maxHearts);
       float sine = std::sin(sineCounter * 0.5f);
    
       int heartValue = 20;

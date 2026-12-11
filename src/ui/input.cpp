@@ -84,7 +84,7 @@ void Input::update(float dt) {
          changed = consumeBackspace(text, cursor);
       }
 
-      for (char c = GetCharPressed(); c != 0 && (int)text.size() < maxChars; c = GetCharPressed()) {
+      for (unsigned char c = GetCharPressed(); c != 0 && (int)text.size() < maxChars; c = GetCharPressed()) {
          cursor = std::min(cursor, text.size());
          text.insert(text.begin() + cursor, c);
          changed = true;

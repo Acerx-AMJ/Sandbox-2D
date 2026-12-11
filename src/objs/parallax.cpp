@@ -61,9 +61,7 @@ static int starCount = 0;
 static float fgProgress = 0;
 static float bgProgress = 0;
 static float currentTime = 0;
-static float lastTime = 0;
 static int moonPhase = -1;
-static int lastMoonPhase = -1;
 static bool isNight = false;
 static MapGenerator::Biome biome;
 static Texture *bgTexture = nullptr;
@@ -89,8 +87,8 @@ float getFadeStrengthBasedOnTime() {
 // Background functions
 
 void resetBackground() {
-   fgProgress = bgProgress = currentTime = lastTime = 0;
-   moonPhase = lastMoonPhase = -1;
+   fgProgress = bgProgress = currentTime = 0;
+   moonPhase = -1;
    isNight = false;
 }
 
@@ -121,12 +119,10 @@ void drawBackground(float bgSpeed, float fgSpeed, float daySpeed) {
 
    // Update night
    currentTime = std::fmod(currentTime + daySpeed, 360.0f);
-   lastTime = currentTime;
    isNight = (currentTime >= 180.0f);
 
    if ((wasNight && !isNight) || moonPhase < 0) {
       moonPhase = (moonPhase + 1) % moonPhaseCount;
-      lastMoonPhase = moonPhase;
    }
 
    float t = getFadeStrengthBasedOnTime();
@@ -192,11 +188,10 @@ int getMoonPhase() {
 }
 
 void setTimeOfDay(float timeOfDay) {
-   lastTime = currentTime = timeOfDay;
+   currentTime = timeOfDay;
 }
 
 void setMoonPhase(int moonPhase) {
-   lastMoonPhase = moonPhase - 1;
    ::moonPhase = moonPhase;
 }
 

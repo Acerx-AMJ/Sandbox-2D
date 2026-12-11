@@ -392,6 +392,15 @@ void MenuState::updateLevelCreation() {
             return;
          }
       }
+
+      std::error_code ec;
+      std::filesystem::path root = std::filesystem::absolute("data/worlds", ec);
+      std::filesystem::path file = std::filesystem::absolute(root / (worldName.text + ".bin"), ec);
+
+      if (file.parent_path() != root || ec.value()) {
+         insertPopup("Stop right there!", "Don't go outside of 'data/worlds/' folder. That's forbidden!", PopupType::error);
+         return;
+      }
       worldName.typing = false;
 
       // if flat world then avoid this whole song and dance and just generate it directly. it's only 5 fills and a file write.
@@ -444,6 +453,14 @@ void MenuState::updateLevelRenaming() {
 
       std::string newName = TextFormat("data/worlds/%s.bin", renameInput.text.c_str());
       std::error_code ec;
+
+      std::filesystem::path root = std::filesystem::absolute("data/worlds", ec);
+      std::filesystem::path file = std::filesystem::absolute(root / (renameInput.text + ".bin"), ec);
+
+      if (file.parent_path() != root || ec.value()) {
+         insertPopup("Stop right there!", "Don't go outside of 'data/worlds/' folder. That's forbidden!", PopupType::error);
+         return;
+      }
 
       if ((std::filesystem::exists(newName, ec) && std::filesystem::is_regular_file(newName, ec)) || ec.value()) {
          insertPopup("Invalid World Name", TextFormat("World with the name '%s' already exists.", renameInput.text.c_str()), PopupType::error);

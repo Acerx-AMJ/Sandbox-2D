@@ -2,7 +2,6 @@
 #include "SRU/assets.hpp"
 #include "SRU/render.hpp"
 #include "SRU/util.hpp"
-#include "objs/inventory.hpp"
 #include "objs/parallax.hpp"
 #include "objs/player.hpp"
 #include <unordered_map>
@@ -399,7 +398,7 @@ void Map::renderLight(const Camera2D &camera, Texture2D &texture, float x, float
    drawTexture(texture, {(((x + 0.5f - camera.target.x) * camera.zoom) + camera.offset.x) / 2.0f, (((y + 0.5f - camera.target.y) * camera.zoom) + camera.offset.y) / 2.0f}, size, CENTER, color);
 }
 
-void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &player, float accumulator, const Rectangle &cameraBounds, const Camera2D &camera, const Inventory &inventory) {
+void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &player, float accumulator, const Rectangle &cameraBounds, const Camera2D &camera) {
    // Render background walls
    for (int y = cameraBounds.y; y <= cameraBounds.height; ++y) {
       for (int x = cameraBounds.x; x <= cameraBounds.width; ++x) {

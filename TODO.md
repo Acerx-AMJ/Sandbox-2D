@@ -8,6 +8,7 @@
 - update generation thresholds
 - SRULib noise and remove get...Value() warnings
 - add more commands for listing and retrieving stats of the map
+- add back drawfps, enableliquidshaders and enablelighting in console
 
 ### Furniture
 - Add furniture with chest logic.

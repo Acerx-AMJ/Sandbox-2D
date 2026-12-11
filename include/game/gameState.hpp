@@ -58,7 +58,6 @@ struct GameState: public State {
    std::vector<DroppedItem> droppedItems;
    std::string worldName;
    Phase phase = Phase::playing;
-   Phase phaseBeforePausing = Phase::playing;
 
    Furniture furniturePreview;
    furnitureid_t lastFurnitureId = 0;

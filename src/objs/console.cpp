@@ -309,9 +309,9 @@ bool c_fill(Console &console, std::vector<std::string> &args, GameState &state) 
       id = getBlockIdFromName(args[1]);
    }
 
-   for (int y = sy; y < dy; ++y) {
+   for (int y = sy; y <= dy; ++y) {
       int i = y * state.map.sizeX + sx;
-      int n = dx - sx;
+      int n = dx - sx + 1;
       state.map.fill(i, n, id);
       state.map.fillLiquids(i, n, 0);
       state.map.fillLiquidHeights(i, n, 0);
@@ -385,8 +385,8 @@ bool c_fillw(Console &console, std::vector<std::string> &args, GameState &state)
       id = getBlockIdFromName(args[1]);
    }
 
-   for (int y = sy; y < dy; ++y) {
-      state.map.fillWalls(y * state.map.sizeX + sx, dx - sx, id);
+   for (int y = sy; y <= dy; ++y) {
+      state.map.fillWalls(y * state.map.sizeX + sx, dx - sx + 1, id);
    }
    console.output(TextFormat("fillw: filled all walls from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, getBlockNameFromId(id).c_str()));
    return true;
@@ -458,9 +458,9 @@ bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state)
       id = getLiquidIdFromName(args[1]);
    }
 
-   for (int y = sy; y < dy; ++y) {
+   for (int y = sy; y <= dy; ++y) {
       int i = y * state.map.sizeX + sx;
-      int n = dx - sx;
+      int n = dx - sx + 1;
       state.map.fillLiquids(i, n, id);
       if (id == 0) {
          state.map.fillLiquidHeights(i, n, 0);
@@ -679,7 +679,6 @@ void Console::init(GameState &state) {
    vars["player.previousPosition.x"] = createVariable(&state.player.previousPosition.x);
    vars["player.previousPosition.y"] = createVariable(&state.player.previousPosition.y);
    vars["player.delta.x"] = createVariable(&state.player.delta.x);
-   vars["player.delta.y"] = createVariable(&state.player.delta.y);
    vars["player.delta.y"] = createVariable(&state.player.delta.y);
    vars["player.feetCollision"] = createVariable(&state.player.feetCollision);
    vars["player.torsoCollision"] = createVariable(&state.player.torsoCollision);
