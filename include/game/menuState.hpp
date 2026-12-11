@@ -70,7 +70,7 @@ struct MenuState: public State {
    std::vector<Button> worldButtons;
    Rectangle worldFrameButtonRects[buttonsInWorldFrame];
 
-   std::string selectedWorld, generationSplash, generationInfoText;
+   std::string selectedWorld, generationSplash, generationInfoText, generationInfoTextShown;
    Phase phase = Phase::title;
 
    std::mutex generationInfoTextMutex;
@@ -89,6 +89,7 @@ struct MenuState: public State {
    float downKeyTimer = 0.0f;
    float upKeyDelayTimer = 0.0f;
    float downKeyDelayTimer = 0.0f;
+   float generationProgress = 0.0f;
 
    // Assets
 

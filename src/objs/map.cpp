@@ -147,7 +147,7 @@ void Map::initContainers() {
 }
 
 Map::~Map() {
-   UnloadRenderTexture(lightmap);
+   if (lightmap.id != 0) UnloadRenderTexture(lightmap);
 }
 
 // setters

@@ -492,10 +492,17 @@ void MenuState::updateGeneratingLevel() {
    if (generatedWorld) {
       generatedWorld = false;
       generationProgressBar.progressInterpolation = generationProgressBar.progress = 0.0f;
+      generationProgress = 0.0f;
 
-      generator = new MapGenerator(worldName.text, defaultMapSizeX, defaultMapSizeY, generationInfoTextMutex, generationInfoText, generationProgressBar.progress);
+      generator = new MapGenerator(worldName.text, defaultMapSizeX, defaultMapSizeY, generationInfoTextMutex, generationInfoText, generationProgress);
       std::thread thread(&MapGenerator::generate, generator);
       thread.detach();
+   }
+
+   {
+      std::lock_guard<std::mutex> lock(generationInfoTextMutex);
+      generationInfoTextShown = generationInfoText;
+      generationProgressBar.progress = generationProgress;
    }
    generationProgressBar.update(dt);
 
@@ -592,7 +599,7 @@ void MenuState::renderLevelRenaming() {
 
 void MenuState::renderGeneratingLevel() {
    generationProgressBar.render();
-   drawTextResponsive(font, V2(0.5f, 0.5f - convertRatioY(0.0926f, RATIO, CUBIC_RATIO)), generationInfoText.c_str(), 50.0f);
+   drawTextResponsive(font, V2(0.5f, 0.5f - convertRatioY(0.0926f, RATIO, CUBIC_RATIO)), generationInfoTextShown.c_str(), 50.0f);
    drawTextResponsive(font, V2(0.5f, 0.5f + convertRatioY(0.0926f, RATIO, CUBIC_RATIO)), generationSplash.c_str(), 40.0f);
 }
 
