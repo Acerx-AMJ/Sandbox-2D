@@ -6,7 +6,7 @@
 #include <raymath.h>
 #include <unordered_map>
 
-// furniture info
+// Registries
 
 constexpr int treeWidth = 3;
 constexpr int furnitureInteractionRange = 8.0f;
@@ -16,23 +16,14 @@ static const std::unordered_map<std::string, FurnitureType> furnitureTypeStrings
    {"chair", FurnitureType::chair}, {"door", FurnitureType::door},
 }};
 
-static size_t furnitureCount = 1; // 0 - nil
-static std::vector<std::string> furnitureNames {""};
-static std::vector<FurnitureData> furnitureData {{}};
-static std::unordered_map<std::string, furnitureid_t> furnitureIds;
+Registry<FurnitureData, furnitureid_t> Furnit;
 static std::unordered_map<blockid_t, std::vector<furnitureid_t>> saplingSoils, treeSoils;
 
-// Furniture getter functions
-
-bool isFurnitureTypeValid(const std::string &name) {
-   return furnitureTypeStrings.find(name) != furnitureTypeStrings.end();
-}
-
-FurnitureType getFurnitureTypeFromString(const std::string &name) {
+const FurnitureType *getFurnitureTypeFromString(const std::string &name) {
    if (auto it = furnitureTypeStrings.find(name); it != furnitureTypeStrings.end()) {
-      return it->second;
+      return &it->second;
    }
-   return FurnitureType::none;
+   return nullptr;
 }
 
 bool isSaplingSoil(blockid_t id) {
@@ -73,50 +64,9 @@ std::vector<furnitureid_t> &getTreesFromSoil(blockid_t id) {
    return treeSoils.at(id);;
 }
 
-bool isFurnitureIdValid(furnitureid_t id) {
-   return id >= 0 && id < furnitureCount;
-}
-
-bool isFurnitureNameValid(const std::string &name) {
-   return furnitureIds.find(name) != furnitureIds.end();
-}
-
-std::string getFurnitureNameFromId(furnitureid_t id) {
-   return furnitureNames[id];
-}
-
-furnitureid_t getFurnitureIdFromName(const std::string &name) {
-   return furnitureIds.at(name);
-}
-
-FurnitureType getFurnitureType(furnitureid_t id) {
-   return furnitureData[id].type;
-}
-
-FurnitureData &getFurnitureData(furnitureid_t id) {
-   return furnitureData[id];
-}
-
-size_t getFurnitureCount() {
-   return furnitureCount;
-}
-
-void reserveFurnitureContainers(size_t estimate) {
-   furnitureNames.reserve(estimate + 1);
-   furnitureData.reserve(estimate + 1);
-   furnitureIds.reserve(estimate + 1);
-}
-
-void pushFurniture(const std::string &name) {
-   furnitureData.push_back({});
-   furnitureNames.push_back(name);
-   furnitureIds[name] = furnitureCount;
-   furnitureCount += 1;
-}
-
 void setFurniture(const std::string &name, FurnitureData data, const std::vector<blockid_t> &saplingSoils, const std::vector<blockid_t> &treeSoils) {
-   furnitureid_t id = furnitureIds.at(name);
-   furnitureData[id] = data;
+   Furnit.set(name, data);
+   furnitureid_t id = Furnit.getID(name);
 
    for (blockid_t soil: saplingSoils) {
       ::saplingSoils[soil].push_back(id);
@@ -204,7 +154,7 @@ void Furniture::destroy(Map &map) {
 }
 
 void Furniture::update(Map &map, Player &player, const Vector2 &mousePos, float dt) {
-   FurnitureData &data = furnitureData[id];
+   FurnitureData &data = Furnit.get(id);
    if (!isValid(data, map)) {
       destroy(map);
       return;
@@ -262,7 +212,7 @@ bool Furniture::isValid(FurnitureData &data, const Map &map) const {
 // Render furniture
 
 void Furniture::preview(const Map &map) const {
-   FurnitureData &data = furnitureData[id];
+   FurnitureData &data = Furnit.get(id);
    bool valid = isValid(data, map);
    float face = (flipped ? -1.0f : 1.0f);
 
@@ -280,7 +230,7 @@ void Furniture::preview(const Map &map) const {
 }
 
 void Furniture::render(const Rectangle &cameraBounds) const {
-   FurnitureData &data = furnitureData[id];
+   FurnitureData &data = Furnit.get(id);
    float face = (flipped ? -1.0f : 1.0f);
 
    for (int dy = y; dy <= cameraBounds.height && dy - y < height; ++dy) {
@@ -299,7 +249,7 @@ void Furniture::render(const Rectangle &cameraBounds) const {
 // Furniture generation functions
 
 Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool playerFacingLeft, bool previewing) {
-   FurnitureData data = furnitureData[id];
+   FurnitureData data = Furnit.get(id);
 
    switch (data.type) {
    case FurnitureType::tree: {

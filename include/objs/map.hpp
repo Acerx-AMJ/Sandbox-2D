@@ -45,22 +45,6 @@ constexpr inline bool BlockTypeHas(BlockType lhs, BlockType rhs) {
    return (static_cast<unsigned short>(lhs) & static_cast<unsigned short>(rhs)) != 0;
 }
 
-struct BlockData {
-   BlockType attributes {};
-   Texture texture {0};
-   droptableid_t dropTable = 0;
-   float breakSpeed = 0.0f;
-   int toolPower = 0;
-   bool toolPowerRequired = false;
-   ToolType toolType = ToolType::pickaxe;
-   droptableid_t wallDropTable = 0;
-   float wallBreakSpeed = 0.0f;
-   int wallToolPower = 0;
-   bool wallToolPowerRequired = false;
-   ToolType wallToolType = ToolType::hammer;
-   blockid_t dirtGrassOpposite = 0;
-};
-
 struct Block {
    blockid_t id = 0;
    furnitureid_t ghostId = 0;
@@ -78,20 +62,23 @@ struct Wall {
    BlockType type = BlockType::empty | BlockType::translucent | BlockType::flowable;
 };
 
-bool isBlockTypeValid(const std::string &name);
-bool isBlockNameValid(const std::string &name);
-bool isBlockIdValid(blockid_t id);
-BlockType getBlockTypeFromString(const std::string &name);
-BlockData &getBlockData(blockid_t id);
-blockid_t getBlockIdFromName(const std::string &name);
-std::string getBlockNameFromId(blockid_t id);
-size_t getBlockCount();
+// Registries
 
-void reserveBlockContainers(size_t estimate);
-void pushBlock(const std::string &name);
-void setBlock(const std::string &name, BlockData data);
-
-// Liquids
+struct BlockData {
+   BlockType attributes {};
+   Texture texture {0};
+   droptableid_t dropTable = 0;
+   float breakSpeed = 0.0f;
+   int toolPower = 0;
+   bool toolPowerRequired = false;
+   ToolType toolType = ToolType::pickaxe;
+   droptableid_t wallDropTable = 0;
+   float wallBreakSpeed = 0.0f;
+   int wallToolPower = 0;
+   bool wallToolPowerRequired = false;
+   ToolType wallToolType = ToolType::hammer;
+   blockid_t dirtGrassOpposite = 0;
+};
 
 struct LiquidData {
    Texture texture {0};
@@ -105,16 +92,10 @@ struct LiquidData {
    int damageMax = 0;
 };
 
-bool isLiquidNameValid(const std::string &name);
-bool isLiquidIdValid(liquidid_t id);
-LiquidData &getLiquidData(liquidid_t id);
-liquidid_t getLiquidIdFromName(const std::string &name);
-std::string getLiquidNameFromId(liquidid_t id);
-size_t getLiquidCount();
+extern Registry<BlockData, blockid_t> Blocks;
+extern Registry<LiquidData, liquidid_t> Liquids;
 
-void reserveLiquidContainers(size_t estimate);
-void pushLiquid(const std::string &name);
-void setLiquid(const std::string &name, const LiquidData &data);
+const BlockType *getBlockTypeFromString(const std::string &name);
 
 // Map
 

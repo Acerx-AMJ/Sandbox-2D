@@ -147,8 +147,8 @@ void MapGenerator::generateWater() {
    setInfo("Filling Water...", 0.75f);
 
    int seaY = map.sizeY * seaLevel;
-   blockid_t iceid = getBlockIdFromName("ice");
-   liquidid_t waterid = getLiquidIdFromName("water");
+   blockid_t iceid = Blocks.getID("ice");
+   liquidid_t waterid = Liquids.getID("water");
 
    for (int x = 0; x < map.sizeX; ++x) {
       for (int y = seaY; y < map.sizeY && map.isEmpty(x, y); ++y) {
@@ -164,13 +164,13 @@ void MapGenerator::generateWater() {
 void MapGenerator::generateDebri() {
    setInfo("Generating Debri and Ores...", 0.5f);
 
-   blockid_t clayid = getBlockIdFromName("clay");
-   blockid_t dirtid = getBlockIdFromName("dirt");
-   blockid_t sandid = getBlockIdFromName("sand");
-   blockid_t coalid = getBlockIdFromName("coal_ore");
-   blockid_t ironid = getBlockIdFromName("iron_ore");
-   blockid_t goldid = getBlockIdFromName("gold_ore");
-   blockid_t mythid = getBlockIdFromName("mythril_ore");
+   blockid_t clayid = Blocks.getID("clay");
+   blockid_t dirtid = Blocks.getID("dirt");
+   blockid_t sandid = Blocks.getID("sand");
+   blockid_t coalid = Blocks.getID("coal_ore");
+   blockid_t ironid = Blocks.getID("iron_ore");
+   blockid_t goldid = Blocks.getID("gold_ore");
+   blockid_t mythid = Blocks.getID("mythril_ore");
 
    int tier2OreY = tier2OreStartY * map.sizeY;
 
@@ -231,7 +231,7 @@ void MapGenerator::generateTrees() {
    
       if (sapling || isTreeSoil(soilId)) {
          furnitureid_t id = randomElement(sapling ? getSaplingsFromSoil(soilId) : getTreesFromSoil(soilId));
-         generateFurniture(x, y - sapling * (getFurnitureData(id).furnitureSize.y - 1), map, id, false);
+         generateFurniture(x, y - sapling * (Furnit.get(id).furnitureSize.y - 1), map, id, false);
       }
       counter = 0;
       counterThreshold = randomInt(1, 4);
@@ -322,9 +322,9 @@ void generateFlatWorld(const std::string &name, int sizeX, int sizeY) {
    int startingPointY = startY * sizeY;
    int dirtEndY = (startingPointY + rockOffsetStart + 1) * sizeX;
 
-   blockid_t grass = getBlockIdFromName("grass");
-   blockid_t dirt = getBlockIdFromName("dirt");
-   blockid_t stone = getBlockIdFromName("stone");
+   blockid_t grass = Blocks.getID("grass");
+   blockid_t dirt = Blocks.getID("dirt");
+   blockid_t stone = Blocks.getID("stone");
 
    map.fill(startingPointY * sizeX, sizeX, grass);
    map.fill((startingPointY + 1) * sizeX, sizeX * rockOffsetStart, dirt);

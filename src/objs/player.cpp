@@ -187,7 +187,7 @@ void Player::updateCollisions(Map &map) {
    int blocksInHeadX2 = 0;
    int honeyTileCount = 0;
    int iceTileCount = 0;
-   liquidCounts = std::vector<int>(getLiquidCount(), 0);
+   liquidCounts = std::vector<int>(Liquids.getCount(), 0);
 
    if (position.y < 0) {
       velocity.y = std::max(0.f, velocity.y);
@@ -303,7 +303,7 @@ void Player::updateCollisions(Map &map) {
    bool inAnyLiquid = false;
    for (liquidid_t i = 1; i < liquidCounts.size(); ++i) {
       int count = liquidCounts[i];
-      LiquidData &data = getLiquidData(i);
+      LiquidData &data = Liquids.get(i);
       
       if (count > 0) {
          inAnyLiquid = true;
@@ -462,13 +462,13 @@ void Player::render(float accumulator) const {
       {3.5f / 8, 16.0f / 8, -45.0f},
    };
 
-   if ((placedBlockAnimation || breakingBlock) && isItemIdValid(itemTexture)) {
+   if ((placedBlockAnimation || breakingBlock) && Items.isIDValid(itemTexture)) {
+      const ItemData &item = Items.get(itemTexture);
       const float flip = (flipX ? -1.0f : 1.0f);
-      const Vector2 toolSize = getItemSize(itemTexture, V2(getItemData(itemTexture).actionSizeMultiplier));
+      const Vector2 toolSize = getItemSize(itemTexture, V2(item.actionSizeMultiplier));
       const Vector3 tool = toolData[breakAnimation];
       const Vector2 toolPos = {drawPos.x + playerSize.x * 0.5f + tool.x * flip, drawPos.y + tool.y};
-      const Texture toolTexture = getItemTexture(itemTexture);
-      drawTexture(toolTexture, toolPos, toolSize, V2(!flipX, 1.0f), WHITE, R4(0, 0, flip * toolTexture.width, toolTexture.height), flip * tool.z);
+      drawTexture(item.texture, toolPos, toolSize, V2(!flipX, 1.0f), WHITE, R4(0, 0, flip * item.texture.width, item.texture.height), flip * tool.z);
    }
 }
 

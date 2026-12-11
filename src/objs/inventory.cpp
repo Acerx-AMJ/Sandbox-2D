@@ -132,8 +132,8 @@ void Inventory::update(bool canSwitchOnScroll) {
             item.count -= amount;
             if (item.count <= 0) item = {};
          }
-         else if (item.id == selection.item.id && getItemData(selection.item.id).stackSize > selection.item.count) {
-            int free = std::min(amount, getItemData(selection.item.id).stackSize - selection.item.count);
+         else if (item.id == selection.item.id && Items.get(selection.item.id).stackSize > selection.item.count) {
+            int free = std::min(amount, Items.get(selection.item.id).stackSize - selection.item.count);
             selection.item.count += free;
 
             item.count -= free;
@@ -247,7 +247,7 @@ bool Inventory::placeItem(Item &item2) {
 }
 
 int Inventory::addItemCount(Item &item1, Item &item2) {
-   int stackSize = getItemData(item1.id).stackSize;
+   int stackSize = Items.get(item1.id).stackSize;
    int total = item1.count + item2.count;
    int leftover = total - stackSize;
    int last = item1.count;
@@ -264,8 +264,8 @@ int Inventory::addItemCount(Item &item1, Item &item2) {
 void Inventory::pickItem(blockid_t blockId, blockid_t wallId, furnitureid_t furnitureId, liquidid_t liquidId) {
    itemid_t target = 0;
 
-   for (itemid_t i = 1; i < getItemCount(); ++i) {
-      ItemData &data = getItemData(i);
+   for (itemid_t i = 1; i < Items.getCount(); ++i) {
+      ItemData &data = Items.get(i);
       if ((data.action == ItemActionType::placeBlock && data.block == blockId)
        || (data.action == ItemActionType::placeWall && data.wall == wallId)
        || (data.action == ItemActionType::placeFurniture && data.furniture == furnitureId)
@@ -293,7 +293,7 @@ bool Inventory::anyItemSelected() {
 }
 
 ItemData &Inventory::getSelectedItem() {
-   return getItemData(selection.selected ? selection.item.id : items[selected].id);
+   return Items.get(selection.selected ? selection.item.id : items[selected].id);
 }
 
 size_t Inventory::getSelectedItemID() {
@@ -325,7 +325,7 @@ Texture Inventory::getFrameTexture(int i) {
 }
 
 Color Inventory::getItemColor(Item item) {
-   return (getItemData(item.id).action == ItemActionType::placeWall && getItemData(item.id).wall != 0 ? wallTint : WHITE);
+   return (Items.get(item.id).action == ItemActionType::placeWall && Items.get(item.id).wall != 0 ? wallTint : WHITE);
 }
 
 // render
@@ -334,7 +334,7 @@ void Inventory::renderFrame(Font font, float fontSize, Vector2 position, Vector2
    drawTexture(getFrameTexture(i), position, size);
 
    if (item.id != 0) {
-      drawTexture(getItemTexture(item.id), position, getItemSize(item.id, size * itemScale), CENTER, getItemColor(item));
+      drawTexture(Items.get(item.id).texture, position, getItemSize(item.id, size * itemScale), CENTER, getItemColor(item));
    }
 
    if (item.id != 0 && item.count > 1) {
@@ -371,7 +371,7 @@ void Inventory::render() {
    }
 
    if (selection.selected && !externalSlot) {
-      drawTexture(getItemTexture(selection.item.id), GetMousePosition(), getItemSize(selection.item.id, size * itemScale), CENTER, getItemColor(selection.item));
+      drawTexture(Items.get(selection.item.id).texture, GetMousePosition(), getItemSize(selection.item.id, size * itemScale), CENTER, getItemColor(selection.item));
       if (selection.item.count > 1) {
          Vector2 textPosition = V2(GetMouseX(), GetMouseY() + size.y / 3.0f);
          drawText(font, textPosition, TextFormat("%d", selection.item.count), fontSize);

@@ -14,10 +14,6 @@
 # tool_type_wall=pickaxe/axe/hammer
 # dirt_grass_opposite=NAME # for dirt/grass only. The opposite block that it gets replaced with when turning into grass/dirt
 
-[air]
-attributes=empty,translucent,flowable
-texture=
-
 [grass]
 attributes=solid,grass
 dirt_grass_opposite=dirt

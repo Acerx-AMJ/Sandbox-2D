@@ -17,3 +17,6 @@ enum LogLevel: unsigned char {
 };
 
 void log(PRINTF_FMT_PARAM LogLevel level, const char *msg, ...) PRINTF_ATTR(2, 3);
+
+#undef PRINTF_ATTR
+#undef PRINTF_FMT_PARAM

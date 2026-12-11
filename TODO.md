@@ -9,6 +9,8 @@
 - SRULib noise and remove get...Value() warnings
 - add more commands for listing and retrieving stats of the map
 - add back drawfps, enableliquidshaders and enablelighting in console
+- move getAsset(...) calls outside of render loops
+- ice cactus
 
 ### Furniture
 - Add furniture with chest logic.

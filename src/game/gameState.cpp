@@ -38,7 +38,7 @@ GameState::GameState(const std::string &worldName) {
    menuButton.init(font, buttonTexture, CENTER, "Save & Quit");
    pauseButton.init(font, {0}, CENTER, "Pause");
 
-   liquidCounters.resize(getLiquidCount());
+   liquidCounters.resize(Liquids.getCount());
    console.init(*this);
    updateResponsiveness();
 }
@@ -104,7 +104,7 @@ void GameState::fixedUpdate() {
 
    // update liquid counters
    for (liquidid_t i = 1; i < liquidCounters.size(); ++i) {
-      if (liquidCounters[i] >= getLiquidData(i).updateSpeed) {
+      if (liquidCounters[i] >= Liquids.get(i).updateSpeed) {
          liquidCounters[i] = 0;
       }
       liquidCounters[i] += 1;
@@ -116,7 +116,7 @@ void GameState::fixedUpdate() {
          if (map.isAnyLiquid(x, y)) {
             liquidid_t id = map.getLiquidId(x, y);
 
-            if (liquidCounters[id] >= getLiquidData(id).updateSpeed) {
+            if (liquidCounters[id] >= Liquids.get(id).updateSpeed) {
                updateLiquid(x, y, id);
             }
          }
@@ -240,19 +240,19 @@ void GameState::updatePlaying() {
       bool canBreak = false, optimalTool = false;
 
       if (breakingFurniture) {
-         const FurnitureData &data = getFurnitureData(block.id);
+         const FurnitureData &data = Furnit.get(block.id);
          breakSpeed = data.breakSpeed;
          canBreak = (item.toolType == ToolType::axe || item.toolType == ToolType::none);
          optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
       }
       else if (breakingWall) {
-         const BlockData &data = getBlockData(map.getWall(mouseX, mouseY).id);
+         const BlockData &data = Blocks.get(map.getWall(mouseX, mouseY).id);
          breakSpeed = data.wallBreakSpeed;
          canBreak = (item.toolType == ToolType::hammer || item.toolType == ToolType::none);
          optimalTool = (data.wallToolPowerRequired && item.toolPower >= data.wallToolPower) || !data.wallToolPowerRequired;
       }
       else {
-         const BlockData &data = getBlockData(block.id);
+         const BlockData &data = Blocks.get(block.id);
          breakSpeed = data.breakSpeed;
          canBreak = (item.toolType == ToolType::pickaxe || item.toolType == ToolType::none);
          optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
@@ -274,15 +274,15 @@ void GameState::updatePlaying() {
 
       if (player.breakTime >= breakSpeed && canBreak && optimalTool) {
          if (breakingFurniture) {
-            pushDropTable(getFurnitureData(block.id).dropTable);
+            pushDropTable(Furnit.get(block.id).dropTable);
             map.furniture[block.ghostId].destroy(map);
          }
          else if (breakingWall) {
-            pushDropTable(getBlockData(map.getWall(mouseX, mouseY).id).wallDropTable);
+            pushDropTable(Blocks.get(map.getWall(mouseX, mouseY).id).wallDropTable);
             map.deleteWall(mouseX, mouseY);
          }
          else {
-            pushDropTable(getBlockData(block.id).dropTable);
+            pushDropTable(Blocks.get(block.id).dropTable);
             map.deleteBlockWithoutDeletingLiquids(mouseX, mouseY);
          }
       }
@@ -369,7 +369,7 @@ static void applyHalfFlowDown(liquidlayer_t &flow1, liquidlayer_t &flow2) {
 }
 
 bool GameState::handleLiquidToBlock(int x, int y, liquidid_t id) {
-   LiquidData &data = getLiquidData(id);
+   LiquidData &data = Liquids.get(id);
    for (const Vector2 &offset: {Vector2{1, 0}, Vector2{0, 1}, Vector2{-1, 0}, Vector2{0, -1}}) {
       int dx = x + offset.x, dy = y + offset.y;
       if (!map.isAnyLiquid(dx, dy) || map.isLiquidOfType(dx, dy, id)) {
@@ -457,7 +457,7 @@ void GameState::updateGrassPhysics(int x, int y) {
    if (block.value >= block.value2) {
       block.value = 0;
       block.value2 = 0;
-      map.setBlock(x, y, getBlockData(block.id).dirtGrassOpposite);
+      map.setBlock(x, y, Blocks.get(block.id).dirtGrassOpposite);
    }
 }
 
@@ -475,7 +475,7 @@ void GameState::updateDirtPhysics(int x, int y) {
    if (block.value >= block.value2) {
       block.value = 0;
       block.value2 = 0;
-      map.setBlock(x, y, getBlockData(block.id).dirtGrassOpposite);
+      map.setBlock(x, y, Blocks.get(block.id).dirtGrassOpposite);
    }
 }
 
@@ -537,12 +537,12 @@ void GameState::render() {
 
       if (data.action == ItemActionType::placeBlock) {
          Color tint = (map.isNotSolid(mouseX, mouseY) && map.blockNear(mouseX, mouseY) ? WHITE : RED);
-         Texture texture = (BlockTypeHas(getBlockData(data.block).attributes, BlockType::torch) ? data.texture : getBlockData(data.block).texture);
+         Texture texture = (BlockTypeHas(Blocks.get(data.block).attributes, BlockType::torch) ? data.texture : Blocks.get(data.block).texture);
          drawTexture(texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, furniturePreviewAlpha));
       }
       else if (data.action == ItemActionType::placeWall && map.isWall(mouseX, mouseY, BlockType::empty)) {
          Color tint = (map.isNotSolid(mouseX, mouseY) && map.blockNear(mouseX, mouseY) ? wallTint : MAROON);
-         drawTexture(getBlockData(data.wall).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, furniturePreviewAlpha));
+         drawTexture(Blocks.get(data.wall).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, furniturePreviewAlpha));
       }
       else if (data.action == ItemActionType::placeFurniture) {
          blockid_t below = (map.isPositionValid(mouseX, mouseY + furniturePreview.height) ? map.getBlock(mouseX, mouseY + furniturePreview.height).id : 0);
@@ -563,7 +563,7 @@ void GameState::render() {
 
          SetShaderValue(waterPreviewShader, waterPreviewTimeLocation, &time, SHADER_UNIFORM_FLOAT);
          BeginShaderMode(waterPreviewShader);
-         drawTexture(getLiquidData(data.liquid).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, furniturePreviewAlpha));
+         drawTexture(Liquids.get(data.liquid).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, furniturePreviewAlpha));
          EndShaderMode();
       }
    }
@@ -669,7 +669,7 @@ void GameState::pushPendingDroppedItems() {
 }
 
 void GameState::pushDropTable(droptableid_t id) {
-   DropTable &table = getDropTable(id);
+   DropTable &table = DropTables.get(id);
    for (Drop &drop: table.drops) {
       if (drop.dropChance == 1.0f || chancePrecise(drop.dropChance)) {
          Item item {randomInt(drop.dropMin, drop.dropMax), drop.item};

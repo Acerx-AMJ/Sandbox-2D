@@ -264,16 +264,16 @@ bool c_place(Console &console, std::vector<std::string> &args, GameState &state)
       return false;
    }
 
-   if (!ok3 || !isBlockIdValid(id)) {
-      if (!isBlockNameValid(args[1])) {
+   if (!ok3 || !Blocks.isIDValid(id)) {
+      if (!Blocks.isNameValid(args[1])) {
          console.output("place: expected first argument to either be a valid block id or name.", RED);
          return false;
       }
-      id = getBlockIdFromName(args[1]);
+      id = Blocks.getID(args[1]);
    }
 
    state.map.setBlock(x, y, id);
-   console.output(TextFormat("place: set block at coordinates (X %d; Y %d) to '%s'.", x, y, getBlockNameFromId(id).c_str()));
+   console.output(TextFormat("place: set block at coordinates (X %d; Y %d) to '%s'.", x, y, Blocks.getName(id).c_str()));
    return true;
 }
 
@@ -301,12 +301,12 @@ bool c_fill(Console &console, std::vector<std::string> &args, GameState &state) 
    if (sy > dy) std::swap(sy, dy);
    if (sx > dx) std::swap(sx, dx);
 
-   if (!ok5 || !isBlockIdValid(id)) {
-      if (!isBlockNameValid(args[1])) {
+   if (!ok5 || !Blocks.isIDValid(id)) {
+      if (!Blocks.isNameValid(args[1])) {
          console.output("fill: expected first argument to either be a valid block id or name.", RED);
          return false;
       }
-      id = getBlockIdFromName(args[1]);
+      id = Blocks.getID(args[1]);
    }
 
    for (int y = sy; y <= dy; ++y) {
@@ -316,7 +316,7 @@ bool c_fill(Console &console, std::vector<std::string> &args, GameState &state) 
       state.map.fillLiquids(i, n, 0);
       state.map.fillLiquidHeights(i, n, 0);
    }
-   console.output(TextFormat("fill: filled all blocks from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, getBlockNameFromId(id).c_str()));
+   console.output(TextFormat("fill: filled all blocks from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, Blocks.getName(id).c_str()));
    return true;
 }
 
@@ -340,16 +340,16 @@ bool c_placew(Console &console, std::vector<std::string> &args, GameState &state
       return false;
    }
 
-   if (!ok3 || !isBlockIdValid(id)) {
-      if (!isBlockNameValid(args[1])) {
+   if (!ok3 || !Blocks.isIDValid(id)) {
+      if (!Blocks.isNameValid(args[1])) {
          console.output("placew: expected first argument to either be a valid block id or name.", RED);
          return false;
       }
-      id = getBlockIdFromName(args[1]);
+      id = Blocks.getID(args[1]);
    }
 
    state.map.setWall(x, y, id);
-   console.output(TextFormat("placew: set wall at coordinates (X %d; Y %d) to '%s'.", x, y, getBlockNameFromId(id).c_str()));
+   console.output(TextFormat("placew: set wall at coordinates (X %d; Y %d) to '%s'.", x, y, Blocks.getName(id).c_str()));
    return true;
 }
 
@@ -377,18 +377,18 @@ bool c_fillw(Console &console, std::vector<std::string> &args, GameState &state)
    if (sy > dy) std::swap(sy, dy);
    if (sx > dx) std::swap(sx, dx);
 
-   if (!ok5 || !isBlockIdValid(id)) {
-      if (!isBlockNameValid(args[1])) {
+   if (!ok5 || !Blocks.isIDValid(id)) {
+      if (!Blocks.isNameValid(args[1])) {
          console.output("fillw: expected first argument to either be a valid block id or name.", RED);
          return false;
       }
-      id = getBlockIdFromName(args[1]);
+      id = Blocks.getID(args[1]);
    }
 
    for (int y = sy; y <= dy; ++y) {
       state.map.fillWalls(y * state.map.sizeX + sx, dx - sx + 1, id);
    }
-   console.output(TextFormat("fillw: filled all walls from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, getBlockNameFromId(id).c_str()));
+   console.output(TextFormat("fillw: filled all walls from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, Blocks.getName(id).c_str()));
    return true;
 }
 
@@ -412,17 +412,17 @@ bool c_placeq(Console &console, std::vector<std::string> &args, GameState &state
       return false;
    }
 
-   if (!ok3 || !isLiquidIdValid(id)) {
-      if (!isLiquidNameValid(args[1])) {
+   if (!ok3 || !Liquids.isIDValid(id)) {
+      if (!Liquids.isNameValid(args[1])) {
          console.output("placeq: expected first argument to either be a valid liquid id or name.", RED);
          return false;
       }
-      id = getLiquidIdFromName(args[1]);
+      id = Liquids.getID(args[1]);
    }
 
    state.map.deleteBlock(x, y);
    state.map.setLiquid(x, y, id, (id == 0 ? 0 : maxLiquidLayers));
-   console.output(TextFormat("placeq: set block at coordinates (X %d; Y %d) to '%s'.", x, y, getLiquidNameFromId(id).c_str()));
+   console.output(TextFormat("placeq: set block at coordinates (X %d; Y %d) to '%s'.", x, y, Liquids.getName(id).c_str()));
    return true;
 }
 
@@ -450,12 +450,12 @@ bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state)
    if (sy > dy) std::swap(sy, dy);
    if (sx > dx) std::swap(sx, dx);
 
-   if (!ok5 || !isLiquidIdValid(id)) {
-      if (!isLiquidNameValid(args[1])) {
+   if (!ok5 || !Liquids.isIDValid(id)) {
+      if (!Liquids.isNameValid(args[1])) {
          console.output("fillq: expected first argument to either be a valid liquid id or name.", RED);
          return false;
       }
-      id = getLiquidIdFromName(args[1]);
+      id = Liquids.getID(args[1]);
    }
 
    for (int y = sy; y <= dy; ++y) {
@@ -470,7 +470,7 @@ bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state)
          state.map.fill(i, n, 0); // delete all blocks
       }
    }
-   console.output(TextFormat("fillq: filled all blocks from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, getLiquidNameFromId(id).c_str()));
+   console.output(TextFormat("fillq: filled all blocks from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, Liquids.getName(id).c_str()));
    return true;
 }
 
@@ -494,16 +494,16 @@ bool c_placef(Console &console, std::vector<std::string> &args, GameState &state
       return false;
    }
 
-   if (!ok3 || !isFurnitureIdValid(id)) {
-      if (!isFurnitureNameValid(args[1])) {
+   if (!ok3 || !Furnit.isIDValid(id)) {
+      if (!Furnit.isNameValid(args[1])) {
          console.output("placef: expected first argument to either be a valid furniture id or name.", RED);
          return false;
       }
-      id = getFurnitureIdFromName(args[1]);
+      id = Furnit.getID(args[1]);
    }
 
    generateFurniture(x, y, state.map, id, state.player.flipX);
-   console.output(TextFormat("placef: attempted to place furniture '%s' at coordinates (X %d; Y %d).", getFurnitureNameFromId(id).c_str(), x, y));
+   console.output(TextFormat("placef: attempted to place furniture '%s' at coordinates (X %d; Y %d).", Furnit.getName(id).c_str(), x, y));
    return true;
 }
 
@@ -516,13 +516,13 @@ bool c_give(Console &console, std::vector<std::string> &args, GameState &state) 
    Item item;
    item.count = 1;
 
-   if (isItemNameValid(args[1])) {
-      item.id = getItemIdFromName(args[1]);
+   if (Items.isNameValid(args[1])) {
+      item.id = Items.getID(args[1]);
    }
    else {
       bool ok;
       item.id = getIntValue(args[1], &ok);
-      if (!ok || item.id <= 0 || item.id >= getItemCount()) {
+      if (!ok || item.id <= 0 || item.id >= Items.getCount()) {
          console.output("give: invalid first argument, expected valid item name or ID.", RED);
          return false;
       }
@@ -537,9 +537,9 @@ bool c_give(Console &console, std::vector<std::string> &args, GameState &state) 
       }
    }
 
-   if (item.count > getItemData(item.id).stackSize) {
+   if (item.count > Items.get(item.id).stackSize) {
       console.output("give: invalid second argument, count exceeded stack size. Defaulting to stack size.", RED);
-      item.count = getItemData(item.id).stackSize;
+      item.count = Items.get(item.id).stackSize;
    }
    console.output(TextFormat("give: gave %d of '%s'.", item.count, args[1].c_str()));
    state.inventory.placeItemOrDrop(item);
@@ -618,9 +618,9 @@ bool c_list(Console &console, std::vector<std::string> &args, GameState &state) 
 
 bool c_listitems(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Items:", GRAY);
-   size_t itemCount = getItemCount();
+   size_t itemCount = Items.getCount();
    for (size_t i = 1; i < itemCount; ++i) {
-      const ItemData &item = getItemData(i);
+      const ItemData &item = Items.get(i);
       const char *type;
 
       switch (item.action) {
@@ -639,7 +639,7 @@ bool c_listitems(Console &console, std::vector<std::string> &args, GameState &st
       }
       default: type = "Material"; break;
       }
-      console.output(TextFormat("%3zu: %s - %s", i, getItemNameFromId(i).c_str(), type), WHITE);
+      console.output(TextFormat("%3zu: %s - %s", i, Items.getName(i).c_str(), type), WHITE);
    }
    console.output("Scroll back with the scroll wheel to see more items.", GRAY);
    console.output("Get them with the 'give NAME/ID COUNT' command.", GRAY);
