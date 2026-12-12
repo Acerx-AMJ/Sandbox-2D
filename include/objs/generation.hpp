@@ -1,6 +1,6 @@
 #pragma once
+#include "SRU/random.hpp"
 #include "objs/map.hpp"
-#include "noise.hpp"
 #include <atomic>
 #include <mutex>
 #include <string>

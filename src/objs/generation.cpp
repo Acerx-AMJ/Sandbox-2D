@@ -33,9 +33,9 @@ static inline const std::array<BiomeData, biomeCount> biomeData {{
    {{-2, -1, 0, 0, 0},   {0, 0, 0, 1, 2}, 20, .3f,  .45f, 2,  "grass",        "dirt",  MapGenerator::BiomeWarmth::warm}, // Plains
    {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  90, "grass",        "dirt",  MapGenerator::BiomeWarmth::warm}, // Forest
    {{-7, -5, -3, -2, 0}, {0, 2, 3, 5, 7}, 80, .05f, .45f, 1,  "stone",        "stone", MapGenerator::BiomeWarmth::cold}, // Mountains
-   {{-1, -1, 0, 0, 0},   {0, 0, 1, 1, 1}, 15, .3f,  .45f, 50, "sand",         "sand",  MapGenerator::BiomeWarmth::hot},  // Desert oasis
+   {{-1, -1, 0, 0, 0},   {0, 0, 1, 1, 1}, 15, .3f,  .45f, 60, "sand",         "sand",  MapGenerator::BiomeWarmth::hot},  // Desert oasis
    {{-1, -1, 0, 0, 0},   {0, 0, 1, 1, 1},  5, .3f,  .45f, 2,  "sand",         "sand",  MapGenerator::BiomeWarmth::hot},  // Desert
-   {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  60, "snow",         "snow",  MapGenerator::BiomeWarmth::cold}, // Tundra
+   {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  80, "snow",         "snow",  MapGenerator::BiomeWarmth::cold}, // Tundra
    {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  95, "jungle_grass", "mud",   MapGenerator::BiomeWarmth::hot},  // Jungle
 }};
 
@@ -54,15 +54,6 @@ MapGenerator::MapGenerator(const std::string &name, int sizeX, int sizeY, std::m
 void MapGenerator::generate() {
    map.initContainers(); // Do expensive initialization in a thread
    rockStartHeights.resize(map.sizeX);
-
-   setInfo("Seeding Noise...", 0.0f);
-   biomeTemperatureNoise.seed(rand());
-   biomeMoistureNoise.seed(rand());
-   heightNoise.seed(rand());
-   sandDebriNoise.seed(rand());
-   dirtDebriNoise.seed(rand());
-   oreNoise1.seed(rand());
-   oreNoise2.seed(rand());
 
    generateTerrain();
    generateDebri();
@@ -88,7 +79,7 @@ void MapGenerator::generateTerrain() {
    int rockOffset = rockOffsetStart, waterLength = 0;
 
    for (int x = 0; x < map.sizeX; ++x) {
-      float value = heightNoise.noise(4, 0.01f, x, y);
+      float value = heightNoise.fbm(4, 0.01f, x, y);
       last = current;
       current = getBiome(x);
 
@@ -176,20 +167,20 @@ void MapGenerator::generateDebri() {
 
    for (int x = 0; x < map.sizeX; ++x) {
       for (int y = rockStartHeights[x]; y < map.sizeY; ++y) {
-         float value = 2.0f * dirtDebriNoise.noise(3, 0.05f, x, y) - 1.0f;
+         float value = 2.0f * dirtDebriNoise.fbm(3, 0.05f, x, y) - 1.0f;
 
          // Debris
          if (value >= 0.6125f) {
             map.setBlock(x, y, clayid);
          } else if (value <= -0.6f) {
             map.setBlock(x, y, dirtid);
-         } else if (sandDebriNoise.noise(3, 0.05f, x, y) <= -0.7) {
+         } else if (sandDebriNoise.fbm(3, 0.05f, x, y) <= -0.7) {
             map.setBlock(x, y, sandid);
 
          // Tier 1 ores (coal, iron)
          } else {
 
-         float ovalue1 = 2.0f * oreNoise1.noise(3, 0.1f, x, y) - 1.0f;
+         float ovalue1 = 2.0f * oreNoise1.fbm(3, 0.1f, x, y) - 1.0f;
          if (ovalue1 >= 0.65f) {
             map.setBlock(x, y, coalid);
          } else if (ovalue1 <= -0.7f) {
@@ -198,7 +189,7 @@ void MapGenerator::generateDebri() {
          // Tier 2 ores (gold, mythril)
          } else if (y >= tier2OreY) {
 
-         float ovalue2 = 2.0f * oreNoise2.noise(3, 0.125f, x, y) - 1.0f;
+         float ovalue2 = 2.0f * oreNoise2.fbm(3, 0.125f, x, y) - 1.0f;
          if (ovalue2 >= 0.725f) {
             map.setBlock(x, y, goldid);
          } else if (ovalue2 <= -0.75f) {
@@ -275,8 +266,8 @@ Vector2 MapGenerator::findPlayerSpawnLocation() {
 // Getter functions
 
 MapGenerator::Biome MapGenerator::getBiome(int x) {
-   float temperature = biomeTemperatureNoise.noise(4, 0.004f, x);
-   float moisture = biomeMoistureNoise.noise(4, 0.004f, x);
+   float temperature = biomeTemperatureNoise.fbm(4, 0.004f, x);
+   float moisture = biomeMoistureNoise.fbm(4, 0.004f, x);
 
    if (temperature < .35f) {
       // Cold biomes

@@ -6,9 +6,7 @@
 - player full state reset upon dying
 - update data for more robust error reporting
 - update generation thresholds
-- SRULib noise
 - add more commands for listing and retrieving stats of the map
-- add back drawfps, enableliquidshaders and enablelighting in console
 - move getAsset(...) calls outside of render loops
 - physics ticks for furniture!
 
