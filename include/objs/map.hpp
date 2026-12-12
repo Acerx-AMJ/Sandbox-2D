@@ -175,4 +175,6 @@ struct Map {
    int sizeX = 0;
    int sizeY = 0;
    int waterTimeShaderLocation = 0;
+   bool liquidShaderEnabled = true;
+   bool lightingEnabled = true;
 };

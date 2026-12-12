@@ -38,7 +38,7 @@ GameState::GameState(const std::string &worldName) {
    menuButton.init(font, buttonTexture, CENTER, "Save & Quit");
    pauseButton.init(font, {0}, CENTER, "Pause");
 
-   liquidCounters.resize(Liquids.getCount());
+   liquidCounters.resize(Liquids.count);
    console.init(*this);
    updateResponsiveness();
 }

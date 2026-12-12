@@ -522,7 +522,7 @@ bool c_give(Console &console, std::vector<std::string> &args, GameState &state) 
    else {
       bool ok;
       item.id = getIntValue(args[1], &ok);
-      if (!ok || item.id <= 0 || item.id >= Items.getCount()) {
+      if (!ok || !Items.isIDValid(item.id)) {
          console.output("give: invalid first argument, expected valid item name or ID.", RED);
          return false;
       }
@@ -618,7 +618,7 @@ bool c_list(Console &console, std::vector<std::string> &args, GameState &state) 
 
 bool c_listitems(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Items:", GRAY);
-   size_t itemCount = Items.getCount();
+   size_t itemCount = Items.count;
    for (size_t i = 1; i < itemCount; ++i) {
       const ItemData &item = Items.get(i);
       const char *type;
@@ -737,6 +737,8 @@ void Console::init(GameState &state) {
    vars["map.sizeX"] = createVariable(&state.map.sizeX);
    vars["map.sizeY"] = createVariable(&state.map.sizeY);
    vars["map.name"] = createVariable(&state.worldName);
+   vars["map.lightingEnabled"] = createVariable(&state.map.lightingEnabled);
+   vars["map.liquidShaderEnabled"] = createVariable(&state.map.liquidShaderEnabled);
 
    // physics
    vars["physics.counter"] = createVariable(&state.physicsCounter);

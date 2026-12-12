@@ -18,8 +18,6 @@ typedef unsigned short recipeid_t;
 
 template<class T, typename ID>
 struct Registry {
-   const static ID npos = ID(-1);
-
    // 0 - nil
    size_t count = 0;
    std::vector<T> data;
@@ -58,10 +56,6 @@ struct Registry {
 
    const std::string &getName(ID id) const {
       return dataNames[id];
-   }
-
-   size_t getCount() const {
-      return count;
    }
 
    // setters

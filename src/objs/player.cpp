@@ -187,7 +187,7 @@ void Player::updateCollisions(Map &map) {
    int blocksInHeadX2 = 0;
    int honeyTileCount = 0;
    int iceTileCount = 0;
-   liquidCounts = std::vector<int>(Liquids.getCount(), 0);
+   liquidCounts = std::vector<int>(Liquids.count, 0);
 
    if (position.y < 0) {
       velocity.y = std::max(0.f, velocity.y);

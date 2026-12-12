@@ -264,7 +264,7 @@ int Inventory::addItemCount(Item &item1, Item &item2) {
 void Inventory::pickItem(blockid_t blockId, blockid_t wallId, furnitureid_t furnitureId, liquidid_t liquidId) {
    itemid_t target = 0;
 
-   for (itemid_t i = 1; i < Items.getCount(); ++i) {
+   for (itemid_t i = 1; i < Items.count; ++i) {
       ItemData &data = Items.get(i);
       if ((data.action == ItemActionType::placeBlock && data.block == blockId)
        || (data.action == ItemActionType::placeWall && data.wall == wallId)

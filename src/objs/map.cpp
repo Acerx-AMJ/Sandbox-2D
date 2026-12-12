@@ -369,10 +369,12 @@ void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &pla
    }
 
    // Render fluids
-   Shader &waterShader = getShader("water");
-   float time = GetTime();
-   SetShaderValue(waterShader, waterTimeShaderLocation, &time, SHADER_UNIFORM_FLOAT);
-   BeginShaderMode(waterShader);
+   if (liquidShaderEnabled) {
+      Shader &waterShader = getShader("water");
+      float time = GetTime();
+      SetShaderValue(waterShader, waterTimeShaderLocation, &time, SHADER_UNIFORM_FLOAT);
+      BeginShaderMode(waterShader);
+   }
 
    // Render fluids
    for (int y = cameraBounds.y; y <= cameraBounds.height; ++y) {
@@ -382,19 +384,26 @@ void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &pla
          }
 
          float height = (float)getLiquidHeight(x, y) / (float)maxLiquidLayers;
-         Color liquidFlags;
-         liquidFlags.r = (isStable(x, y - 1) ? 255 : 0);
-         liquidFlags.g = (!isAnyLiquid(x, y + 1) || !isLiquidOfType(x, y + 1, liquidTypes[y * sizeX + x]) ? 255 : 0);
-         liquidFlags.b = height * 255.0f;
+         Color liquidFlags = WHITE;
+         if (liquidShaderEnabled) {
+            liquidFlags.r = (isStable(x, y - 1) ? 255 : 0);
+            liquidFlags.g = (!isAnyLiquid(x, y + 1) || !isLiquidOfType(x, y + 1, liquidTypes[y * sizeX + x]) ? 255 : 0);
+            liquidFlags.b = height * 255.0f;
+         }
    
          Texture texture = getLiquidData(x, y).texture;
          Rectangle source = R4(0, texture.height - texture.height * height, texture.width, texture.height * height);
          drawTexture(texture, V2(x, y + (1 - height)), V2(1, height), TOP_LEFT, Fade(liquidFlags, height), source, 0.0f);
       }
    }
-   EndShaderMode();
+
+   if (liquidShaderEnabled) {
+      EndShaderMode();
+   }
 
    // Render lights
+   if (!lightingEnabled) return;
+
    BeginTextureMode(lightmap);
    ClearBackground(BLACK);
    BeginBlendMode(BLEND_ADDITIVE);
