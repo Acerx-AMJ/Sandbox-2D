@@ -2,6 +2,7 @@
 #include "SRU/util.hpp"
 #include "game/menuState.hpp"
 #include "mngr/data.hpp"
+#include "mngr/log.hpp"
 #include "ui/popup.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
@@ -26,11 +27,13 @@ void LoadingState::update() {
 
    // Sometimes brute-forcing is better than over-engineering an automatic way to do everything
    if (loadPhase == Load::fonts) {
+      log(INFO, "Loading fonts...\n");
       loadFonts("assets/fonts/");
 
       loadingText = "Loading Textures... ";
       loadPhase = Load::textures;
    } else if (loadPhase == Load::textures) {
+      log(INFO, "Loading textures...\n");
       loadTextures("assets/sprites/");
       initPopups();
       initParticles();
@@ -41,11 +44,13 @@ void LoadingState::update() {
       loadingText = "Loading Shaders... ";
       loadPhase = Load::shaders;
    } else if (loadPhase == Load::shaders) {
+      log(INFO, "Loading shaders...\n");
       loadShaders("assets/shaders/");
 
       loadingText = "Loading Sounds... ";
       loadPhase = Load::sounds;
    } else if (loadPhase == Load::sounds) {
+      log(INFO, "Loading sounds...\n");
       loadSounds("assets/sounds/");
 
       loadingText = "Loading Music... ";
@@ -54,9 +59,11 @@ void LoadingState::update() {
       loadingText = "Loading Game Data... ";
       loadPhase = Load::data;
    } else if (loadPhase == Load::data) {
+      log(INFO, "Loading game data...\n");
       loadData();
       playSound("success");
 
+      log(INFO, "Loading done!\n");
       loadingText = "Loading Done!";
       loadPhase = Load::count;
    } else if (loadPhase == Load::count) {

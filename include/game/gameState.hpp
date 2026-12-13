@@ -2,6 +2,7 @@
 #include "game/state.hpp"
 #include "objs/console.hpp"
 #include "objs/inventory.hpp"
+#include "objs/physics.hpp"
 #include "objs/player.hpp"
 #include "ui/button.hpp"
 
@@ -21,16 +22,6 @@ struct GameState: public State {
    void updatePausing();
    void updateDying();
 
-   // Physics functions
-
-   bool handleLiquidToBlock(int x, int y, liquidid_t id);
-   void updateLiquid(int x, int y, liquidid_t id);
-
-   void updateSandPhysics(int x, int y);
-   void updateGrassPhysics(int x, int y);
-   void updateDirtPhysics(int x, int y);
-   void updateTorchPhysics(int x, int y);
-
    // Other
 
    void render() override;
@@ -44,6 +35,7 @@ struct GameState: public State {
 
    Map map;
    Player player;
+   PhysicsHandler physics;
 
    Camera2D camera;
    Rectangle cameraBounds;
@@ -63,12 +55,6 @@ struct GameState: public State {
    furnitureid_t lastFurnitureId = 0;
    blockid_t oldBlockBelowPreview = 0;
    bool flippedPreviewX = false;
-
-   std::vector<int> liquidCounters;
-   int physicsCounter = 0;
-   int physicsTicks = 8;
-   int grassGrowSpeedMin = 100;
-   int grassGrowSpeedMax = 255;
 
    float deathTimer = 0.0f;
    float timeToRespawn = 10.0f;

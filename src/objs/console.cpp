@@ -791,10 +791,10 @@ void Console::init(GameState &state) {
    vars["map.liquidShaderEnabled"] = createVariable(&state.map.liquidShaderEnabled);
 
    // physics
-   vars["physics.counter"] = createVariable(&state.physicsCounter);
-   vars["physics.ticks"] = createVariable(&state.physicsTicks);
-   vars["physics.grassGrowSpeed.min"] = createVariable(&state.grassGrowSpeedMin);
-   vars["physics.grassGrowSpeed.max"] = createVariable(&state.grassGrowSpeedMax);
+   vars["physics.counter"] = createVariable(&state.physics.physicsCounter);
+   vars["physics.ticks"] = createVariable(&state.physics.physicsTicks);
+   vars["physics.grassGrowSpeed.min"] = createVariable(&state.physics.grassGrowSpeedMin);
+   vars["physics.grassGrowSpeed.max"] = createVariable(&state.physics.grassGrowSpeedMax);
 
    // camera
    vars["camera.offset.x"] = createVariable(&state.camera.offset.x);

@@ -37,8 +37,6 @@ GameState::GameState(const std::string &worldName) {
    continueButton.init(font, buttonTexture, CENTER, "Continue");
    menuButton.init(font, buttonTexture, CENTER, "Save & Quit");
    pauseButton.init(font, {0}, CENTER, "Pause");
-
-   liquidCounters.resize(Liquids.count);
    console.init(*this);
    updateResponsiveness();
 }
@@ -90,51 +88,7 @@ void GameState::fixedUpdate() {
    } else {
       player.updatePlayer(map);
    }
-
-   // Update physics
-   physicsCounter = (physicsCounter + 1) % physicsTicks;
-   if (physicsCounter != 0) {
-      return;
-   }
-
-   Rectangle physicsBounds = cameraBounds;
-   Vector2 halfSize = {(cameraBounds.width - cameraBounds.x) / 2.0f, (cameraBounds.height - cameraBounds.y) / 2.0f};
-   physicsBounds.x = std::max<int>(0, cameraBounds.x - halfSize.x);
-   physicsBounds.y = std::max<int>(0, cameraBounds.y - halfSize.y);
-   physicsBounds.width = std::min<int>(map.sizeX - 1, cameraBounds.width + halfSize.x);
-   physicsBounds.height = std::min<int>(map.sizeY - 1, cameraBounds.height + halfSize.y);
-
-   // update liquid counters
-   for (liquidid_t i = 1; i < liquidCounters.size(); ++i) {
-      if (liquidCounters[i] >= Liquids.get(i).updateSpeed) {
-         liquidCounters[i] = 0;
-      }
-      liquidCounters[i] += 1;
-   }
-
-   // Loop backwards to avoid updating most of the moving blocks twice
-   for (int y = physicsBounds.height; y >= physicsBounds.y; --y) {
-      for (int x = physicsBounds.width; x >= physicsBounds.x; --x) {
-         if (map.isAnyLiquid(x, y)) {
-            liquidid_t id = map.getLiquidId(x, y);
-
-            if (liquidCounters[id] >= Liquids.get(id).updateSpeed) {
-               updateLiquid(x, y, id);
-            }
-         }
-
-         BlockType type = map.getBlock(x, y).type;
-         if (BlockTypeHas(type, BlockType::sand)) {
-            updateSandPhysics(x, y);
-         } else if (BlockTypeHas(type, BlockType::grass)) {
-            updateGrassPhysics(x, y);
-         } else if (BlockTypeHas(type, BlockType::dirt)) {
-            updateDirtPhysics(x, y);
-         } else if (BlockTypeHas(type, BlockType::torch)) {
-            updateTorchPhysics(x, y);
-         }
-      }
-   }
+   physics.fixedUpdate(map, cameraBounds);
 }
 
 void GameState::updateResponsiveness() {
@@ -343,162 +297,6 @@ void GameState::updateDying() {
    }
 }
 
-// Block physic update functions
-
-static constexpr liquidlayer_t calculateFlowDown(liquidlayer_t flow1, liquidlayer_t flow2) {
-   liquidlayer_t availableSpace = maxLiquidLayers - flow2;
-   return std::min(availableSpace, flow1);
-}
-
-static void applyFlowDown(liquidlayer_t &flow1, liquidlayer_t &flow2) {
-   liquidlayer_t flowDown = calculateFlowDown(flow1, flow2);
-   flow1 -= flowDown;
-   flow2 += flowDown;
-}
-
-static void applyHalfFlowDown(liquidlayer_t &flow1, liquidlayer_t &flow2) {
-   liquidlayer_t flowDown = calculateFlowDown(flow1, flow2);
-   liquidlayer_t halfFlowDown = (flowDown == 1 ? 1 : flowDown / 2);
-   flow1 -= halfFlowDown;
-   flow2 += halfFlowDown;
-}
-
-bool GameState::handleLiquidToBlock(int x, int y, liquidid_t id) {
-   LiquidData &data = Liquids.get(id);
-   for (const Vector2 &offset: {Vector2{1, 0}, Vector2{0, 1}, Vector2{-1, 0}, Vector2{0, -1}}) {
-      int dx = x + offset.x, dy = y + offset.y;
-      if (!map.isAnyLiquid(dx, dy) || map.isLiquidOfType(dx, dy, id)) {
-         continue;
-      }
-
-      if (map.getLiquidHeight(dx, dy) >= liquidToBlockThreshold && map.getLiquidHeight(x, y) >= liquidToBlockThreshold && map.isNotSolid(dx, dy)) {
-         liquidid_t target = map.getLiquidId(dx, dy);
-         if (data.conversionTable.find(target) != data.conversionTable.end()) {
-            map.setBlock(dx, dy, data.conversionTable[target]);
-         }
-      }
-      map.setLiquid(x, y, 0, 0);
-   }
-   return map.isAnyLiquid(x, y);
-}
-
-void GameState::updateLiquid(int x, int y, liquidid_t id) {
-   if (!handleLiquidToBlock(x, y, id)) {
-      return;
-   }
-   liquidlayer_t height = map.getLiquidHeight(x, y);
-
-   // Delete the liquid if its height is zero
-   if (height == 0) {
-      map.setLiquid(x, y, 0, 0);
-      return;
-   }
-
-   // Handle liquid going down
-   if ((map.getBlock(x, y + 1).tile == TileType::ghost || map.is(x, y + 1, BlockType::flowable)) && !map.isAnyLiquid(x, y + 1)) {
-      map.swapLiquids(x, y, x, y + 1);
-      return;
-   } else if (map.isAnyLiquid(x, y + 1) && map.isLiquidOfType(x, y + 1, id) && map.getLiquidHeight(x, y + 1) < maxLiquidLayers) {
-      applyFlowDown(map.liquidHeights[y * map.sizeX + x], map.liquidHeights[(y + 1) * map.sizeX + x]);
-   }
-
-   // Handle liquid going left
-   if (((map.getBlock(x - 1, y).tile == TileType::ghost || map.is(x - 1, y, BlockType::flowable)) && !map.isAnyLiquid(x - 1, y))
-    || (map.isAnyLiquid(x - 1, y) && map.isLiquidOfType(x - 1, y, id) && map.getLiquidHeight(x - 1, y) < height && map.getLiquidHeight(x - 1, y) < maxLiquidLayers)) {
-      map.liquidTypes[y * map.sizeX + x - 1] = id;
-      applyHalfFlowDown(map.liquidHeights[y * map.sizeX + x], map.liquidHeights[y * map.sizeX + x - 1]);
-   }
-
-   // Handle liquid going right
-   if (((map.getBlock(x + 1, y).tile == TileType::ghost || map.is(x + 1, y, BlockType::flowable)) && !map.isAnyLiquid(x + 1, y))
-    || (map.isAnyLiquid(x + 1, y) && map.isLiquidOfType(x + 1, y, id) && map.getLiquidHeight(x + 1, y) < height && map.getLiquidHeight(x + 1, y) < maxLiquidLayers)) {
-      map.liquidTypes[y * map.sizeX + x + 1] = id;
-      applyHalfFlowDown(map.liquidHeights[y * map.sizeX + x], map.liquidHeights[y * map.sizeX + x + 1]);
-   }
-}
-
-void GameState::updateSandPhysics(int x, int y) {
-   if (map.isNotSolid(x, y + 1)) {
-      map.swapBlocks(x, y, x, y + 1);
-      return;
-   }
-
-   bool leftEmpty  = map.isNotSolid(x - 1, y + 1);
-   bool rightEmpty = map.isNotSolid(x + 1, y + 1);
-
-   // Hacky solution, but works
-   if (rightEmpty && leftEmpty && chance(50)) {
-      rightEmpty = false;
-   }
-
-   if (rightEmpty) {
-      map.swapBlocks(x, y, x + 1, y + 1);
-   } else if (leftEmpty) {
-      map.swapBlocks(x, y, x - 1, y + 1);
-   }
-}
-
-void GameState::updateGrassPhysics(int x, int y) {
-   if (!map.is(x, y - 1, BlockType::solid)) {
-      return;
-   }
-
-   Block &block = map.blocks[y * map.sizeX + x];
-   if (block.value2 == 0) {
-      block.value2 = randomFloat(grassGrowSpeedMin, grassGrowSpeedMax);
-   }
-
-   block.value += 1;
-   if (block.value >= block.value2) {
-      block.value = 0;
-      block.value2 = 0;
-      map.setBlock(x, y, Blocks.get(block.id).dirtGrassOpposite);
-   }
-}
-
-void GameState::updateDirtPhysics(int x, int y) {
-   if (map.is(x, y - 1, BlockType::solid)) {
-      return;
-   }
-
-   Block &block = map.blocks[y * map.sizeX + x];
-   if (block.value2 == 0) {
-      block.value2 = randomFloat(grassGrowSpeedMin, grassGrowSpeedMax);
-   }
-
-   block.value += 1;
-   if (block.value >= block.value2) {
-      block.value = 0;
-      block.value2 = 0;
-      map.setBlock(x, y, Blocks.get(block.id).dirtGrassOpposite);
-   }
-}
-
-void GameState::updateTorchPhysics(int x, int y) {
-   Block &block = map.blocks[y * map.sizeX + x];
-   block.value = (block.value + 1) % 5;
-
-   if (map.getLiquidHeight(x, y) > liquidToBlockThreshold) {
-      map.deleteBlockWithoutDeletingLiquids(x, y);
-      return;
-   }
-   bool downEmpty = map.isNotSolid(x, y + 1);
-
-   if (downEmpty && map.isStable(x - 1, y)) {
-      block.value2 = 2;
-   } else if (downEmpty && map.isStable(x + 1, y)) {
-      block.value2 = 3;
-   } else if (downEmpty && !map.isWall(x, y, BlockType::empty)) {
-      block.value2 = 4;
-   } else if (!downEmpty && map.isStable(x, y - 1)) {
-      block.value2 = 1;
-   } else if (!downEmpty) {
-      block.value2 = 0;
-   } else {
-      map.deleteBlock(x, y);
-   }
-}
-
 // Render
 
 void GameState::render() {
@@ -624,11 +422,6 @@ void GameState::render() {
       menuButton.render();
    }
    pauseButton.render();
-
-   // // Optionally render FPS counter through console command
-   // if (map.fpsEnabled) {
-   //    drawText({getScreenCenter().x, 40.0f * hr}, TextFormat("%d FPS", GetFPS()), getFontSize(40));
-   // }
 }
 
 // Change states

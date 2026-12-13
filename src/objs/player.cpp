@@ -56,7 +56,7 @@ void Player::respawn() {
    Vector2 oldSpawnPos = spawnPos;
    int oldMaxHearts = maxHearts;
    *this = Player{};
-   lastHearts = displayHearts = hearts = oldMaxHearts;
+   lastHearts = displayHearts = hearts = maxHearts = oldMaxHearts;
    displayBreath = breath = maxBreath;
    timeSinceLastDamage = immunityFrame = 1.2f; // Give the player a second of immunity
    delta = velocity = {0, 0};

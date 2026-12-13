@@ -8,7 +8,6 @@
 - move getAsset(...) calls outside of render loops
 - physics ticks for furniture!
 - only update the furniture that is in the physics range
-- fix liquid physics
 
 ### Furniture
 - Add furniture with chest logic.

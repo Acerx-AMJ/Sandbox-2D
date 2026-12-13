@@ -392,7 +392,6 @@ void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &pla
          if (liquidShaderEnabled) {
             liquidFlags.r = (isStable(x, y - 1) ? 255 : 0);
             liquidFlags.g = (!isAnyLiquid(x, y + 1) || !isLiquidOfType(x, y + 1, liquidTypes[y * sizeX + x]) ? 255 : 0);
-            liquidFlags.b = height * 255.0f;
          }
    
          Texture texture = getLiquidData(x, y).texture;

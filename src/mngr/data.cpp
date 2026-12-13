@@ -47,7 +47,6 @@ void loadData() {
    loadDropTableData(dropHeaders);
    log(INFO, "Loading recipe data from 'assets/config/recipes.txt'...\n");
    loadRecipeData(recipeHeaders);
-   log(INFO, "Loading done!\n");
 }
 
 void loadBlockData(std::vector<Header> &headers) {

@@ -14,8 +14,9 @@ void main() {
    vec3 position = vertexPosition;
    bool isTop = vertexColor.r > 0.5;
    bool isBottom = vertexColor.g > 0.5;
+   bool isBottomVertex = vertexTexCoord.y > 0.999;
 
-   if (!(isTop && isBottom) && ((isTop && !isBottom && vertexTexCoord.y == vertexColor.b) || (!isTop && isBottom && vertexTexCoord.y == 0.0) || (!isTop && !isBottom))) {
+   if ((isTop && !isBottom && isBottomVertex) || (!isTop && isBottom && !isBottomVertex) || (!isTop && !isBottom)) {
       position.y += sin(time * 2.0 + position.x) * 0.15;
    }
 
