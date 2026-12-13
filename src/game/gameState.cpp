@@ -47,6 +47,7 @@ GameState::~GameState() {
    inventory.discardSelection();
    pushPendingDroppedItems();
 
+   if (player.died) player.respawn(); // else we get a revive when we quit on death
    saveWorldData(worldName, player.spawnPos, player.position, player.creative, player.breath, player.hearts, player.maxHearts, camera.zoom, map, &console, &inventory, &droppedItems);
    resetBackground();
 }
@@ -79,6 +80,7 @@ void GameState::fixedUpdate() {
    if (player.hearts == 0) {
       Phase lastPhase = phase;
       phase = Phase::died;
+      player.died = true;
 
       if (lastPhase != phase) {
          playSound("die");
@@ -335,14 +337,7 @@ void GameState::updatePausing() {
 void GameState::updateDying() {
    deathTimer += realDt;
    if (deathTimer >= timeToRespawn) {
-      player.previousPosition = player.position = player.spawnPos;
-      player.hearts = player.lastHearts = player.displayHearts = player.maxHearts;
-      player.displayBreath = player.breath = maxBreath;
-      player.velocity = {0, 0};
-      player.timeSinceLastDamage = player.immunityFrame = 1.2f; // Give the player a second of immunity
-      player.onGround = player.shouldBounce = player.feetCollision = player.torsoCollision = false;
-      player.fallTimer = player.walkTimer = player.jumpTimer = player.coyoteTimer = player.foxTimer = 0.0f;
-
+      player.respawn();
       phase = Phase::playing;
       deathTimer = 0.0f;
    }
@@ -522,7 +517,7 @@ void GameState::render() {
    if (phase == Phase::died) {
       EndMode2D();
       drawTextResponsive(font, V2(0.5f, 0.5f - 0.0278f), "YOU'VE DIED!", 120, CENTER, RED);
-      drawTextResponsive(font, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWN IN %d...", int(timeToRespawn - deathTimer)), 50, CENTER, RED);
+      drawTextResponsive(font, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWNING IN %d...", int(timeToRespawn - deathTimer)), 50, CENTER, RED);
       return;
    }
 

@@ -44,12 +44,23 @@ constexpr float maximumFallDamage = 500.0f;
 // Constructors
 
 void Player::init() {
-   lastHearts = displayHearts = hearts;
-   displayBreath = breath;
+   lastHearts = displayHearts = hearts = maxHearts;
+   displayBreath = breath = maxBreath;
    
    timeSinceLastDamage = immunityTime; // Prevent player from spawning in red
    delta = velocity = {0, 0};
    previousPosition = position;
+}
+
+void Player::respawn() {
+   Vector2 oldSpawnPos = spawnPos;
+   int oldMaxHearts = maxHearts;
+   *this = Player{};
+   lastHearts = displayHearts = hearts = oldMaxHearts;
+   displayBreath = breath = maxBreath;
+   timeSinceLastDamage = immunityFrame = 1.2f; // Give the player a second of immunity
+   delta = velocity = {0, 0};
+   spawnPos = position = previousPosition = oldSpawnPos;
 }
 
 // Update

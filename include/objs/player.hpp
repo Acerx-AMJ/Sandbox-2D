@@ -6,6 +6,7 @@ constexpr int maxBreath = 100;
 
 struct Player {
    void init();
+   void respawn();
 
    // update
 
@@ -58,19 +59,18 @@ struct Player {
 
    int breathFrameCounter = 0;
    int breath = maxBreath;
-
-   int lastHearts = 100;
-   int hearts = 100;
    int maxHearts = 100;
+   float displayBreath = maxBreath;
+   float displayHearts = maxHearts;
+   int lastHearts = maxHearts;
+   int hearts = maxHearts;
+
    int regenerationFrameCounter = 0;
    float immunityFrame = 0.0f;
    float timeSinceLastDamage = 0.0f;
    float timeSpentRegenerating = 0.0f;
    float regenSpeedMultiplier = 1.0f;
    float regeneration = 15.0f;
-
-   float displayHearts = 100;
-   float displayBreath = 100;
 
    bool placedBlockAnimation = false;
    bool canPlaceBlock = true;
@@ -89,4 +89,5 @@ struct Player {
    itemid_t itemTexture = 0;
 
    bool creative = false;
+   bool died = false;
 };

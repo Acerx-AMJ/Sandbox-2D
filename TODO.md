@@ -3,7 +3,6 @@
 - lightmap, light color, range in liquid config
 - implement block replacing
 
-- player full state reset upon dying
 - update data for more robust error reporting
 - update generation thresholds
 - move getAsset(...) calls outside of render loops
