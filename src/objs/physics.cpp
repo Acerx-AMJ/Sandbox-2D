@@ -68,20 +68,49 @@ static void applyFlowDown(liquidlayer_t &flow1, liquidlayer_t &flow2) {
 }
 
 bool PhysicsHandler::handleLiquidToBlock(Map &map, int x, int y, liquidid_t id) {
-   LiquidData &data = Liquids.get(id);
-   for (const Vector2 &offset: {Vector2{1, 0}, Vector2{0, 1}, Vector2{-1, 0}, Vector2{0, -1}}) {
-      int dx = x + offset.x, dy = y + offset.y;
-      if (!map.isAnyLiquid(dx, dy) || map.isLiquidOfType(dx, dy, id)) {
+   constexpr int offsets[4][2] = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+   const int source = y * map.sizeX + x;
+
+   for (const auto &offset: offsets) {
+      int nx = x + offset[0], ny = y + offset[1];
+      if (!map.isPositionValid(nx, ny) || !map.isAnyLiquid(nx, ny) || map.isLiquidOfType(nx, ny, id)) {
          continue;
       }
 
-      if (map.getLiquidHeight(dx, dy) >= liquidToBlockThreshold && map.getLiquidHeight(x, y) >= liquidToBlockThreshold && map.isNotSolid(dx, dy)) {
-         liquidid_t target = map.getLiquidId(dx, dy);
-         if (data.conversionTable.find(target) != data.conversionTable.end()) {
-            map.setBlock(dx, dy, data.conversionTable[target]);
+      auto block = Liquids.get(id).conversionTable.find(map.getLiquidId(nx, ny));
+      if (block == Liquids.get(id).conversionTable.end()) {
+         continue;
+      }
+
+      const int neighbor = ny * map.sizeX + nx;
+      liquidlayer_t sourceHeight = map.liquidHeights[source];
+      liquidlayer_t neighborHeight = map.liquidHeights[neighbor];
+      if (sourceHeight < liquidToBlockThreshold && neighborHeight < liquidToBlockThreshold) {
+         continue;
+      }
+
+      bool inNeighbor = (neighborHeight <= sourceHeight);
+      int blockX = (inNeighbor ? nx : x), blockY = (inNeighbor ? ny : y);
+      if (!map.isNotSolid(blockX, blockY)) {
+         inNeighbor = !inNeighbor;
+         blockX = (inNeighbor ? nx : x);
+         blockY = (inNeighbor ? ny : y);
+         if (!map.isNotSolid(blockX, blockY)) {
+            continue;
          }
       }
-      map.setLiquid(x, y, 0, 0);
+
+      liquidlayer_t used = std::min(sourceHeight, neighborHeight);
+      map.liquidHeights[source] -= std::min(used, map.liquidHeights[source]);
+      if (map.liquidHeights[source] == 0) {
+         map.liquidTypes[source] = 0;
+      }
+      map.liquidHeights[neighbor] -= std::min(used, map.liquidHeights[neighbor]);
+      if (map.liquidHeights[neighbor] == 0) {
+         map.liquidTypes[neighbor] = 0;
+      }
+      map.setBlock(blockX, blockY, block->second);
+      break;
    }
    return map.isAnyLiquid(x, y);
 }
@@ -90,9 +119,9 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
    if (!handleLiquidToBlock(map, x, y, id)) {
       return;
    }
-   liquidlayer_t height = map.getLiquidHeight(x, y);
 
    // Delete the liquid if its height is zero
+   liquidlayer_t height = map.getLiquidHeight(x, y);
    if (height == 0) {
       map.setLiquid(x, y, 0, 0);
       return;
@@ -104,6 +133,12 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
       return;
    } else if (map.isAnyLiquid(x, y + 1) && map.isLiquidOfType(x, y + 1, id) && map.getLiquidHeight(x, y + 1) < maxLiquidLayers) {
       applyFlowDown(map.liquidHeights[y * map.sizeX + x], map.liquidHeights[(y + 1) * map.sizeX + x]);
+   }
+
+   height = map.getLiquidHeight(x, y);
+   if (height == 0) {
+      map.setLiquid(x, y, 0, 0);
+      return;
    }
 
    // Handle liquid going left and right
@@ -124,14 +159,16 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
    for (int j = 0; j < 2; ++j) {
       int k = (sweepLeftToRight ? j : 1 - j);
       liquidlayer_t amount = std::min(amounts[k], map.liquidHeights[source]);
-      if (amount == 0) {
-         continue;
+      if (amount != 0) {
+         int target = source + directions[k];
+         map.liquidTypes[target] = id;
+         map.liquidHeights[source] -= amount;
+         map.liquidHeights[target] += amount;
       }
+   }
 
-      int target = source + directions[k];
-      map.liquidTypes[target] = id;
-      map.liquidHeights[source] -= amount;
-      map.liquidHeights[target] += amount;
+   if (map.liquidHeights[source] == 0) {
+      map.liquidTypes[source] = 0;
    }
 }
 

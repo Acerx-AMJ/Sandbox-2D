@@ -7,7 +7,7 @@
 constexpr inline Color wallTint = {120, 120, 120, 255};
 constexpr inline liquidlayer_t maxLiquidLayers = 32;
 constexpr inline liquidlayer_t minLiquidLayers = maxLiquidLayers / 8;
-constexpr inline liquidlayer_t liquidToBlockThreshold = maxLiquidLayers / 8;
+constexpr inline liquidlayer_t liquidToBlockThreshold = maxLiquidLayers / 4;
 constexpr inline liquidlayer_t playerLiquidThreshold = maxLiquidLayers / 2;
 
 // block
