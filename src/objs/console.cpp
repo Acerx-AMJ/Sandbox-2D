@@ -68,7 +68,7 @@ bool c_help(Console &console, std::vector<std::string> &args, GameState&) {
    console.output("give [NAME] [COUNT] - give specified item to the player.");
    console.output("set [VAR] [VALUE] - set VAR to VALUE.");
    console.output("list - list all variables.");
-   console.output("listitems - list all items in game.");
+   console.output("listitems, listblocks, listfurniture, listliquids, furniturecount - self explanatory.");
    console.output("cinv - clear the inventory.");
    console.output("tp [X] [Y] - teleport player to the given coordinates.");
    console.output("spawnpoint [X] [Y] - set player spawn point to the given coordinates.");
@@ -618,8 +618,7 @@ bool c_list(Console &console, std::vector<std::string> &args, GameState &state) 
 
 bool c_listitems(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Items:", GRAY);
-   size_t itemCount = Items.count;
-   for (size_t i = 1; i < itemCount; ++i) {
+   for (size_t i = 1; i < Items.count; ++i) {
       const ItemData &item = Items.get(i);
       const char *type;
 
@@ -646,14 +645,65 @@ bool c_listitems(Console &console, std::vector<std::string> &args, GameState &st
    return true;
 }
 
+bool c_listblocks(Console &console, std::vector<std::string> &args, GameState &state) {
+   console.output("Blocks:", GRAY);
+   const std::unordered_map<std::string, BlockType> &blockTypeMap = getBlockTypeMap();   
+   for (size_t i = 0; i < Blocks.count; ++i) {
+      const BlockData &block = Blocks.get(i);
+      std::string type;
+
+      for (const auto &[name, attr]: blockTypeMap) {
+         if (BlockTypeHas(block.attributes, attr)) {
+            type += name + ' ';
+         }
+      }
+      console.output(TextFormat("%3zu: %s - %s", i, Blocks.getName(i).c_str(), type.c_str()), WHITE);
+   }
+   console.output("Scroll back with the scroll wheel to see more blocks.", GRAY);
+   return true;
+}
+
+bool c_listfurniture(Console &console, std::vector<std::string> &args, GameState &state) {
+   console.output("Furniture:", GRAY);
+   const std::unordered_map<std::string, FurnitureType> &typeMap = getFurnitureTypeMap();   
+   for (size_t i = 1; i < Furnit.count; ++i) {
+      const FurnitureData &furniture = Furnit.get(i);
+      std::string type = "none";
+
+      for (const auto &[name, t]: typeMap) {
+         if (t == furniture.type) {
+            type = name;
+            break;
+         }
+      }
+      console.output(TextFormat("%3zu: %s - %s", i, Furnit.getName(i).c_str(), type.c_str()), WHITE);
+   }
+   console.output("Scroll back with the scroll wheel to see more furniture.", GRAY);
+   return true;
+}
+
+bool c_listliquids(Console &console, std::vector<std::string> &args, GameState &state) {
+   console.output("Liquids:", GRAY);
+   for (size_t i = 0; i < Liquids.count; ++i) {
+      console.output(TextFormat("%3zu: %s", i, Liquids.getName(i).c_str()), WHITE);
+   }
+   console.output("Scroll back with the scroll wheel to see more liquids.", GRAY);
+   return true;
+}
+
+bool c_furniturecount(Console &console, std::vector<std::string> &args, GameState &state) {
+   console.output(TextFormat("There are %zu pieces of furniture in the world.", state.map.furniture.size()));
+   return true;
+}
+
 // command map
 
-using Command = bool(*)(Console&, std::vector<std::string>&, GameState&);
-static inline const std::unordered_map<std::string, Command> commands {
+static inline const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::string>&, GameState&)> commands {
    {"help", c_help}, {"echo", c_echo}, {"tp", c_tp}, {"spawnpoint", c_spawnpoint}, {"pos", c_pos}, {"clear", c_clear},
    {"cinv", c_cinv}, {"exit", c_exit}, {"hp", c_hp}, {"maxhp", c_maxhp}, {"kill", c_kill}, {"time", c_time}, {"hist", c_hist},
    {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew}, {"fillw", c_fillw}, {"placeq", c_placeq},
-   {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list}, {"listitems", c_listitems}
+   {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list}, {"listitems", c_listitems},
+   {"listblocks", c_listblocks}, {"listfurniture", c_listfurniture}, {"listliquids", c_listliquids}, {"furniturecount", c_furniturecount}
 };
 
 // init

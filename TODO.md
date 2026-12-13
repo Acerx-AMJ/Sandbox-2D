@@ -6,9 +6,10 @@
 - player full state reset upon dying
 - update data for more robust error reporting
 - update generation thresholds
-- add more commands for listing and retrieving stats of the map
 - move getAsset(...) calls outside of render loops
 - physics ticks for furniture!
+- only update the furniture that is in the physics range
+- fix liquid physics
 
 ### Furniture
 - Add furniture with chest logic.

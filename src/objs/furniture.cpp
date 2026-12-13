@@ -26,6 +26,10 @@ const FurnitureType *getFurnitureTypeFromString(const std::string &name) {
    return nullptr;
 }
 
+const std::unordered_map<std::string, FurnitureType> &getFurnitureTypeMap() {
+   return furnitureTypeStrings;
+}
+
 bool isSaplingSoil(blockid_t id) {
    return saplingSoils.find(id) != saplingSoils.end();
 }

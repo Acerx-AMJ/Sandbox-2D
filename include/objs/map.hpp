@@ -96,6 +96,7 @@ extern Registry<BlockData, blockid_t> Blocks;
 extern Registry<LiquidData, liquidid_t> Liquids;
 
 const BlockType *getBlockTypeFromString(const std::string &name);
+const std::unordered_map<std::string, BlockType> &getBlockTypeMap();
 
 // Map
 

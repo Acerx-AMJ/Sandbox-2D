@@ -48,6 +48,8 @@ struct FurniturePiece {
 extern Registry<FurnitureData, furnitureid_t> Furnit;
 
 const FurnitureType *getFurnitureTypeFromString(const std::string &name);
+const std::unordered_map<std::string, FurnitureType> &getFurnitureTypeMap();
+
 bool isSaplingSoil(blockid_t id);
 bool isTreeSoil(blockid_t id);
 bool isSaplingSoilCompatible(blockid_t soilId, furnitureid_t saplingId);

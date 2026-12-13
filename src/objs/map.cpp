@@ -25,6 +25,10 @@ const BlockType *getBlockTypeFromString(const std::string &name) {
    return nullptr;
 }
 
+const std::unordered_map<std::string, BlockType> &getBlockTypeMap() {
+   return blockAttributeStrings;
+}
+
 // constructors
 
 void Map::init() {
