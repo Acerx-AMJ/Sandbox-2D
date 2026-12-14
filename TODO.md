@@ -4,9 +4,7 @@
 - implement block replacing
 
 - update data for more robust error reporting
-- update generation thresholds
 - move getAsset(...) calls outside of render loops
-- physics ticks for furniture!
 
 ### Furniture
 - Add furniture with chest logic.

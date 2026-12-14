@@ -25,7 +25,7 @@ GameState::GameState(const std::string &worldName) {
    
    // Init world and camera
    this->worldName = worldName;
-   loadWorldData(worldName, player, camera.zoom, map, console, inventory, droppedItems);
+   loadWorldData(worldName, *this);
 
    camera.zoom = std::clamp(camera.zoom, minCameraZoom, maxCameraZoom);
    camera.target = player.getCenter();
@@ -46,7 +46,7 @@ GameState::~GameState() {
    pushPendingDroppedItems();
 
    if (player.died) player.respawn(); // else we get a revive when we quit on death
-   saveWorldData(worldName, player.spawnPos, player.position, player.creative, player.breath, player.hearts, player.maxHearts, camera.zoom, map, &console, &inventory, &droppedItems);
+   saveWorldData(worldName, player.spawnPos, player.position, player.creative, player.breath, player.hearts, player.maxHearts, camera.zoom, map, this);
    resetBackground();
 }
 
@@ -142,7 +142,8 @@ void GameState::updatePlaying() {
    int mouseX = mousePos.x;
    int mouseY = mousePos.y;
 
-   map.updateFurniture(player, physicsBounds, mousePos, dt);
+   float furnitureDt = (physics.ticks <= 0.0f ? 1e30f : dt / (physics.ticks / 8.0f));
+   map.updateFurniture(player, physicsBounds, mousePos, furnitureDt);
 
    // Place and destroy blocks
    bool actionPossible = map.isPositionValid(mouseX, mouseY) && Vector2Distance(mousePos, playerCenter) <= maxToolRange;

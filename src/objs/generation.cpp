@@ -63,7 +63,7 @@ void MapGenerator::generate() {
    const Vector2 spawnLocation = findPlayerSpawnLocation();
 
    setInfo("Saving to File...", 0.95f);
-   saveWorldData(name, spawnLocation, spawnLocation, false, 100, 100, 100, 50.f, map, nullptr, nullptr, nullptr);
+   saveWorldData(name, spawnLocation, spawnLocation, false, 100, 100, 100, 50.f, map, nullptr);
 
    setInfo("Generating Completed!", 1.0f);
    playSound("success");
@@ -79,7 +79,7 @@ void MapGenerator::generateTerrain() {
    int rockOffset = rockOffsetStart, waterLength = 0;
 
    for (int x = 0; x < map.sizeX; ++x) {
-      float value = heightNoise.fbm(4, 0.01f, x, y);
+      float value = Noise::contrast(heightNoise.fbm(4, 0.01f, x, y), 1.8f);
       last = current;
       current = getBiome(x);
 
@@ -266,8 +266,8 @@ Vector2 MapGenerator::findPlayerSpawnLocation() {
 // Getter functions
 
 MapGenerator::Biome MapGenerator::getBiome(int x) {
-   float temperature = biomeTemperatureNoise.fbm(4, 0.004f, x);
-   float moisture = biomeMoistureNoise.fbm(4, 0.004f, x);
+   float temperature = Noise::contrast(biomeTemperatureNoise.fbm(4, 0.004f, x), 1.8f);
+   float moisture = Noise::contrast(biomeMoistureNoise.fbm(4, 0.004f, x), 1.8f);
 
    if (temperature < .35f) {
       // Cold biomes
@@ -325,5 +325,5 @@ void generateFlatWorld(const std::string &name, int sizeX, int sizeY) {
    map.fillWalls(dirtEndY, (sizeX * sizeY) - dirtEndY, stone);
 
    Vector2 spawnLocation = {sizeX / 2.0f, startingPointY - 3.0f};
-   saveWorldData(name, spawnLocation, spawnLocation, false, 100, 100, 100, 50.f, map, nullptr, nullptr, nullptr);
+   saveWorldData(name, spawnLocation, spawnLocation, false, 100, 100, 100, 50.f, map, nullptr);
 }

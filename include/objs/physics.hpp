@@ -18,8 +18,8 @@ struct PhysicsHandler {
    // Members
 
    std::vector<int> liquidCounters;
-   int physicsCounter = 0;
-   int physicsTicks = 8;
+   int counter = 0;
+   int ticks = 8;
    int grassGrowSpeedMin = 100;
    int grassGrowSpeedMax = 255;
    bool sweepLeftToRight = false;

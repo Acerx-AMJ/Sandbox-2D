@@ -6,8 +6,8 @@ PhysicsHandler::PhysicsHandler() {
 }
 
 void PhysicsHandler::fixedUpdate(Map &map, Rectangle physicsBounds) {
-   physicsCounter = (physicsCounter + 1) % physicsTicks;
-   if (physicsCounter != 0) {
+   counter = (counter + 1) % (ticks <= 0 ? 1 : ticks);
+   if (counter != 0) {
       return;
    }
    sweepLeftToRight = !sweepLeftToRight;

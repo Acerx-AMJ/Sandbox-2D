@@ -1,20 +1,16 @@
 #include "mngr/fileio.hpp"
 #include "mngr/log.hpp"
-#include "objs/console.hpp"
-#include "objs/inventory.hpp"
-#include "objs/map.hpp"
+#include "game/gameState.hpp"
 #include "objs/parallax.hpp"
-#include "objs/player.hpp"
 #include <filesystem>
 #include <fstream>
-#include <vector>
 
 // Please increment after any breaking changes to warn players about corrupted worlds
 constexpr int fileVersion = 13;
 
 // Save and load functions must follow the same data arrangement. save here takes in optional arguments since world generator
 // does not have them
-void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, const Vector2 &position, bool creative, int breath, int hearts, int maxHearts, float zoom, const Map &map, const Console *console, const Inventory *inventory, const std::vector<DroppedItem> *droppedItems) {
+void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, const Vector2 &position, bool creative, int breath, int hearts, int maxHearts, float zoom, const Map &map, const GameState *state) {
    auto begin = std::chrono::steady_clock::now();
    std::string filename = "data/worlds/" + name + ".bin";
    std::ofstream file (filename, std::ios::binary);
@@ -26,8 +22,8 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
 
    // Write basic data. we check for inventory here since freshly generated maps don't pass it. and there's no reason
    // to save the time and moon phase of the main menu.
-   float timeOfDay = (inventory ? getTimeOfDay() : 0);
-   int moonPhase = (inventory ? getMoonPhase() : 0);
+   float timeOfDay = (state ? getTimeOfDay() : 0);
+   int moonPhase = (state ? getMoonPhase() : 0);
 
    file.write(reinterpret_cast<const char*>(&fileVersion), sizeof(fileVersion));
    file.write(reinterpret_cast<const char*>(&playerSpawnPosition.x), sizeof(playerSpawnPosition.x));
@@ -45,18 +41,18 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
    file.write(reinterpret_cast<const char*>(&moonPhase), sizeof(moonPhase));
 
    // Write inventory
-   if (inventory) {
-      file.write(reinterpret_cast<const char*>(inventory->items), realInventorySlots * sizeof(Item));
+   if (state) {
+      file.write(reinterpret_cast<const char*>(state->inventory.items), realInventorySlots * sizeof(Item));
    } else {
       Item item [realInventorySlots];
       file.write(reinterpret_cast<const char*>(item), realInventorySlots * sizeof(Item));
    }
 
    // Write console history
-   size_t consoleHistorySize = (console ? console->history.size() : 0);
+   size_t consoleHistorySize = (state ? state->console.history.size() : 0);
    file.write(reinterpret_cast<const char*>(&consoleHistorySize), sizeof(consoleHistorySize));
-   if (console) {
-      for (const std::string &string : console->history) {
+   if (state) {
+      for (const std::string &string : state->console.history) {
          size_t size = string.size();
          file.write(reinterpret_cast<const char*>(&size), sizeof(size));
          file.write(reinterpret_cast<const char*>(string.data()), string.size());
@@ -195,10 +191,10 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
    }
 
    // Write dropped items
-   size_t droppedItemCount = (droppedItems ? droppedItems->size() : 0);
+   size_t droppedItemCount = (state ? state->droppedItems.size() : 0);
    file.write(reinterpret_cast<const char*>(&droppedItemCount), sizeof(droppedItemCount));
-   if (droppedItems) {
-      file.write(reinterpret_cast<const char*>(droppedItems->data()), droppedItems->size() * sizeof(DroppedItem));
+   if (state) {
+      file.write(reinterpret_cast<const char*>(state->droppedItems.data()), state->droppedItems.size() * sizeof(DroppedItem));
    }
 
    // everything's done
@@ -208,7 +204,7 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
    log(INFO, "Successfully wrote %zuB (%zuKB) to '%s'. Took %ldms.\n", writeSize, writeSize / 1000, filename.c_str(), std::chrono::duration_cast<std::chrono::milliseconds>(end - begin).count());
 }
 
-void loadWorldData(const std::string &name, Player &player, float &zoom, Map &map, Console &console, Inventory &inventory, std::vector<DroppedItem> &droppedItems) {
+void loadWorldData(const std::string &name, GameState &state) {
    auto begin = std::chrono::steady_clock::now();
    std::string filename = "data/worlds/" + name + ".bin";
    std::ifstream file (filename, std::ios::binary);
@@ -224,31 +220,31 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
    int moonPhase = 0;
 
    file.read(reinterpret_cast<char*>(&versionOfFile), sizeof(versionOfFile));
-   file.read(reinterpret_cast<char*>(&player.spawnPos.x), sizeof(player.spawnPos.x));
-   file.read(reinterpret_cast<char*>(&player.spawnPos.y), sizeof(player.spawnPos.y));
-   file.read(reinterpret_cast<char*>(&player.position.x), sizeof(player.position.x));
-   file.read(reinterpret_cast<char*>(&player.position.y), sizeof(player.position.y));
-   file.read(reinterpret_cast<char*>(&player.creative), sizeof(player.creative));
-   file.read(reinterpret_cast<char*>(&player.breath), sizeof(player.breath));
-   file.read(reinterpret_cast<char*>(&player.hearts), sizeof(player.hearts));
-   file.read(reinterpret_cast<char*>(&player.maxHearts), sizeof(player.maxHearts));
-   file.read(reinterpret_cast<char*>(&map.sizeX), sizeof(map.sizeX));
-   file.read(reinterpret_cast<char*>(&map.sizeY), sizeof(map.sizeY));
-   file.read(reinterpret_cast<char*>(&zoom), sizeof(zoom));
+   file.read(reinterpret_cast<char*>(&state.player.spawnPos.x), sizeof(state.player.spawnPos.x));
+   file.read(reinterpret_cast<char*>(&state.player.spawnPos.y), sizeof(state.player.spawnPos.y));
+   file.read(reinterpret_cast<char*>(&state.player.position.x), sizeof(state.player.position.x));
+   file.read(reinterpret_cast<char*>(&state.player.position.y), sizeof(state.player.position.y));
+   file.read(reinterpret_cast<char*>(&state.player.creative), sizeof(state.player.creative));
+   file.read(reinterpret_cast<char*>(&state.player.breath), sizeof(state.player.breath));
+   file.read(reinterpret_cast<char*>(&state.player.hearts), sizeof(state.player.hearts));
+   file.read(reinterpret_cast<char*>(&state.player.maxHearts), sizeof(state.player.maxHearts));
+   file.read(reinterpret_cast<char*>(&state.map.sizeX), sizeof(state.map.sizeX));
+   file.read(reinterpret_cast<char*>(&state.map.sizeY), sizeof(state.map.sizeY));
+   file.read(reinterpret_cast<char*>(&state.camera.zoom), sizeof(state.camera.zoom));
    file.read(reinterpret_cast<char*>(&timeofDay), sizeof(timeofDay));
    file.read(reinterpret_cast<char*>(&moonPhase), sizeof(moonPhase));
 
    setTimeOfDay(timeofDay);
    setMoonPhase(moonPhase);
-   map.init();
+   state.map.init();
 
    // Read inventory
-   file.read(reinterpret_cast<char*>(&inventory.items), realInventorySlots * sizeof(Item));
+   file.read(reinterpret_cast<char*>(&state.inventory.items), realInventorySlots * sizeof(Item));
 
    // Read console
    size_t historySize = 0;
    file.read(reinterpret_cast<char*>(&historySize), sizeof(historySize));
-   console.history.resize(historySize);
+   state.console.history.resize(historySize);
 
    for (size_t i = 0; i < historySize; ++i) {
       size_t lineSize = 0;
@@ -257,7 +253,7 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
       std::string line;
       line.resize(lineSize);
       file.read(reinterpret_cast<char*>(line.data()), lineSize);
-      console.history[i] = line;
+      state.console.history[i] = line;
    }
 
    // read map. check saveWorldData for the compression algorithm in use
@@ -277,7 +273,7 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
    for (size_t i = 0; i < blockSize; i += 2) {
       blockid_t count = blocks[i];
       blockid_t id = blocks[i+1];
-      map.fill(blockCounter, count, id);
+      state.map.fill(blockCounter, count, id);
       blockCounter += count;
    }
 
@@ -285,7 +281,7 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
    for (size_t i = 0; i < wallSize; i += 2) {
       blockid_t count = walls[i];
       blockid_t id = walls[i+1];
-      map.fillWalls(wallCounter, count, id);
+      state.map.fillWalls(wallCounter, count, id);
       wallCounter += count;
    }
 
@@ -306,7 +302,7 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
    for (size_t i = 0; i < liquidTypeSize; i += 2) {
       int count = liquidTypes[i];
       int id = liquidTypes[i+1];
-      map.fillLiquids(liquidTypeCounter, count, id);
+      state.map.fillLiquids(liquidTypeCounter, count, id);
       liquidTypeCounter += count;
    }
 
@@ -314,7 +310,7 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
    for (size_t i = 0; i < liquidHeightSize; i += 2) {
       int count = liquidHeights[i];
       int height = liquidHeights[i+1];
-      map.fillLiquidHeights(liquidHeightCounter, count, height);
+      state.map.fillLiquidHeights(liquidHeightCounter, count, height);
       liquidHeightCounter += count;
    }
 
@@ -337,18 +333,18 @@ void loadWorldData(const std::string &name, Player &player, float &zoom, Map &ma
 
       obj.pieces.resize(obj.width * obj.height);
       file.read(reinterpret_cast<char*>(obj.pieces.data()), obj.pieces.size() * sizeof(FurniturePiece));
-      map.addFurniture(obj);
+      state.map.addFurniture(obj);
    }
 
    // and read dropped items
    size_t droppedItemCount = 0;
    file.read(reinterpret_cast<char*>(&droppedItemCount), sizeof(droppedItemCount));
-   droppedItems.resize(droppedItemCount);
+   state.droppedItems.resize(droppedItemCount);
 
    if (droppedItemCount > 0) {
-      file.read(reinterpret_cast<char*>(droppedItems.data()), droppedItemCount * sizeof(DroppedItem));
+      file.read(reinterpret_cast<char*>(state.droppedItems.data()), droppedItemCount * sizeof(DroppedItem));
    }
-   player.init();
+   state.player.init();
 
    // and that's done
    auto end = std::chrono::steady_clock::now();
