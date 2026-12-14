@@ -1,4 +1,5 @@
 #pragma once
+#include <limits>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -68,11 +69,15 @@ struct Registry {
    }
 
    // to be used after reserve
-   void push(const std::string &name) {
+   bool push(const std::string &name) {
+      if (dataIDs.find(name) != dataIDs.end() || count > std::numeric_limits<ID>::max()) {
+         return false;
+      }
       dataNames.push_back(name);
       data.push_back({});
       dataIDs[name] = count;
       count += 1;
+      return true;
    }
 
    void set(const std::string &name, const T &obj) {

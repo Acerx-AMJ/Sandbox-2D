@@ -2,7 +2,6 @@
 #include "SRU/util.hpp"
 #include "game/menuState.hpp"
 #include "mngr/data.hpp"
-#include "mngr/log.hpp"
 #include "objs/parallax.hpp"
 #include "ui/popup.hpp"
 #include "SRU/audio.hpp"

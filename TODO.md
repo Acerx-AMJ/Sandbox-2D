@@ -3,8 +3,6 @@
 - lightmap, light color, range in liquid config
 - implement block replacing
 
-- update data for more robust error reporting
-
 ### Furniture
 - Add furniture with chest logic.
 - Add all of the inventory quirks to chests.
