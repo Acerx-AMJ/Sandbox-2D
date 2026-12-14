@@ -88,7 +88,7 @@ void GameState::fixedUpdate() {
    } else {
       player.updatePlayer(map);
    }
-   physics.fixedUpdate(map, cameraBounds);
+   physics.fixedUpdate(map, physicsBounds);
 }
 
 void GameState::updateResponsiveness() {
@@ -142,7 +142,7 @@ void GameState::updatePlaying() {
    int mouseX = mousePos.x;
    int mouseY = mousePos.y;
 
-   map.updateFurniture(player, mousePos, dt);
+   map.updateFurniture(player, physicsBounds, mousePos, dt);
 
    // Place and destroy blocks
    bool actionPossible = map.isPositionValid(mouseX, mouseY) && Vector2Distance(mousePos, playerCenter) <= maxToolRange;
@@ -439,12 +439,19 @@ void GameState::calculateCameraBounds() {
 
    Vector2 pos = GetScreenToWorld2D({0, 0}, camera);
    Vector2 size = getWindowSize() / camera.zoom;
-   cameraBounds = {pos.x, pos.y, size.x, size.y};
 
-   cameraBounds.x = std::max(0, int(cameraBounds.x));
-   cameraBounds.y = std::max(0, int(cameraBounds.y));
-   cameraBounds.width = std::min(map.sizeX - 1, int(cameraBounds.x + cameraBounds.width) + 1);
-   cameraBounds.height = std::min(map.sizeY - 1, int(cameraBounds.y + cameraBounds.height) + 1);
+   // camera bounds
+   cameraBounds.x = std::max<int>(0, pos.x);
+   cameraBounds.y = std::max<int>(0, pos.y);
+   cameraBounds.width  = std::min<int>(map.sizeX - 1, pos.x + size.x + 1);
+   cameraBounds.height = std::min<int>(map.sizeY - 1, pos.y + size.y + 1);
+
+   // physics bounds
+   physicsBounds.x = std::max<int>(0, pos.x - size.x * 0.5f);
+   physicsBounds.y = std::max<int>(0, pos.y - size.y * 0.5f);
+   physicsBounds.width  = std::min<int>(map.sizeX - 1, pos.x + size.x * 1.5f);
+   physicsBounds.height = std::min<int>(map.sizeY - 1, pos.y + size.y * 1.5f);
+
 }
 
 void GameState::pushPendingDroppedItems() {

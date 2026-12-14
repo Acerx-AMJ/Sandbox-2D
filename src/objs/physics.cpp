@@ -5,19 +5,12 @@ PhysicsHandler::PhysicsHandler() {
    liquidCounters.resize(Liquids.count);
 }
 
-void PhysicsHandler::fixedUpdate(Map &map, Rectangle cameraBounds) {
+void PhysicsHandler::fixedUpdate(Map &map, Rectangle physicsBounds) {
    physicsCounter = (physicsCounter + 1) % physicsTicks;
    if (physicsCounter != 0) {
       return;
    }
    sweepLeftToRight = !sweepLeftToRight;
-
-   Rectangle physicsBounds = cameraBounds;
-   Vector2 halfSize = {(cameraBounds.width - cameraBounds.x) / 2.0f, (cameraBounds.height - cameraBounds.y) / 2.0f};
-   physicsBounds.x = std::max<int>(0, cameraBounds.x - halfSize.x);
-   physicsBounds.y = std::max<int>(0, cameraBounds.y - halfSize.y);
-   physicsBounds.width = std::min<int>(map.sizeX - 1, cameraBounds.width + halfSize.x);
-   physicsBounds.height = std::min<int>(map.sizeY - 1, cameraBounds.height + halfSize.y);
 
    // update liquid counters
    for (liquidid_t i = 1; i < liquidCounters.size(); ++i) {

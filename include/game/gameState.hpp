@@ -38,7 +38,7 @@ struct GameState: public State {
    PhysicsHandler physics;
 
    Camera2D camera;
-   Rectangle cameraBounds;
+   Rectangle cameraBounds, physicsBounds;
    float cameraFollowSpeed = 0.416f;
    float minCameraZoom = 12.5f;
    float maxCameraZoom = 200.0f;

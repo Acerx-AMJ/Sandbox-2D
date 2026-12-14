@@ -131,7 +131,7 @@ struct Map {
 
    // furniture
 
-   void updateFurniture(Player &player, Vector2 mousePos, float dt);
+   void updateFurniture(Player &player, Rectangle physicsBounds, Vector2 mousePos, float dt);
    void addFurniture(Furniture &object);
    void removeFurniture(Furniture &object);
 

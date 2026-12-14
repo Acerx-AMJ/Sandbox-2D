@@ -6,7 +6,7 @@ struct PhysicsHandler {
    
    // Update
 
-   void fixedUpdate(Map &map, Rectangle cameraBounds);
+   void fixedUpdate(Map &map, Rectangle physicsBounds);
 
    bool handleLiquidToBlock(Map &map, int x, int y, liquidid_t id);
    void updateLiquid(Map &map, int x, int y, liquidid_t id);

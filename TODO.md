@@ -7,7 +7,6 @@
 - update generation thresholds
 - move getAsset(...) calls outside of render loops
 - physics ticks for furniture!
-- only update the furniture that is in the physics range
 
 ### Furniture
 - Add furniture with chest logic.
