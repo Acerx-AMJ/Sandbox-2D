@@ -46,20 +46,21 @@ constexpr float maximumFallDamage = 500.0f;
 void Player::init() {
    lastHearts = displayHearts = hearts = maxHearts;
    displayBreath = breath = maxBreath;
-   
+
    timeSinceLastDamage = immunityTime; // Prevent player from spawning in red
    delta = velocity = {0, 0};
    previousPosition = position;
+
+   texture = getTexture("player");
 }
 
 void Player::respawn() {
    Vector2 oldSpawnPos = spawnPos;
    int oldMaxHearts = maxHearts;
    *this = Player{};
-   lastHearts = displayHearts = hearts = maxHearts = oldMaxHearts;
-   displayBreath = breath = maxBreath;
+   init();
+   maxHearts = oldMaxHearts;
    timeSinceLastDamage = immunityFrame = 1.2f; // Give the player a second of immunity
-   delta = velocity = {0, 0};
    spawnPos = position = previousPosition = oldSpawnPos;
 }
 
@@ -457,7 +458,6 @@ void Player::placeBlock() {
 // render functions
 
 void Player::render(float accumulator) const {
-   const Texture2D &texture = getTexture("player");
    const Vector2 drawPos = Vector2Lerp(previousPosition, position, accumulator / fixedUpdateDT);
    const Color drawColor = (timeSinceLastDamage <= 0.3f ? RED : WHITE);
    const float flippedFrameX = (flipX ? -playerFrameSizeX : playerFrameSizeX);

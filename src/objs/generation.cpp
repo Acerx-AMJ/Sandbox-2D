@@ -210,14 +210,14 @@ void MapGenerator::generateTrees() {
    int counter = 0, counterThreshold = 0;
    
    for (int x = 0; x < map.sizeX; ++x) {
-      while (y < map.sizeY - 1 && map.isEmpty(x, y + 1)) { y++; }
+      while (y < map.sizeY - 1 && (map.isEmpty(x, y + 1) || map.isFurniture(x, y + 1))) { y++; }
       while (y > 0 && !map.isEmpty(x, y)) { y--; }
 
       if (counter < counterThreshold || !chance(biomeData[(int)getBiome(x)].treeRate)) {
          counter++;
          continue;
       }
-      blockid_t soilId = map.getBlock(x, y + 1).id;
+      blockid_t soilId = map.getRootBlockId(x, y + 1);
       bool sapling = (isSaplingSoil(soilId) && chance(5)) || (isSaplingSoil(soilId) && !isTreeSoil(soilId));
    
       if (sapling || isTreeSoil(soilId)) {
@@ -237,10 +237,10 @@ Vector2 MapGenerator::findPlayerSpawnLocation() {
    int offset = 0;
 
    for (int x = map.sizeX / 2; x < map.sizeX && x >= 0; x = map.sizeX / 2 + offset) {
-      while (y < map.sizeY - 1 && map.isEmpty(x, y + 1)) { y++; }
+      while (y < map.sizeY - 1 && (map.isEmpty(x, y + 1) || map.isFurniture(x, y + 1))) { y++; }
       while (y > 0 && !map.isEmpty(x, y)) { y--; }
 
-      bool valid = true;
+      bool valid = (map.isStable(x, y + 1) && map.isStable(x + 1, y + 1));
       for (int yy = 0; yy < 3; ++yy) {
          for (int xx = 0; xx < 2; ++xx) {
             if (!map.isEmpty(x + xx, y - yy)) {

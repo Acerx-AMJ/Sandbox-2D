@@ -139,6 +139,7 @@ struct Map {
 
    const Block &getBlock(int x, int y) const;
    const Wall &getWall(int x, int y) const;
+   blockid_t getRootBlockId(int x, int y) const;
 
    bool isPositionValid(int x, int y) const;
    bool isPositionValid(Vector2 position) const;
@@ -149,6 +150,7 @@ struct Map {
    bool isEmpty(int x, int y) const;
    bool isNotSolid(int x, int y) const;
    bool isStable(int x, int y) const;
+   bool isFurniture(int x, int y) const;
    bool blockNear(int x, int y) const;
 
    bool isLiquid(int x, int y) const;

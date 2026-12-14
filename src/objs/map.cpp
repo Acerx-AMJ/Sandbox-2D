@@ -232,6 +232,13 @@ const Wall &Map::getWall(int x, int y) const {
    return walls[y * sizeX + x];
 }
 
+blockid_t Map::getRootBlockId(int x, int y) const {
+   if (!isPositionValid(x, y) || blocks[y * sizeX + x].tile != TileType::root) {
+      return 0;
+   }
+   return blocks[y * sizeX + x].id;
+}
+
 bool Map::isPositionValid(int x, int y) const {
    return x >= 0 && x < sizeX && y >= 0 && y < sizeY;
 }
@@ -263,6 +270,10 @@ bool Map::isNotSolid(int x, int y) const {
 
 bool Map::isStable(int x, int y) const {
    return is(x, y, BlockType::solid) && !is(x, y, BlockType::platform);
+}
+
+bool Map::isFurniture(int x, int y) const {
+   return isPositionValid(x, y) && blocks[y * sizeX + x].tile == TileType::ghost;
 }
 
 bool Map::blockNear(int x, int y) const {

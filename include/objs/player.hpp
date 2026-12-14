@@ -33,6 +33,7 @@ struct Player {
    // Mmembers
 
    std::vector<int> liquidCounts;
+   Texture texture;
    Vector2 position, spawnPos, velocity, previousPosition, delta;
    bool blockInput = false;
    bool feetCollision = false;

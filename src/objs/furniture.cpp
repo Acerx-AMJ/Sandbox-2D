@@ -110,7 +110,7 @@ bool Furniture::isSuitableForPlant(const Map &map, FurnitureData &data, bool pre
    // make sure there's no liquids in the sapling and no sand on top of it. as well as is it on soil
    for (int dy = 0; dy < height; ++dy) {
       for (int dx = 0; dx < width; ++dx) {
-         if (map.isLiquid(x + dx, y + dy) || (dy == 0 && map.is(x + dx, y - 1, BlockType::sand)) || (dy + 1 == height && !isSaplingSoilCompatible(map.getBlock(x + dx, y + height).id, id))) {
+         if (map.isLiquid(x + dx, y + dy) || (dy == 0 && map.is(x + dx, y - 1, BlockType::sand)) || (dy + 1 == height && !isSaplingSoilCompatible(map.getRootBlockId(x + dx, y + height), id))) {
             return false;
          }
       }
@@ -203,7 +203,7 @@ void Furniture::update(Map &map, Player &player, const Vector2 &mousePos, float 
 bool Furniture::isValid(FurnitureData &data, const Map &map) const {
    switch (data.type) {
    case FurnitureType::tree:
-      return isTreeSoilCompatible(map.getBlock(x + treeWidth / 2, y + height).id, id);
+      return isTreeSoilCompatible(map.getRootBlockId(x + treeWidth / 2, y + height), id);
    case FurnitureType::sapling:
       return isSuitableForPlant(map, data, false);
    case FurnitureType::table: case FurnitureType::chair: case FurnitureType::door:
@@ -258,31 +258,28 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
    switch (data.type) {
    case FurnitureType::tree: {
       // trees are not placed by top-left but from center-bottom.
-      int treeHeight = randomInt(data.treeSizeMin, data.treeSizeMax);
       bool isPalm = (data.treeRootChance == 0 && data.treeBranchChance == 0 && !data.treeIsCactus);
       int topHeight = (data.treeIsCactus ? 0 : (isPalm ? 3 : 2));
       int middle = treeWidth / 2;
 
-      for (int dy = 0; dy < treeHeight; ++dy) {
-         if (data.treeIsCactus) {
-            if (!map.isNotSolid(x, y - dy)) {
-               treeHeight = dy;
-               goto BREAK_OUT;
-            }
-            continue;
-         }
-         for (int ty = 0; ty < topHeight; ++ty) {
-            for (int tx = -middle; tx < treeWidth - middle; ++tx) {
-               if (!map.isNotSolid(x + tx, (y - dy) - ty)) {
-                  treeHeight = y - (y - dy) + ty;
-                  goto BREAK_OUT;
+      auto fits = [&](int height) {
+         for (int dy = 0; dy < height; ++dy) {
+            bool inTop = (dy >= height - topHeight);
+            for (int tx = (inTop ? -middle : 0); tx < (inTop ? treeWidth - middle : 1); ++tx) {
+               if (!map.isNotSolid(x + tx, y - dy)) {
+                  return false;
                }
             }
          }
-      }
-   BREAK_OUT:
+         return true;
+      };
 
-      if (!previewing && (treeHeight < data.treeSizeMin || !isTreeSoilCompatible(map.getBlock(x, y + 1).id, id))) {
+      int treeHeight = randomInt(data.treeSizeMin, data.treeSizeMax);
+      while (treeHeight > data.treeSizeMin && !fits(treeHeight)) {
+         treeHeight -= 1;
+      }
+
+      if (!previewing && (!fits(treeHeight) || !isTreeSoilCompatible(map.getRootBlockId(x, y + 1), id))) {
          return {};
       }
       Furniture tree;
