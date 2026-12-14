@@ -44,4 +44,6 @@ struct Console {
    int scrollback = 0;
    int historyIndex = 0;
    bool ignoreCharsForThisFrame = false;
+
+   Font font;
 };

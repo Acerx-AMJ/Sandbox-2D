@@ -16,6 +16,17 @@ constexpr float slotScale = 0.95f;
 constexpr float itemScale = 0.5f;
 constexpr float itemFontSize = 25.0f;
 
+// constructor
+
+Inventory::Inventory() {
+   font = getFont("andy");
+   frame = getTexture("small_frame");
+   frameSelected = getTexture("small_frame_selected");
+   frameTrash = getTexture("small_frame_trash");
+   frameFavorite = getTexture("small_frame_favorite");
+   frameFavoriteSelected = getTexture("small_frame_favorite_selected");
+}
+
 // update functions
 
 void Inventory::update(bool canSwitchOnScroll) {
@@ -319,9 +330,9 @@ void Inventory::useSelectedItem() {
 
 Texture Inventory::getFrameTexture(int i) {
    if (i == trashSlot) {
-      return getTexture(items[trashSlot].id == 0 ? "small_frame_trash" : "small_frame");
+      return (items[trashSlot].id == 0 ? frameTrash : frame);
    }
-   return getTexture(i == selected && items[i].favorite ? "small_frame_favorite_selected" : (i == selected ? "small_frame_selected" : (items[i].favorite ? "small_frame_favorite" : "small_frame")));
+   return (i == selected && items[i].favorite ? frameFavoriteSelected : (i == selected ? frameSelected : (items[i].favorite ? frameFavorite : frame)));
 }
 
 Color Inventory::getItemColor(Item item) {
@@ -330,7 +341,7 @@ Color Inventory::getItemColor(Item item) {
 
 // render
 
-void Inventory::renderFrame(Font font, float fontSize, Vector2 position, Vector2 size, Item item, int i, bool externalSlot) {
+void Inventory::renderFrame(float fontSize, Vector2 position, Vector2 size, Item item, int i, bool externalSlot) {
    drawTexture(getFrameTexture(i), position, size);
 
    if (item.id != 0) {
@@ -353,21 +364,19 @@ void Inventory::render() {
    int columns = inventoryWidth;
    int rows = inventoryHeight + 1;
 
-   Font font = getFont("andy");
    float fontSize = getFontSizeScaled(itemFontSize);
-
    Vector2 size = getGridCellSize(grid, columns, rows) * slotScale;
    int amount = (open ? inventorySlots : inventoryWidth);
 
    for (int i = 0; i < amount; ++i) {
       Vector2 position = gridPosition(grid, columns, rows, i % inventoryWidth, i / inventoryWidth);
-      renderFrame(font, fontSize, position, size, items[i], i, false);
+      renderFrame(fontSize, position, size, items[i], i, false);
    }
 
    bool externalSlot = !open && selection.selected && selection.lastSelection >= inventoryWidth;
    if (externalSlot) {
       Vector2 position = gridPosition(grid, columns, rows, inventoryWidth, 0);
-      renderFrame(font, fontSize, position, size, selection.item, selection.lastSelection, true);
+      renderFrame(fontSize, position, size, selection.item, selection.lastSelection, true);
    }
 
    if (selection.selected && !externalSlot) {

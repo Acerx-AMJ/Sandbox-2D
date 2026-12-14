@@ -66,6 +66,7 @@ static bool isNight = false;
 static MapGenerator::Biome biome;
 static Texture *bgTexture = nullptr;
 static Texture *fgTexture = nullptr;
+static Texture sunTexture, moonTexture, starsTexture, skyTexture;
 
 // Color helper functions
 
@@ -85,6 +86,13 @@ float getFadeStrengthBasedOnTime() {
 }
 
 // Background functions
+
+void initBackground() {
+   sunTexture = getTexture("sun");
+   moonTexture = getTexture("moon");
+   starsTexture = getTexture("stars");
+   skyTexture = getTexture("sky");
+}
 
 void resetBackground() {
    fgProgress = bgProgress = currentTime = 0;
@@ -128,7 +136,7 @@ void drawBackground(float bgSpeed, float fgSpeed, float daySpeed) {
    float t = getFadeStrengthBasedOnTime();
 
    // Draw the sky
-   drawTexture("sky", getWindowArea(), TOP_LEFT, ColorLerp(skyColorDay, skyColorNight, t));
+   drawTexture(skyTexture, getWindowArea(), TOP_LEFT, ColorLerp(skyColorDay, skyColorNight, t));
 
    // Draw the stars
    if (prevMoonPhase != moonPhase) {
@@ -142,25 +150,22 @@ void drawBackground(float bgSpeed, float fgSpeed, float daySpeed) {
       }
    }
 
-   Texture &starTexture = getTexture("stars");
    for (int i = 0; i < starCount; ++i) {
       Star &star = stars[i];
-      DrawTexturePro(starTexture, {(float)star.frameX * starTexture.height, 0.0f, (float)starTexture.height, (float)starTexture.height}, {star.position.x * screenSize.x, star.position.y * screenSize.y, star.size.x, star.size.y}, {0, 0}, 0, Fade(WHITE, 0.5f - (1.0f - t)));
+      DrawTexturePro(starsTexture, {(float)star.frameX * starsTexture.height, 0.0f, (float)starsTexture.height, (float)starsTexture.height}, {star.position.x * screenSize.x, star.position.y * screenSize.y, star.size.x, star.size.y}, {0, 0}, 0, Fade(WHITE, 0.5f - (1.0f - t)));
    }
 
    // Draw either moon or sun based on the time
    if (isNight) {
-      Texture &texture = getTexture("moon");
       Vector2 position = {origin.x, screenSize.y};
       Vector2 size = mapRatioToArea(moonSize, WINDOW_AREA, CUBIC_RATIO);
 
-      DrawTexturePro(texture, {(float)moonPhase * texture.height, 0.0f, (float)texture.height, (float)texture.height}, {position.x, position.y, size.x, size.y}, origin, currentTime - 180.0f, WHITE);
+      DrawTexturePro(moonTexture, {(float)moonPhase * moonTexture.height, 0.0f, (float)moonTexture.height, (float)moonTexture.height}, {position.x, position.y, size.x, size.y}, origin, currentTime - 180.0f, WHITE);
    } else {
-      Texture &texture = getTexture("sun");
       Vector2 position = {origin.x, screenSize.y};
       Vector2 size = mapRatioToArea(sunSize, WINDOW_AREA, CUBIC_RATIO);
 
-      DrawTexturePro(texture, getSource(texture), {position.x, position.y, size.x, size.y}, origin, currentTime, WHITE);
+      DrawTexturePro(sunTexture, getSource(sunTexture), {position.x, position.y, size.x, size.y}, origin, currentTime, WHITE);
    }
 
    // Draw backgrounds

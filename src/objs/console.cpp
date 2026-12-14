@@ -709,10 +709,11 @@ static inline const std::unordered_map<std::string, bool(*)(Console&, std::vecto
 // init
 
 void Console::init(GameState &state) {
+   font = getFont("andy");
    input.wrapinput = false;
    input.cursor = true;
    input.textOrigin = CENTER_RIGHT;
-   input.init(getFont("andy"), {0}, TOP_LEFT, 512, "'help' for a list of commands.");
+   input.init(font, {0}, TOP_LEFT, 512, "'help' for a list of commands.");
    updateResponsiveness();
 
    // player
@@ -814,7 +815,7 @@ void Console::init(GameState &state) {
 
 void Console::output(const std::string &string, Color color) {
    size_t last = text.size();
-   divideTextInPlace(text, string, getFont("andy"), input.rect.width - mapRatioToX(0.01f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(consoleFontSize));
+   divideTextInPlace(text, string, font, input.rect.width - mapRatioToX(0.01f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(consoleFontSize));
 
    for (size_t i = last; i < text.size(); ++i) {
       textColors.push_back(color);
@@ -873,7 +874,6 @@ void Console::render() {
    Rectangle area = mapRatioToArea(R4(0.0f, 1.0f, 0.92f, 0.3f), BOTTOM_LEFT, WINDOW_AREA, CUBIC_RATIO);
    Rectangle outputArea = mapRatioToArea(R4(0.0f, 1.0f, 0.92f, 0.3f - 0.05f), BOTTOM_LEFT, WINDOW_AREA, CUBIC_RATIO);
 
-   Font &font = getFont("andy");
    float constX = area.x + mapRatioToX(0.005f, WINDOW_AREA, CUBIC_RATIO);
    float constY = area.y + mapRatioToY(0.005f, WINDOW_AREA, CUBIC_RATIO);
    float paddingY = mapRatioToHeight((1.0f - 0.005f) / maxLines, outputArea, CUBIC_RATIO);

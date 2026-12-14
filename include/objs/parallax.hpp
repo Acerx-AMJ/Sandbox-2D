@@ -2,6 +2,7 @@
 #include "objs/generation.hpp"
 #include <raylib.h>
 
+void initBackground();
 void resetBackground();
 void drawBackground(float bgSpeed, float fgSpeed, float daySpeed);
 

@@ -10,6 +10,8 @@ constexpr inline int realInventorySlots = inventorySlots - 1; // trash excluded
 constexpr inline int trashSlot = inventorySlots - 1;
 
 struct Inventory {
+   Inventory();
+
    // update
    
    void update(bool canSwitchOnScroll);
@@ -38,7 +40,7 @@ struct Inventory {
 
    // render
    
-   void renderFrame(Font font, float fontSize, Vector2 position, Vector2 size, Item item, int i, bool externalSlot);
+   void renderFrame(float fontSize, Vector2 position, Vector2 size, Item item, int i, bool externalSlot);
    void render();
 
    // members
@@ -48,4 +50,9 @@ struct Inventory {
    SelectedItem selection;
    int selected = 0;
    bool open = false;
+
+   // assets
+
+   Font font;
+   Texture frame, frameSelected, frameTrash, frameFavorite, frameFavoriteSelected;
 };

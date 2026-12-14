@@ -4,7 +4,6 @@
 - implement block replacing
 
 - update data for more robust error reporting
-- move getAsset(...) calls outside of render loops
 
 ### Furniture
 - Add furniture with chest logic.
