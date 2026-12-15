@@ -1,6 +1,6 @@
 #include "game/state.hpp"
-#include "mngr/input.hpp"
 #include "ui/popup.hpp"
+#include "SRU/input.hpp"
 #include "SRU/particles.hpp"
 #include <algorithm>
 #include <raylib.h>

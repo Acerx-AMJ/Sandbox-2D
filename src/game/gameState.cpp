@@ -1,10 +1,10 @@
 #include "game/gameState.hpp"
 #include "game/menuState.hpp"
-#include "mngr/input.hpp"
 #include "mngr/fileio.hpp"
 #include "objs/parallax.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
+#include "SRU/input.hpp"
 #include "SRU/particles.hpp"
 #include "SRU/random.hpp"
 #include "SRU/render.hpp"
@@ -55,7 +55,7 @@ GameState::~GameState() {
 void GameState::update() {
    if (phase != Phase::died && !console.input.typing) {
       pauseButton.update(dt);
-      if (pauseButton.clicked || handleKeyPressWithSound(KEY_ESCAPE)) {
+      if (pauseButton.clicked || handleKeyPressWithSound(KEY_ESCAPE, "click")) {
          phase = (phase == Phase::paused ? Phase::playing : Phase::paused);
          calculateCameraBounds();
       }
@@ -116,7 +116,7 @@ void GameState::updatePlaying() {
    }
 
    // Console
-   setInputBlocking(false);
+   unblockInput();
    if (isKeyPressed(KEY_GRAVE)) {
       console.input.typing = !console.input.typing;
       console.ignoreCharsForThisFrame = true;

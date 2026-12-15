@@ -2,13 +2,13 @@
 #include "SRU/util.hpp"
 #include "game/gameState.hpp"
 #include "game/menuState.hpp"
-#include "mngr/input.hpp"
 #include "mngr/fileio.hpp"
 #include "objs/generation.hpp"
 #include "objs/parallax.hpp"
 #include "ui/popup.hpp"
 #include "SRU/assets.hpp"
 #include "SRU/file.hpp"
+#include "SRU/input.hpp"
 #include "SRU/random.hpp"
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
@@ -133,15 +133,15 @@ void MenuState::updateTitle() {
    optionsButton.update(dt);
    quitButton.update(dt);
 
-   if (playButton.clicked || handleKeyPressWithSound(KEY_ENTER)) {
+   if (playButton.clicked || handleKeyPressWithSound(KEY_ENTER, "click")) {
       phase = Phase::levelSelection;
    }
 
-   if (optionsButton.clicked || handleKeyPressWithSound(KEY_O)) {
+   if (optionsButton.clicked || handleKeyPressWithSound(KEY_O, "click")) {
       insertPopup("Options are a WIP", "Options are not implemented as of now, but they are planned to be soon. Stay tuned for future updates.", PopupType::info);
    }
 
-   if (quitButton.clicked || handleKeyPressWithSound(KEY_ESCAPE)) {
+   if (quitButton.clicked || handleKeyPressWithSound(KEY_ESCAPE, "click")) {
       fadingOut = true;
    }
 }
@@ -153,18 +153,18 @@ void MenuState::updateLevelSelection() {
    newButton.update(dt);
    worldSearchBar.update(dt);
 
-   if (backButton.clicked || (!worldSearchBar.typing && handleKeyPressWithSound(KEY_ESCAPE))) {
+   if (backButton.clicked || (!worldSearchBar.typing && handleKeyPressWithSound(KEY_ESCAPE, "click"))) {
       worldSearchBar.typing = false;
       phase = Phase::title;
    }
 
-   if (newButton.clicked || (!worldSearchBar.typing && handleKeyPressWithSound(KEY_N))) {
+   if (newButton.clicked || (!worldSearchBar.typing && handleKeyPressWithSound(KEY_N, "click"))) {
       worldSearchBar.typing = false;
       phase = Phase::levelCreation;
       worldName.text = generateRandomWorldName();
    }
 
-   if (handleKeyPressWithSound(KEY_TAB)) {
+   if (handleKeyPressWithSound(KEY_TAB, "click")) {
       worldSearchBar.typing = !worldSearchBar.typing;
       if (worldSearchBar.typing) {
          worldSearchBar.text.clear();
@@ -255,7 +255,7 @@ void MenuState::updateLevelSelection() {
       deleteButton.text = "Delete World";
    }
 
-   if (deleteButton.clicked || (!deleteButton.disabled && handleKeyPressWithSound(KEY_D))) {
+   if (deleteButton.clicked || (!deleteButton.disabled && handleKeyPressWithSound(KEY_D, "click"))) {
       // Delete all worlds instead
       if (IsKeyDown(KEY_LEFT_SHIFT)) {
          int deletableWorldCount = worldButtons.size() - favoriteWorlds.size();
@@ -301,7 +301,7 @@ void MenuState::updateLevelSelection() {
    }
    deleteClicked = false;
 
-   if (renameButton.clicked || (!renameButton.disabled && handleKeyPressWithSound(KEY_F2))) {
+   if (renameButton.clicked || (!renameButton.disabled && handleKeyPressWithSound(KEY_F2, "click"))) {
       worldSearchBar.typing = false;
       
       phase = Phase::levelRenaming;
@@ -309,7 +309,7 @@ void MenuState::updateLevelSelection() {
       selectedWorld = selectedButton->text;
    }
 
-   if (favoriteButton.clicked || (!favoriteButton.disabled && handleKeyPressWithSound(KEY_F))) {
+   if (favoriteButton.clicked || (!favoriteButton.disabled && handleKeyPressWithSound(KEY_F, "click"))) {
       if (selectedButton->favorite) {
          favoriteWorlds.erase(std::remove(favoriteWorlds.begin(), favoriteWorlds.end(), selectedButton->text), favoriteWorlds.end());
       } else {
@@ -330,7 +330,7 @@ void MenuState::updateLevelSelection() {
       }
    }
 
-   if (wantsToPlay || playWorldButton.clicked || (anySelected && handleKeyPressWithSound(KEY_ENTER))) {
+   if (wantsToPlay || playWorldButton.clicked || (anySelected && handleKeyPressWithSound(KEY_ENTER, "click"))) {
       selectedWorld = selectedButton->text;
 
       if (getLatestVersion() != getFileVersion(selectedWorld)) {
@@ -363,22 +363,22 @@ void MenuState::updateLevelCreation() {
    worldName.update(dt);
    shouldWorldBeFlat.update();
 
-   if (backButtonCreation.clicked || (!worldName.typing && handleKeyPressWithSound(KEY_ESCAPE))) {
+   if (backButtonCreation.clicked || (!worldName.typing && handleKeyPressWithSound(KEY_ESCAPE, "click"))) {
       phase = Phase::levelSelection;
    }
 
-   if (handleKeyPressWithSound(KEY_TAB)) {
+   if (handleKeyPressWithSound(KEY_TAB, "click")) {
       worldName.typing = !worldName.typing;
       if (worldName.typing) {
          worldName.text.clear();
       }
    }
 
-   if (!worldName.typing && handleKeyPressWithSound(KEY_F)) {
+   if (!worldName.typing && handleKeyPressWithSound(KEY_F, "click")) {
       shouldWorldBeFlat.checked = !shouldWorldBeFlat.checked;
    }
 
-   if (createButtonCreation.clicked || (!worldName.typing && handleKeyPressWithSound(KEY_ENTER))) {
+   if (createButtonCreation.clicked || (!worldName.typing && handleKeyPressWithSound(KEY_ENTER, "click"))) {
       // Input characters are capped at maxWorldNameSize already
       if (worldName.text.size() < minWorldNameSize) {
          insertPopup("Invalid World Name", TextFormat("World name must contain from %d to %d characters, but it has %d instead.", minWorldNameSize, maxWorldNameSize, worldName.text.size()), PopupType::error);
@@ -425,18 +425,18 @@ void MenuState::updateLevelRenaming() {
    renameButtonRenaming.update(dt);
    renameInput.update(dt);
 
-   if (backButtonRenaming.clicked || (!renameInput.typing && handleKeyPressWithSound(KEY_ESCAPE))) {
+   if (backButtonRenaming.clicked || (!renameInput.typing && handleKeyPressWithSound(KEY_ESCAPE, "click"))) {
       phase = Phase::levelSelection;
    }
 
-   if (handleKeyPressWithSound(KEY_TAB)) {
+   if (handleKeyPressWithSound(KEY_TAB, "click")) {
       renameInput.typing = !renameInput.typing;
       if (renameInput.typing) {
          renameInput.text.clear();
       }
    }
 
-   if (renameButtonRenaming.clicked || (!renameInput.typing && handleKeyPressWithSound(KEY_ENTER))) {
+   if (renameButtonRenaming.clicked || (!renameInput.typing && handleKeyPressWithSound(KEY_ENTER, "click"))) {
       // Input characters are capped at maxWorldNameSize already
       if (renameInput.text.size() < minWorldNameSize) {
          insertPopup("Invalid World Name", TextFormat("World name must contain from %d to %d characters, but it has %d instead.", minWorldNameSize, maxWorldNameSize, renameInput.text.size()), PopupType::error);

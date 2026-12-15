@@ -1,6 +1,6 @@
-#include "mngr/input.hpp"
 #include "ui/input.hpp"
 #include "SRU/audio.hpp"
+#include "SRU/input.hpp"
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
 #include "SRU/util.hpp"

@@ -1,7 +1,7 @@
-#include "mngr/input.hpp"
 #include "ui/button.hpp"
 #include "ui/keybindIndicator.hpp"
 #include "SRU/audio.hpp"
+#include "SRU/input.hpp"
 #include "SRU/render.hpp"
 #include "SRU/util.hpp"
 #include <raymath.h>

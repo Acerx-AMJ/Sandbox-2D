@@ -1,8 +1,8 @@
-#include "mngr/input.hpp"
 #include "ui/button.hpp"
 #include "ui/popup.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
+#include "SRU/input.hpp"
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
 #include "SRU/util.hpp"
@@ -126,19 +126,19 @@ void updatePopups(float dt) {
       confirmationButton.update(dt);
       denialButton.update(dt);
    
-      if (confirmationButton.clicked || handleKeyPressWithSound(KEY_ENTER)) {
+      if (confirmationButton.clicked || handleKeyPressWithSound(KEY_ENTER, "click")) {
          wasLastPopupConfirmed = true;
          popups.pop_back();
       }
 
-      if (denialButton.clicked || handleKeyPressWithSound(KEY_ESCAPE)) {
+      if (denialButton.clicked || handleKeyPressWithSound(KEY_ESCAPE, "click")) {
          wasLastPopupConfirmed = false;
          popups.pop_back();
       }
    } else {
       okayButton.update(dt);
 
-      if (okayButton.clicked || handleKeyPressWithSound(KEY_ENTER) || handleKeyPressWithSound(KEY_ESCAPE)) {
+      if (okayButton.clicked || handleKeyPressWithSound(KEY_ENTER, "click") || handleKeyPressWithSound(KEY_ESCAPE, "click")) {
          popups.pop_back();
       }
    }

@@ -1,9 +1,9 @@
 #include "SRU/util.hpp"
-#include "mngr/input.hpp"
 #include "objs/inventory.hpp"
 #include "objs/map.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
+#include "SRU/input.hpp"
 #include "SRU/render.hpp"
 #include <raymath.h>
 #include <algorithm>
@@ -154,7 +154,7 @@ void Inventory::update(bool canSwitchOnScroll) {
       }
 
       if (shouldResetClick) {
-         resetMousePress(MOUSE_BUTTON_LEFT);
+         resetMousePressed(MOUSE_BUTTON_LEFT);
       }
    }
 
