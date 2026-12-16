@@ -2,6 +2,7 @@
 #include "game/state.hpp"
 #include "objs/console.hpp"
 #include "objs/inventory.hpp"
+#include "objs/parallax.hpp"
 #include "objs/physics.hpp"
 #include "objs/player.hpp"
 #include "ui/button.hpp"
@@ -36,6 +37,7 @@ struct GameState: public State {
    Map map;
    Player player;
    PhysicsHandler physics;
+   Background background;
 
    Camera2D camera;
    Rectangle cameraBounds, physicsBounds;

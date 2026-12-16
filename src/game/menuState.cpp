@@ -4,12 +4,10 @@
 #include "game/menuState.hpp"
 #include "mngr/fileio.hpp"
 #include "objs/generation.hpp"
-#include "objs/parallax.hpp"
 #include "ui/popup.hpp"
 #include "SRU/assets.hpp"
 #include "SRU/file.hpp"
 #include "SRU/input.hpp"
-#include "SRU/random.hpp"
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
 #include <filesystem>
@@ -71,7 +69,7 @@ MenuState::MenuState() {
    generationProgressBar.init(barTexture, CENTER, WHITE, GRAY);
 
    updateResponsiveness();
-   setCurrentBackgroundBiome(MapGenerator::Biome(randomInt(0, (int)MapGenerator::Biome::count - 1)));
+   background.init();
 }
 
 // Update
@@ -84,6 +82,10 @@ void MenuState::update() {
    case Phase::levelRenaming:   updateLevelRenaming(); break;
    case Phase::generatingLevel: updateGeneratingLevel(); break;
    }
+}
+
+void MenuState::alwaysUpdate() {
+   background.update(dt, dt, 15.0f * dt);
 }
 
 void MenuState::updateResponsiveness() {
@@ -517,7 +519,7 @@ void MenuState::updateGeneratingLevel() {
 // Render
 
 void MenuState::render() {
-   drawBackground(dt, dt, 15.0f * dt);
+   background.render();
 
    switch (phase) {
    case Phase::title:           renderTitle();           break;

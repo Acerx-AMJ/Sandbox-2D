@@ -36,6 +36,7 @@ void State::updateStateLogic() {
 
    realDt = GetFrameTime();
    dt = std::min(maxDT, realDt);
+   alwaysUpdate();
 
    if (fadingIn) {
       updateFadingIn();

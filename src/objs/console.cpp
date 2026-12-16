@@ -224,7 +224,7 @@ bool c_time(Console &console, std::vector<std::string> &args, GameState &state) 
       return false;
    }
 
-   setTimeOfDay(t);
+   state.background.currentTime = t;
    console.output(TextFormat("time: set time of day to %.2f.", t));
    return true;
 }

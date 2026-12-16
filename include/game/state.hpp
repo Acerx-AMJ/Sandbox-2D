@@ -8,8 +8,9 @@ struct State {
    // Virtual functions
 
    virtual void update() = 0;
-   virtual void fixedUpdate() {};
-   virtual void updateResponsiveness() {}; // udpate UI element sizes based on window size
+   virtual void alwaysUpdate() {} // Also runs during fade transitions
+   virtual void fixedUpdate() {}
+   virtual void updateResponsiveness() {} // Update UI element sizes based on window size
 
    virtual void render() = 0;
    virtual State* change() = 0;

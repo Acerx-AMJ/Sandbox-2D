@@ -1,7 +1,6 @@
 #include "mngr/fileio.hpp"
 #include "mngr/data.hpp"
 #include "game/gameState.hpp"
-#include "objs/parallax.hpp"
 #include <filesystem>
 #include <fstream>
 
@@ -22,8 +21,8 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
 
    // Write basic data. we check for inventory here since freshly generated maps don't pass it. and there's no reason
    // to save the time and moon phase of the main menu.
-   float timeOfDay = (state ? getTimeOfDay() : 0);
-   int moonPhase = (state ? getMoonPhase() : 0);
+   float timeOfDay = (state ? state->background.currentTime : 0);
+   int moonPhase = (state ? state->background.moonPhase : 0);
 
    file.write(reinterpret_cast<const char*>(&fileVersion), sizeof(fileVersion));
    file.write(reinterpret_cast<const char*>(&playerSpawnPosition.x), sizeof(playerSpawnPosition.x));
@@ -216,9 +215,6 @@ void loadWorldData(const std::string &name, GameState &state) {
 
    // Read basic data
    int versionOfFile = 0;
-   float timeofDay = 0;
-   int moonPhase = 0;
-
    file.read(reinterpret_cast<char*>(&versionOfFile), sizeof(versionOfFile));
    file.read(reinterpret_cast<char*>(&state.player.spawnPos.x), sizeof(state.player.spawnPos.x));
    file.read(reinterpret_cast<char*>(&state.player.spawnPos.y), sizeof(state.player.spawnPos.y));
@@ -231,11 +227,8 @@ void loadWorldData(const std::string &name, GameState &state) {
    file.read(reinterpret_cast<char*>(&state.map.sizeX), sizeof(state.map.sizeX));
    file.read(reinterpret_cast<char*>(&state.map.sizeY), sizeof(state.map.sizeY));
    file.read(reinterpret_cast<char*>(&state.camera.zoom), sizeof(state.camera.zoom));
-   file.read(reinterpret_cast<char*>(&timeofDay), sizeof(timeofDay));
-   file.read(reinterpret_cast<char*>(&moonPhase), sizeof(moonPhase));
-
-   setTimeOfDay(timeofDay);
-   setMoonPhase(moonPhase);
+   file.read(reinterpret_cast<char*>(&state.background.currentTime), sizeof(state.background.currentTime));
+   file.read(reinterpret_cast<char*>(&state.background.moonPhase), sizeof(state.background.moonPhase));
    state.map.init();
 
    // Read inventory

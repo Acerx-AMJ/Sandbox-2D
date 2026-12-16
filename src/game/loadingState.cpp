@@ -2,7 +2,6 @@
 #include "SRU/util.hpp"
 #include "game/menuState.hpp"
 #include "mngr/data.hpp"
-#include "objs/parallax.hpp"
 #include "ui/popup.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
@@ -37,7 +36,6 @@ void LoadingState::update() {
       loadTextures("assets/sprites/");
       initPopups();
       initParticles();
-      initBackground();
       Image icon = LoadImageFromTexture(getTexture("icon"));
       SetWindowIcon(icon);
       UnloadImage(icon);

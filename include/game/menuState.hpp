@@ -1,5 +1,6 @@
 #pragma once
 #include "game/state.hpp"
+#include "objs/parallax.hpp"
 #include "ui/bar.hpp"
 #include "ui/button.hpp"
 #include "ui/checkbox.hpp"
@@ -15,9 +16,12 @@ struct MenuState: public State {
    MenuState();
    ~MenuState() = default;
 
+   // void preload() override;
+
    // Update
 
    void update() override;
+   void alwaysUpdate() override;
    void updateResponsiveness() override;
 
    void updateTitle();
@@ -69,6 +73,7 @@ struct MenuState: public State {
    std::vector<std::string> favoriteWorlds;
    std::vector<Button> worldButtons;
    Rectangle worldFrameButtonRects[buttonsInWorldFrame];
+   Background background;
 
    std::string selectedWorld, generationSplash, generationInfoText, generationInfoTextShown;
    Phase phase = Phase::title;

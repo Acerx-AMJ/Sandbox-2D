@@ -1,7 +1,6 @@
 #include "game/gameState.hpp"
 #include "game/menuState.hpp"
 #include "mngr/fileio.hpp"
-#include "objs/parallax.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
 #include "SRU/input.hpp"
@@ -26,6 +25,7 @@ GameState::GameState(const std::string &worldName) {
    // Init world and camera
    this->worldName = worldName;
    loadWorldData(worldName, *this);
+   background.init();
 
    camera.zoom = std::clamp(camera.zoom, minCameraZoom, maxCameraZoom);
    camera.target = player.getCenter();
@@ -47,12 +47,14 @@ GameState::~GameState() {
 
    if (player.died) player.respawn(); // else we get a revive when we quit on death
    saveWorldData(worldName, player.spawnPos, player.position, player.creative, player.breath, player.hearts, player.maxHearts, camera.zoom, map, this);
-   resetBackground();
 }
 
 // Update
 
 void GameState::update() {
+   const float delta = (phase != Phase::playing ? 0.0f : player.delta.x * dt);
+   background.update(delta, delta, (phase == Phase::paused ? 0.0f : dt));
+
    if (phase != Phase::died && !console.input.typing) {
       pauseButton.update(dt);
       if (pauseButton.clicked || handleKeyPressWithSound(KEY_ESCAPE, "click")) {
@@ -301,11 +303,10 @@ void GameState::updateDying() {
 // Render
 
 void GameState::render() {
-   const float delta = (phase != Phase::playing ? 0 : player.delta.x * dt);
-   drawBackground(delta, delta, (phase == Phase::paused ? 0.0f : 1.0f) * dt);
+   background.render();
 
    BeginMode2D(camera);
-   map.render(droppedItems, player, accumulator, cameraBounds, camera);
+   map.render(droppedItems, player, accumulator, background.fade, cameraBounds, camera);
    drawParticles();
 
    // Render effects
