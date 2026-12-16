@@ -135,3 +135,53 @@ Upsetting
 Uninhabited
 Massive
 Sweet
+Deranged
+Insane
+Magic
+Monstrous
+Terrifying
+Small
+Sick
+Thankful
+Grateful
+Asynchronous
+Mixed
+Miniature
+Old
+Quirky
+Sandy
+Romantic
+Crappy
+Sunny
+Rainy
+Stormy
+Cloudy
+The Best
+The Worst
+The Greatest
+The Silliest
+The Craziest
+The Holy
+The Idiot
+Good Old
+Shiny
+Sacred
+Violent
+Aggressive
+Chill
+Deadly
+Fatal
+Suspicious
+Alarming
+Someone's
+My
+Legal
+Illegal
+Digital
+Public
+Private
+Taboo
+Moral
+Immoral
+Mortal
+Immortal

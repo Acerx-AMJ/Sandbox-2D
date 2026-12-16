@@ -39,3 +39,74 @@ Plain
 Meadow
 Cliffs
 Ranch
+House
+Tribe
+Civilization
+Workshop
+Smith
+Church
+Tree
+Rock
+River
+Lake
+Lagoon
+Hotel
+Farm
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+Sunday
+Weekend
+Month
+Game
+Past
+Present
+Future
+Dictatorship
+Monarchy
+Republic
+Government
+Craters
+Planet
+Moon
+Building
+Hospital
+Museum
+Ship
+Landmark
+Skyscraper
+Spa
+Military Base
+Waterfall
+World Heritage Site
+Zoo
+Botanical Garden
+Ruins
+Bay
+Campground
+Cathedral
+Facility
+District
+Factory
+Cave
+Beach
+Hill
+Library
+Marketplace
+Monument
+Movie Theater
+Neighborhood
+Playground
+School
+Theme Park
+Tower
+Train Station
+Backyard
+Prison
+Bank
+Stadium
+Office
+Embassy

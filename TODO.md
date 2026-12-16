@@ -3,6 +3,7 @@
 - lightmap, light color, range in liquid config
 - implement block replacing
 - fix bug where a block in front of wall does not allow use of hammer and so on
+- remove fixed update from state
 
 ### Furniture
 - Add furniture with chest logic.
