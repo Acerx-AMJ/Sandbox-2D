@@ -361,6 +361,11 @@ void loadItemData(const std::vector<Header> &headers) {
                data.texture = getTexture(value);
             }
          }
+         else if (field == "material_type") {
+            readEnum(data.materialType, getMaterialTypeFromString, value, header, "material_type");
+            if (!data.isMaterial) MaterialCount += 1;
+            data.isMaterial = true;
+         }
          else if (field == "block") {
             readID(data.block, Blocks, value, header, "block");
          }
@@ -468,26 +473,40 @@ void loadRecipeData(const std::vector<Header> &headers) {
                   continue;
                }
 
-               if (!Items.isNameValid(input[0])) {
-                  log(WARNING, "[%s]: Invalid input, expected first element to be an item name.\n", header.name.c_str());
-                  continue;
-               }
+               if (!startsWith(input[0], "type:")) {
+                  if (!Items.isNameValid(input[0])) {
+                     log(WARNING, "[%s]: Invalid input, expected first element to be an item name.\n", header.name.c_str());
+                     continue;
+                  }
 
-               itemid_t id = Items.getID(input[0]);
-               if (!usedItems.insert(id).second) {
-                  log(WARNING, "[%s]: Invalid input, do not define the same item '%s' multiple times.", header.name.c_str(), input[0].c_str());
-                  continue;
-               }
+                  itemid_t id = Items.getID(input[0]);
+                  if (!usedItems.insert(id).second) {
+                     log(WARNING, "[%s]: Invalid input, do not define the same item '%s' multiple times.", header.name.c_str(), input[0].c_str());
+                     continue;
+                  }
 
-               RecipeInput recipeInput;
-               recipeInput.item = id;
-               recipeInput.count = (input.size() == 1 ? 1 : getIntValue(input[1]));
-               data.inputs.push_back(recipeInput);
+                  RecipeInput recipeInput;
+                  recipeInput.item = id;
+                  recipeInput.count = (input.size() == 1 ? 1 : getIntValue(input[1]));
+                  data.inputs.push_back(recipeInput);
 
-               if (!Items.get(id).isMaterial) {
-                  MaterialCount += 1; // For first appears only
+                  if (!Items.get(id).isMaterial) {
+                     MaterialCount += 1; // For first appears only
+                  }
+                  Items.get(id).isMaterial = true; // Item is material
                }
-               Items.get(id).isMaterial = true; // Item is material
+               else {
+                  std::string name = input[0].substr(5); // Ignoring 'type:'
+                  const MaterialType *type = getMaterialTypeFromString(name);
+                  if (type == nullptr) {
+                     log(WARNING, "[%s]: Invalid input, no such material type '%s'.\n", header.name.c_str(), name.c_str());
+                     continue;
+                  }
+                  RecipeInput recipeInput;
+                  recipeInput.type = *type;
+                  recipeInput.count = (input.size() == 1 ? 1 : getIntValue(input[1]));
+                  data.inputs.push_back(recipeInput);
+               }
             }
          }
          else {

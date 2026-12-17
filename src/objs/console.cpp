@@ -725,34 +725,76 @@ bool c_craft(Console &console, std::vector<std::string> &args, GameState &state)
 
    const RecipeData &data = Recipes.get(id);
    for (const RecipeInput &input: data.inputs) {
-      auto it = state.inventory.recipeData.find(input.item);
-      if (it == state.inventory.recipeData.end() || it->second.count < input.count * craftCount) {
+      bool exists = true;
+      int count = 0;
+      if (input.type == MaterialType::none) {
+         auto it = state.inventory.recipeData.find(input.item);
+         exists = (it != state.inventory.recipeData.end());
+         count = (exists ? it->second.count : 0);
+      }
+      else {
+         auto it = state.inventory.materialTypeData.find(input.type);
+         exists = (it != state.inventory.materialTypeData.end());
+         count = (exists ? it->second.count : 0);
+      }
+
+      if (!exists || count < input.count * craftCount) {
          console.output("Insufficient items, cannot craft.", RED);
          return false;
       }
    }
 
    for (const RecipeInput &input: data.inputs) {
-      RecipeItemData &available = state.inventory.recipeData[input.item];
-      size_t needed = input.count * craftCount;
+      if (input.type == MaterialType::none) {
+         RecipeItemData &available = state.inventory.recipeData[input.item];
+         size_t needed = input.count * craftCount;
 
-      for (size_t i = 0; i < available.indexes.size() && needed != 0; ++i) {
-         RecipeItemPosition &pos = available.indexes[i];
-         if ((size_t)pos.count <= needed) {
-            state.inventory.items[pos.index] = {};
-            needed -= pos.count;
-            pos.count = 0;
+         for (size_t i = 0; i < available.indexes.size() && needed != 0; ++i) {
+            RecipeItemPosition &pos = available.indexes[i];
+            if ((size_t)pos.count <= needed) {
+               state.inventory.items[pos.index] = {};
+               available.count -= pos.count;
+               needed -= pos.count;
+               pos.count = 0;
+            }
+            else {
+               state.inventory.items[pos.index].count -= needed;
+               available.count -= needed;
+               pos.count -= needed;
+               needed = 0;
+            }
          }
-         else {
-            state.inventory.items[pos.index].count -= needed;
-            pos.count -= needed;
-            needed = 0;
+      }
+      else {
+         RecipeMaterialTypeData &typeData = state.inventory.materialTypeData[input.type];
+         size_t needed = input.count * craftCount;
+
+         for (size_t j = 0; j < typeData.data.size() && needed != 0; ++j) {
+            RecipeItemData *available = typeData.data[j];
+            for (size_t i = 0; i < available->indexes.size() && needed != 0; ++i) {
+               RecipeItemPosition &pos = available->indexes[i];
+               if ((size_t)pos.count <= needed) {
+                  state.inventory.items[pos.index] = {};
+                  typeData.count -= pos.count;
+                  available->count -= pos.count;
+                  needed -= pos.count;
+                  pos.count = 0;
+               }
+               else {
+                  state.inventory.items[pos.index].count -= needed;
+                  typeData.count -= needed;
+                  available->count -= needed;
+                  pos.count -= needed;
+                  needed = 0;
+               }
+            }
          }
       }
    }
    Item item = {data.count * craftCount, data.result};
    console.output(TextFormat("Successfully crafted %d '%s'.", item.count, Items.getName(item.id).c_str()));
    state.inventory.placeItemOrDrop(item);
+   state.inventory.constructRecipeData();
    return true;
 }
 

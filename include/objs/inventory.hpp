@@ -19,6 +19,10 @@ struct Inventory {
    void switchOnKeyPress(int key, int hotbarX);
    void switchOnMouseWheel();
 
+   // recipe functions
+
+   void constructRecipeData();
+
    // item functions
 
    void discardSelection();
@@ -46,6 +50,8 @@ struct Inventory {
    // members
 
    std::unordered_map<itemid_t, RecipeItemData> recipeData;
+   std::unordered_map<MaterialType, RecipeMaterialTypeData> materialTypeData;
+
    std::vector<Item> pendingDrops;
    Item items[inventorySlots];
    SelectedItem selection;

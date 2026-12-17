@@ -164,15 +164,7 @@ void Inventory::update(bool canSwitchOnScroll) {
    }
 
    // Construct recipe data
-   recipeData.clear();
-   for (int i = 0; i < inventorySlots; ++i) {
-      const itemid_t id = items[i].id;
-      const ItemData &data = Items.get(id);
-      if (data.isMaterial) {
-         recipeData[id].count += items[i].count;
-         recipeData[id].indexes.push_back({i, items[i].count});
-      }
-   }
+   constructRecipeData();
 
    // Pressed outside of the inventory
    if (selection.selected && open && isMousePressedOutsideUI(MOUSE_BUTTON_LEFT)) {
@@ -218,6 +210,29 @@ void Inventory::switchOnMouseWheel() {
          selected = (selected + 1) % inventoryWidth;
       } else if (wheel <= -1.0f) {
          selected = (selected <= 0 ? inventoryWidth -1 : selected - 1);
+      }
+   }
+}
+
+// recipe functions
+
+void Inventory::constructRecipeData() {
+   recipeData.clear();
+   for (int i = 0; i < inventorySlots; ++i) {
+      const itemid_t id = items[i].id;
+      const ItemData &data = Items.get(id);
+      if (data.isMaterial) {
+         recipeData[id].count += items[i].count;
+         recipeData[id].indexes.push_back({i, items[i].count});
+      }
+   }
+
+   materialTypeData.clear();
+   for (auto &[id, data]: recipeData) {
+      const ItemData &item = Items.get(id);
+      if (item.isMaterial && item.materialType != MaterialType::none) {
+         materialTypeData[item.materialType].count += data.count;
+         materialTypeData[item.materialType].data.push_back(&data);
       }
    }
 }
