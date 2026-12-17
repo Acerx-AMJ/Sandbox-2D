@@ -621,6 +621,7 @@ bool c_listitems(Console &console, std::vector<std::string> &args, GameState &st
    for (size_t i = 1; i < Items.count; ++i) {
       const ItemData &item = Items.get(i);
       const char *type;
+      const char *subtype = (item.isMaterial ? "(Material)" : "");
 
       switch (item.action) {
       case ItemActionType::placeBlock: type = "Block"; break;
@@ -636,12 +637,13 @@ bool c_listitems(Console &console, std::vector<std::string> &args, GameState &st
          }
          break;
       }
-      default: type = "Material"; break;
+      default: type = "None"; break;
       }
-      console.output(TextFormat("%3zu: %s - %s", i, Items.getName(i).c_str(), type), WHITE);
+      console.output(TextFormat("%3zu: %s - %s %s", i, Items.getName(i).c_str(), type, subtype));
    }
    console.output("Scroll back with the scroll wheel to see more items.", GRAY);
    console.output("Get them with the 'give NAME/ID COUNT' command.", GRAY);
+   console.output(TextFormat("There are %zu materials.", MaterialCount), GRAY);
    return true;
 }
 
@@ -696,6 +698,64 @@ bool c_furniturecount(Console &console, std::vector<std::string> &args, GameStat
    return true;
 }
 
+bool c_craft(Console &console, std::vector<std::string> &args, GameState &state) {
+   if (args.size() != 2 && args.size() != 3) {
+      console.output("craft: expected 1 or 2 arguments.", RED);
+      return false;
+   }
+
+   bool ok;
+   recipeid_t id = getIntValue(args[1], &ok);
+   if (!ok || !Recipes.isIDValid(id)) {
+      if (!Recipes.isNameValid(args[1])) {
+         console.output("craft: expected first argument to either be a valid recipe id or name.", RED);
+         return false;
+      }
+      id = Recipes.getID(args[1]);
+   }
+
+   int craftCount = 1;
+   if (args.size() == 3) {
+      craftCount = getIntValue(args[2], &ok);
+      if (!ok || craftCount <= 0) {
+         console.output("craft: expected second argument to be a positive number.", RED);
+         return false;
+      }
+   }
+
+   const RecipeData &data = Recipes.get(id);
+   for (const RecipeInput &input: data.inputs) {
+      auto it = state.inventory.recipeData.find(input.item);
+      if (it == state.inventory.recipeData.end() || it->second.count < input.count * craftCount) {
+         console.output("Insufficient items, cannot craft.", RED);
+         return false;
+      }
+   }
+
+   for (const RecipeInput &input: data.inputs) {
+      RecipeItemData &available = state.inventory.recipeData[input.item];
+      size_t needed = input.count * craftCount;
+
+      for (size_t i = 0; i < available.indexes.size() && needed != 0; ++i) {
+         RecipeItemPosition &pos = available.indexes[i];
+         if ((size_t)pos.count <= needed) {
+            state.inventory.items[pos.index] = {};
+            needed -= pos.count;
+            pos.count = 0;
+         }
+         else {
+            state.inventory.items[pos.index].count -= needed;
+            pos.count -= needed;
+            needed = 0;
+         }
+      }
+   }
+   Item item = {data.count * craftCount, data.result};
+   console.output(TextFormat("Successfully crafted %d '%s'.", item.count, Items.getName(item.id).c_str()));
+   state.inventory.placeItemOrDrop(item);
+   return true;
+}
+
 // command map
 
 static inline const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::string>&, GameState&)> commands {
@@ -703,7 +763,8 @@ static inline const std::unordered_map<std::string, bool(*)(Console&, std::vecto
    {"cinv", c_cinv}, {"exit", c_exit}, {"hp", c_hp}, {"maxhp", c_maxhp}, {"kill", c_kill}, {"time", c_time}, {"hist", c_hist},
    {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew}, {"fillw", c_fillw}, {"placeq", c_placeq},
    {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list}, {"listitems", c_listitems},
-   {"listblocks", c_listblocks}, {"listfurniture", c_listfurniture}, {"listliquids", c_listliquids}, {"furniturecount", c_furniturecount}
+   {"listblocks", c_listblocks}, {"listfurniture", c_listfurniture}, {"listliquids", c_listliquids}, {"furniturecount", c_furniturecount},
+   {"craft", c_craft}
 };
 
 // init

@@ -7,6 +7,7 @@
 #include "SRU/util.hpp"
 #include <SRU/file.hpp>
 #include <algorithm>
+#include <unordered_set>
 
 // logging
 
@@ -443,8 +444,11 @@ void loadDropTableData(const std::vector<Header> &headers) {
 }
 
 void loadRecipeData(const std::vector<Header> &headers) {
+   std::unordered_set<itemid_t> usedItems;
+
    for (const Header &header: headers) {
       RecipeData data;
+      usedItems.clear();
 
       for (auto &[field, value]: header.lines) {
          if (field == "output") {
@@ -468,10 +472,22 @@ void loadRecipeData(const std::vector<Header> &headers) {
                   log(WARNING, "[%s]: Invalid input, expected first element to be an item name.\n", header.name.c_str());
                   continue;
                }
+
+               itemid_t id = Items.getID(input[0]);
+               if (!usedItems.insert(id).second) {
+                  log(WARNING, "[%s]: Invalid input, do not define the same item '%s' multiple times.", header.name.c_str(), input[0].c_str());
+                  continue;
+               }
+
                RecipeInput recipeInput;
-               recipeInput.item = Items.getID(input[0]);
+               recipeInput.item = id;
                recipeInput.count = (input.size() == 1 ? 1 : getIntValue(input[1]));
                data.inputs.push_back(recipeInput);
+
+               if (!Items.get(id).isMaterial) {
+                  MaterialCount += 1; // For first appears only
+               }
+               Items.get(id).isMaterial = true; // Item is material
             }
          }
          else {

@@ -45,6 +45,7 @@ struct Inventory {
 
    // members
 
+   std::unordered_map<itemid_t, RecipeItemData> recipeData;
    std::vector<Item> pendingDrops;
    Item items[inventorySlots];
    SelectedItem selection;

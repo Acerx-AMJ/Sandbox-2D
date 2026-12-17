@@ -25,6 +25,7 @@ Inventory::Inventory() {
    frameTrash = getTexture("small_frame_trash");
    frameFavorite = getTexture("small_frame_favorite");
    frameFavoriteSelected = getTexture("small_frame_favorite_selected");
+   recipeData.reserve(MaterialCount);
 }
 
 // update functions
@@ -160,6 +161,17 @@ void Inventory::update(bool canSwitchOnScroll) {
 
    if (!open && selection.selected && selection.lastSelection < inventoryWidth) {
       discardSelection();
+   }
+
+   // Construct recipe data
+   recipeData.clear();
+   for (int i = 0; i < inventorySlots; ++i) {
+      const itemid_t id = items[i].id;
+      const ItemData &data = Items.get(id);
+      if (data.isMaterial) {
+         recipeData[id].count += items[i].count;
+         recipeData[id].indexes.push_back({i, items[i].count});
+      }
    }
 
    // Pressed outside of the inventory

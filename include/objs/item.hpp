@@ -34,6 +34,7 @@ struct ItemData {
    float toolBreakMultiplier = 1.0f;
    float actionSizeMultiplier = 1.0f;
    ToolType toolType = ToolType::none;
+   bool isMaterial = false;
 };
 
 // drop data
@@ -70,6 +71,7 @@ struct RecipeData {
 extern Registry<ItemData, itemid_t> Items;
 extern Registry<DropTable, droptableid_t> DropTables;
 extern Registry<RecipeData, recipeid_t> Recipes;
+extern size_t MaterialCount;
 
 const ToolType *getToolTypeFromString(const std::string &type);
 const ItemActionType *getItemActionTypeFromString(const std::string &action);
@@ -107,4 +109,14 @@ struct DroppedItem {
    void render() const;
 
    Rectangle getBounds() const;
+};
+
+struct RecipeItemPosition {
+   int index;
+   int count;
+};
+
+struct RecipeItemData {
+   std::vector<RecipeItemPosition> indexes;
+   int count = 0;
 };

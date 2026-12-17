@@ -29,6 +29,7 @@ static const std::unordered_map<std::string, ToolType> toolTypeStrings {{
 Registry<ItemData, itemid_t> Items;
 Registry<DropTable, droptableid_t> DropTables;
 Registry<RecipeData, recipeid_t> Recipes;
+size_t MaterialCount = 0;
 
 const ToolType *getToolTypeFromString(const std::string &type) {
    if (auto it = toolTypeStrings.find(type); it != toolTypeStrings.end()) {

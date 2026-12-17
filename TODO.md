@@ -8,6 +8,7 @@
 ### Furniture
 - Add furniture with chest logic.
 - Add all of the inventory quirks to chests.
+- Make crafting use nearby chests.
 
 ### Inventory
 - Make new blocks light up until hovered on
@@ -20,8 +21,8 @@
 - Add crafting.
 - Add crafting stations with extra recipes.
 - Add search to crafting.
-- Implement built-in guide in the crafting screen.
-- Make crafting use nearby chests.
+- Add multi crafting (and dynamic crafting where you craft 3 if you selected 5 but are allowed to craft only 3)
+- Add different options (like crafting handles from all types of wood)
 
 ### Entities
 - Add entities.
