@@ -194,34 +194,34 @@ void GameState::updatePlaying() {
 
       const Block &block = map.getBlock(mouseX, mouseY);
       bool breakingFurniture = (block.tile == TileType::ghost);
-      bool breakingWall = (!breakingFurniture && map.isNotSolid(mouseX, mouseY));
+      bool breakingWall = (!breakingFurniture && map.isNotSolid(mouseX, mouseY) && map.getWall(mouseX, mouseY).id != 0);
       float breakSpeed = 0.0f;
       bool canBreak = false, optimalTool = false;
 
       if (breakingFurniture) {
          const FurnitureData &data = Furnit.get(block.id);
-         breakSpeed = data.breakSpeed;
-         canBreak = (item.toolType == ToolType::axe || item.toolType == ToolType::none);
-         optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
+         breakSpeed = data.tool.breakMultiplier;
+         canBreak = (item.tool.type == data.tool.type || item.tool.type == ToolType::none);
+         optimalTool = (data.tool.powerRequired && item.tool.power >= data.tool.power) || !data.tool.powerRequired;
       }
       else if (breakingWall) {
          const BlockData &data = Blocks.get(map.getWall(mouseX, mouseY).id);
-         breakSpeed = data.wallBreakSpeed;
-         canBreak = (item.toolType == ToolType::hammer || item.toolType == ToolType::none);
-         optimalTool = (data.wallToolPowerRequired && item.toolPower >= data.wallToolPower) || !data.wallToolPowerRequired;
+         breakSpeed = data.wallTool.breakMultiplier;
+         canBreak = (item.tool.type == data.wallTool.type || item.tool.type == ToolType::none);
+         optimalTool = (data.wallTool.powerRequired && item.tool.power >= data.wallTool.power) || !data.wallTool.powerRequired;
       }
       else {
          const BlockData &data = Blocks.get(block.id);
-         breakSpeed = data.breakSpeed;
-         canBreak = (item.toolType == ToolType::pickaxe || item.toolType == ToolType::none);
-         optimalTool = (data.toolPowerRequired && item.toolPower >= data.toolPower) || !data.toolPowerRequired;
+         breakSpeed = data.tool.breakMultiplier;
+         canBreak = (item.tool.type == data.tool.type || item.tool.type == ToolType::none);
+         optimalTool = (data.tool.powerRequired && item.tool.power >= data.tool.power) || !data.tool.powerRequired;
       }
 
       if (!optimalTool || !canBreak || mouseX != player.lastBreakingX || mouseY != player.lastBreakingY || breakingFurniture != player.breakingFurniture || breakingWall != player.breakingWall) {
          player.breakTime = 0.0f;
       }
       else {
-         player.breakTime += (canBreak && optimalTool ? realDt * item.toolBreakMultiplier : realDt);
+         player.breakTime += (canBreak && optimalTool ? realDt * item.tool.breakMultiplier : realDt);
       }
 
       player.breakSpeed = breakSpeed;
@@ -233,15 +233,15 @@ void GameState::updatePlaying() {
 
       if (player.breakTime >= breakSpeed && canBreak && optimalTool) {
          if (breakingFurniture) {
-            pushDropTable(Furnit.get(block.id).dropTable);
+            pushDropTable(Furnit.get(block.id).tool.drop);
             map.furniture[block.ghostId].destroy(map);
          }
          else if (breakingWall) {
-            pushDropTable(Blocks.get(map.getWall(mouseX, mouseY).id).wallDropTable);
+            pushDropTable(Blocks.get(map.getWall(mouseX, mouseY).id).wallTool.drop);
             map.deleteWall(mouseX, mouseY);
          }
          else {
-            pushDropTable(Blocks.get(block.id).dropTable);
+            pushDropTable(Blocks.get(block.id).tool.drop);
             map.deleteBlockWithoutDeletingLiquids(mouseX, mouseY);
          }
       }

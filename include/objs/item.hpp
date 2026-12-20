@@ -27,19 +27,25 @@ enum class MaterialType: unsigned short {
    planks,
 };
 
+struct ToolData {
+   droptableid_t drop = 0;
+   ToolType type = ToolType::none;
+   bool powerRequired = false;
+   int power = 0;
+   float breakMultiplier = 1.0f;
+};
+
 struct ItemData {
+   ToolData tool;
    Texture texture {0};
    blockid_t block = 0;
    blockid_t wall = 0;
    furnitureid_t furniture = 0;
    liquidid_t liquid = 0;
-   ToolType toolType = ToolType::none;
    MaterialType materialType = MaterialType::none;
    ItemActionType action = ItemActionType::none;
    bool isMaterial = false;
    int stackSize = 9999;
-   int toolPower = 0;
-   float toolBreakMultiplier = 1.0f;
    float actionSizeMultiplier = 1.0f;
 };
 

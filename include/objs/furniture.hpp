@@ -18,6 +18,7 @@ enum class FurnitureType: unsigned char {
 
 struct FurnitureData {
    FurnitureType type = FurnitureType::none;
+   ToolData tool {.type = ToolType::pickaxe};
    Texture texture {0};
    int textureSize = 8;
    int treeSizeMin = 0;
@@ -31,11 +32,6 @@ struct FurnitureData {
    float saplingGrowSpeedMax = 0.0f;
    Vector2 furnitureSize = {0, 0};
    bool shouldFacePlayer = false;
-   droptableid_t dropTable = 0;
-   float breakSpeed = 0.0f;
-   int toolPower = 0;
-   bool toolPowerRequired = false;
-   ToolType toolType = ToolType::pickaxe;
 };
 
 struct FurniturePiece {

@@ -130,34 +130,34 @@ void loadBlockData(const std::vector<Header> &headers) {
             }
          }
          else if (field == "drop_table") {
-            readID(data.dropTable, DropTables, value, header, "drop_table");
+            readID(data.tool.drop, DropTables, value, header, "drop_table");
          }
          else if (field == "break_speed") {
-            data.breakSpeed = readFloat(value, header, "break_speed");
+            data.tool.breakMultiplier = readFloat(value, header, "break_speed");
          }
          else if (field == "tool_power") {
-            data.toolPower = readInt(value, header, "tool_power");
+            data.tool.power = readInt(value, header, "tool_power");
          }
          else if (field == "tool_power_required") {
-            data.toolPowerRequired = readBool(value, header, "tool_power_required");
+            data.tool.powerRequired = readBool(value, header, "tool_power_required");
          }
          else if (field == "tool_type") {
-            readEnum(data.toolType, getToolTypeFromString, value, header, "tool_type");
+            readEnum(data.tool.type, getToolTypeFromString, value, header, "tool_type");
          }
          else if (field == "drop_table_wall") {
-            readID(data.wallDropTable, DropTables, value, header, "drop_table_wall");
+            readID(data.wallTool.drop, DropTables, value, header, "drop_table_wall");
          }
          else if (field == "break_speed_wall") {
-            data.wallBreakSpeed = readFloat(value, header, "break_speed_wall");
+            data.wallTool.breakMultiplier = readFloat(value, header, "break_speed_wall");
          }
          else if (field == "tool_power_wall") {
-            data.wallToolPower = readInt(value, header, "tool_power_wall");
+            data.wallTool.power = readInt(value, header, "tool_power_wall");
          }
          else if (field == "tool_power_required_wall") {
-            data.wallToolPowerRequired = readBool(value, header, "tool_power_required_wall");
+            data.wallTool.powerRequired = readBool(value, header, "tool_power_required_wall");
          }
          else if (field == "tool_type_wall") {
-            readEnum(data.wallToolType, getToolTypeFromString, value, header, "tool_type_wall");
+            readEnum(data.wallTool.type, getToolTypeFromString, value, header, "tool_type_wall");
          }
          else if (field == "attributes") {
             std::vector<std::string> attributes = clean(split(value, ','));
@@ -320,19 +320,19 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             }
          }
          else if (field == "drop_table") {
-            readID(data.dropTable, DropTables, value, header, "drop_table");
+            readID(data.tool.drop, DropTables, value, header, "drop_table");
          }
          else if (field == "break_speed") {
-            data.breakSpeed = readFloat(value, header, "break_speed");
+            data.tool.breakMultiplier = readFloat(value, header, "break_speed");
          }
          else if (field == "tool_power") {
-            data.toolPower = readInt(value, header, "tool_power");
+            data.tool.power = readInt(value, header, "tool_power");
          }
          else if (field == "tool_power_required") {
-            data.toolPowerRequired = readBool(value, header, "tool_power_required");
+            data.tool.powerRequired = readBool(value, header, "tool_power_required");
          }
          else if (field == "tool_type") {
-            readEnum(data.toolType, getToolTypeFromString, value, header, "tool_type");
+            readEnum(data.tool.type, getToolTypeFromString, value, header, "tool_type");
          }
          else {
             log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
@@ -385,14 +385,14 @@ void loadItemData(const std::vector<Header> &headers) {
             readEnum(data.action, getItemActionTypeFromString, value, header, "action");
          }
          else if (field == "tool_type") {
-            readEnum(data.toolType, getToolTypeFromString, value, header, "tool_type");
+            readEnum(data.tool.type, getToolTypeFromString, value, header, "tool_type");
             data.action = ItemActionType::tool;
          }
          else if (field == "tool_power") {
-            data.toolPower = readInt(value, header, "tool_power");
+            data.tool.power = readInt(value, header, "tool_power");
          }
          else if (field == "tool_break_multiplier") {
-            data.toolBreakMultiplier = readFloat(value, header, "tool_break_multiplier");
+            data.tool.breakMultiplier = readFloat(value, header, "tool_break_multiplier");
          }
          else if (field == "action_size_multiplier") {
             data.actionSizeMultiplier = readFloat(value, header, "action_size_multiplier");
@@ -402,7 +402,7 @@ void loadItemData(const std::vector<Header> &headers) {
          }
       }
 
-      if (data.action != ItemActionType::tool && data.toolType != ToolType::none) {
+      if (data.action != ItemActionType::tool && data.tool.type != ToolType::none) {
          log(WARNING, "[%s]: Cannot change the action of a tool.\n", header.name.c_str());
          continue;
       }

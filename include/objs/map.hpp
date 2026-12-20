@@ -67,16 +67,8 @@ struct Wall {
 struct BlockData {
    BlockType attributes {};
    Texture texture {0};
-   droptableid_t dropTable = 0;
-   float breakSpeed = 0.0f;
-   int toolPower = 0;
-   bool toolPowerRequired = false;
-   ToolType toolType = ToolType::pickaxe;
-   droptableid_t wallDropTable = 0;
-   float wallBreakSpeed = 0.0f;
-   int wallToolPower = 0;
-   bool wallToolPowerRequired = false;
-   ToolType wallToolType = ToolType::hammer;
+   ToolData tool {.type = ToolType::pickaxe};
+   ToolData wallTool {.type = ToolType::hammer};
    blockid_t dirtGrassOpposite = 0;
 };
 

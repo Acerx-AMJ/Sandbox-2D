@@ -629,7 +629,7 @@ bool c_listitems(Console &console, std::vector<std::string> &args, GameState &st
       case ItemActionType::placeFurniture: type = "Furniture"; break;
       case ItemActionType::placeLiquid: type = "Liquid"; break;
       case ItemActionType::tool: {
-         switch (item.toolType) {
+         switch (item.tool.type) {
          case ToolType::pickaxe: type = "Pickaxe"; break;
          case ToolType::axe: type = "Axe"; break;
          case ToolType::hammer: type = "Hammer"; break;
