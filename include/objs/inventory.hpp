@@ -2,9 +2,10 @@
 #include "objs/item.hpp"
 #include <vector>
 
-constexpr inline int inventoryWidth  = 10;
+constexpr inline int inventoryWidth = 10;
 constexpr inline int inventoryHeight = 4;
-constexpr inline int craftingSlots   = 5;
+constexpr inline int craftingSlots = 5; // don't change
+constexpr inline int maxCraftingInputs = 5;
 
 constexpr inline int inventorySlots = inventoryWidth * inventoryHeight + 1; // trash included
 constexpr inline int realInventorySlots = inventorySlots - 1; // trash excluded
@@ -43,7 +44,7 @@ struct Inventory {
    // frame functions
 
    Texture getFrameTexture(int i);
-   Color getItemColor(Item item);
+   Color getItemColor(itemid_t id);
 
    // render
    

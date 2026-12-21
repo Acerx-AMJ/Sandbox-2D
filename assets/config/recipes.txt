@@ -4,6 +4,11 @@
 # output=ITEM_NAME # name of the result
 # count=NUMBER # number of result items, by default 1
 
+[super_ultra_test_(including_parentheses)]
+input=torch,ice_cactus_seed,cactus_block,lava_bucket,planks,platform,table
+output=mythril_bar
+count=16
+
 [dirt_wall]
 input=dirt
 output=dirt_wall

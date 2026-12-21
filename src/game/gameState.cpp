@@ -414,10 +414,10 @@ void GameState::render() {
    }
 
    // Render other game UI
+   inventory.render();
    if (phase != Phase::died) {
       console.render();
    }
-   inventory.render();
 
    if (phase == Phase::paused) {
       continueButton.render();

@@ -5,6 +5,7 @@
 #include "SRU/assets.hpp"
 #include "SRU/input.hpp"
 #include "SRU/render.hpp"
+#include "SRU/text.hpp"
 #include <raymath.h>
 #include <algorithm>
 
@@ -165,6 +166,41 @@ void Inventory::update(bool canSwitchOnScroll) {
       }
 
       if (shouldResetClick) {
+         resetMousePressed(MOUSE_BUTTON_LEFT);
+      }
+   }
+
+   // Update crafting
+   Rectangle craftingGrid = mapRatioToArea(R4(craftingGridPosition, craftingGridsize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+   for (int i = 0; i < craftingSlots; ++i) {
+      Vector2 size = slotSize - slotSize * (std::abs(i - 2) * 0.075f);
+      if (!CheckCollisionPointRec(mousePos, R4(gridPosition(craftingGrid, 1, craftingSlots, 0, i) - size / 2.0f, size))) {
+         continue;
+      }
+
+      int r = i + selectedRecipe - 2;
+      if (r < 0 || r >= (int)displayRecipes.size()) {
+         continue;
+      }
+
+      setMouseOnUI(true);
+      bool mousePressed = isMousePressedUI(MOUSE_BUTTON_LEFT);
+      bool isSelected = (i == 2);
+
+      // Switch to the frame if it isn't the selected one
+      if (mousePressed && !isSelected) {
+         selectedRecipe += (i - 2);
+      }
+
+      // Craft if it is the selected frame
+      else if (mousePressed && isSelected) {
+         Item item = attemptToCraft(displayRecipes[selectedRecipe].recipe, 1);
+         placeItemOrDrop(item);
+         changed = true;
+      }
+
+      // Mouse wasn't pressed
+      else {
          resetMousePressed(MOUSE_BUTTON_LEFT);
       }
    }
@@ -438,8 +474,8 @@ Texture Inventory::getFrameTexture(int i) {
    return (i == selected && items[i].favorite ? frameFavoriteSelected : (i == selected ? frameSelected : (items[i].favorite ? frameFavorite : frame)));
 }
 
-Color Inventory::getItemColor(Item item) {
-   return (Items.get(item.id).action == ItemActionType::placeWall && Items.get(item.id).wall != 0 ? wallTint : WHITE);
+Color Inventory::getItemColor(itemid_t id) {
+   return (Items.get(id).action == ItemActionType::placeWall && Items.get(id).wall != 0 ? wallTint : WHITE);
 }
 
 // render
@@ -448,7 +484,7 @@ void Inventory::renderFrame(float fontSize, Vector2 position, Vector2 size, Item
    drawTexture(getFrameTexture(i), position, size);
 
    if (item.id != 0) {
-      drawTexture(Items.get(item.id).texture, position, getItemSize(item.id, size * itemScale), CENTER, getItemColor(item));
+      drawTexture(Items.get(item.id).texture, position, getItemSize(item.id, size * itemScale), CENTER, getItemColor(item.id));
    }
 
    if (item.id != 0 && item.count > 1) {
@@ -484,7 +520,7 @@ void Inventory::render() {
    }
 
    if (selection.selected && !externalSlot) {
-      drawTexture(Items.get(selection.item.id).texture, GetMousePosition(), getItemSize(selection.item.id, size * itemScale), CENTER, getItemColor(selection.item));
+      drawTexture(Items.get(selection.item.id).texture, GetMousePosition(), getItemSize(selection.item.id, size * itemScale), CENTER, getItemColor(selection.item.id));
       if (selection.item.count > 1) {
          Vector2 textPosition = V2(GetMouseX(), GetMouseY() + size.y / 3.0f);
          drawText(font, textPosition, TextFormat("%d", selection.item.count), fontSize);
@@ -505,16 +541,36 @@ void Inventory::render() {
 
       const DisplayRecipe &display = displayRecipes[r];
       const RecipeData &recipeData = Recipes.get(display.recipe);
-      Item item = {recipeData.count, recipeData.result};
-
       drawTexture((i == 2 ? frameSelected : frame), position, size - size * (std::abs(i - 2) * 0.075f));
-      drawTexture(Items.get(item.id).texture, position, getItemSize(item.id, size * itemScale), CENTER, getItemColor(item));
-      if (item.count > 1) {
+      drawTexture(Items.get(recipeData.result).texture, position, getItemSize(recipeData.result, size * itemScale), CENTER, getItemColor(recipeData.result));
+
+      if (recipeData.count > 1) {
          Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
-         drawText(font, textPosition, TextFormat("%d", item.count), fontSize);
+         drawText(font, textPosition, TextFormat("%d", recipeData.count), fontSize);
       }
 
       Vector2 textPosition = {position.x + size.x / 3.0f, position.y - size.y / 3.0f};
       drawText(font, textPosition, TextFormat("%d", recipeData.count * display.count), fontSize);
+   }
+
+   recipeid_t recipe = displayRecipes[selectedRecipe].recipe;
+   const RecipeData &recipeData = Recipes.get(recipe);
+   std::string title = (recipeData.count == 1 ? toTitle(Recipes.getName(recipe)) : TextFormat("%s (%d)", toTitle(Recipes.getName(recipe)).c_str(), recipeData.count));
+
+   drawText(font, gridPosition(craftingGrid, 1, craftingSlots, 1, 0), TextFormat("%d Recipes", displayCount), fontSize, TOP_LEFT);
+   drawText(font, gridPosition(craftingGrid, 1, craftingSlots, 1, 1), title.c_str(), fontSize, TOP_LEFT);
+
+   // Crafing required materials
+   for (size_t i = 0; i < maxCraftingInputs && i < recipeData.inputs.size(); ++i) {
+      const RecipeInput &input = recipeData.inputs[i];
+      Vector2 position = gridPosition(craftingGrid, 1, craftingSlots, i + 1, 2);
+      Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
+      drawTexture(frame, position, size * 0.75f);
+      drawTexture(Items.get(input.item).texture, position, getItemSize(input.item, size * itemScale * 0.75f), CENTER, getItemColor(input.item));
+      drawText(font, textPosition, TextFormat("%d", input.count), fontSize);
+   }
+
+   if (recipeData.inputs.size() > (size_t)maxCraftingInputs) {
+      drawText(font, gridPosition(craftingGrid, 1, craftingSlots, maxCraftingInputs, 2, CENTER_RIGHT), TextFormat("And %zu more...", recipeData.inputs.size() - (size_t)maxCraftingInputs), fontSize, CENTER_LEFT);
    }
 }
