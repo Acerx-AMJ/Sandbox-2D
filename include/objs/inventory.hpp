@@ -54,11 +54,13 @@ struct Inventory {
 
    std::unordered_map<itemid_t, RecipeItemData> recipeData;
    std::unordered_map<recipeid_t, int> craftableRecipes;
+   std::vector<DisplayRecipe> displayRecipes;
    std::vector<Item> pendingDrops;
 
    Item items[inventorySlots];
    SelectedItem selection;
    int selected = 0;
+   int selectedRecipe = 0;
    bool open = false;
    bool wasOpen = false;
    bool changed = false;

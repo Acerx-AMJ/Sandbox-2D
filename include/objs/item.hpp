@@ -117,6 +117,8 @@ struct DroppedItem {
    Rectangle getBounds() const;
 };
 
+// recipe data things
+
 struct RecipeItemPosition {
    int index;
    int count;
@@ -125,4 +127,9 @@ struct RecipeItemPosition {
 struct RecipeItemData {
    std::vector<RecipeItemPosition> indexes;
    int count = 0;
+};
+
+struct DisplayRecipe {
+   recipeid_t recipe;
+   int count;
 };

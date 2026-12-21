@@ -731,8 +731,9 @@ bool c_listcraftable(Console &console, std::vector<std::string> &args, GameState
    console.output("With the current materials it is possible to craft:", GRAY);
    if (!state.inventory.open) state.inventory.constructCraftableRecipes();
 
-   for (const auto &[id, count]: state.inventory.craftableRecipes) {
-      console.output(TextFormat("%3zu: %s (%d -> %d)", id, Recipes.getName(id).c_str(), count, count * Recipes.get(id).count));
+   for (const DisplayRecipe &recipe: state.inventory.displayRecipes) {
+      int count = Recipes.get(recipe.recipe).count;
+      console.output(TextFormat("%3zu: %s (%d -> %d)", recipe.recipe, Recipes.getName(recipe.recipe).c_str(), count, recipe.count * count));
    }
    console.output("Scroll back with the scroll wheel to see more craftable recipes.", GRAY);
    console.output("Craft using the 'craft ID/NAME COUNT' command.", GRAY);
@@ -885,10 +886,10 @@ void Console::update(float dt, GameState &state) {
       historyIndex = 0;
    }
 
-   if (!history.empty() && (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP))) {
+   if (input.typing && !history.empty() && (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP))) {
       historyIndex = (historyIndex <= 0 ? history.size() - 1 : historyIndex - 1);
       input.text = history[historyIndex];
-   } else if (!history.empty() && (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN))) {
+   } else if (input.typing && !history.empty() && (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN))) {
       historyIndex = (historyIndex + 1) % history.size();
       input.text = history[historyIndex];
    }
