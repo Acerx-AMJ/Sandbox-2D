@@ -24,9 +24,6 @@ static const std::unordered_map<std::string, ToolType> toolTypeStrings {{
    {"pickaxe", ToolType::pickaxe}, {"axe", ToolType::axe}, {"hammer", ToolType::hammer}
 }};
 
-static const std::unordered_map<std::string, MaterialType> materialTypes {{
-   {"planks", MaterialType::planks}
-}};
 
 // registries
 
@@ -34,13 +31,6 @@ Registry<ItemData, itemid_t> Items;
 Registry<DropTable, droptableid_t> DropTables;
 Registry<RecipeData, recipeid_t> Recipes;
 size_t MaterialCount = 0;
-
-const MaterialType *getMaterialTypeFromString(const std::string &type) {
-   if (auto it = materialTypes.find(type); it != materialTypes.end()) {
-      return &it->second;
-   }
-   return nullptr;
-}
 
 const ToolType *getToolTypeFromString(const std::string &type) {
    if (auto it = toolTypeStrings.find(type); it != toolTypeStrings.end()) {

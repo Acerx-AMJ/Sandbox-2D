@@ -22,27 +22,21 @@ enum class ToolType: unsigned char {
    hammer,
 };
 
-enum class MaterialType: unsigned short {
-   none,
-   planks,
-};
-
 struct ToolData {
    droptableid_t drop = 0;
    ToolType type = ToolType::none;
    bool powerRequired = false;
    int power = 0;
-   float breakMultiplier = 1.0f;
+   float breakMultiplier = 0.0f;
 };
 
 struct ItemData {
-   ToolData tool;
+   ToolData tool {.breakMultiplier = 1.0f};
    Texture texture {0};
    blockid_t block = 0;
    blockid_t wall = 0;
    furnitureid_t furniture = 0;
    liquidid_t liquid = 0;
-   MaterialType materialType = MaterialType::none;
    ItemActionType action = ItemActionType::none;
    bool isMaterial = false;
    int stackSize = 9999;
@@ -68,7 +62,6 @@ struct DropTable {
 // recipes
 
 struct RecipeInput {
-   MaterialType type = MaterialType::none;
    itemid_t item = 0;
    int count = 1;
 };
@@ -86,7 +79,6 @@ extern Registry<DropTable, droptableid_t> DropTables;
 extern Registry<RecipeData, recipeid_t> Recipes;
 extern size_t MaterialCount;
 
-const MaterialType *getMaterialTypeFromString(const std::string &type);
 const ToolType *getToolTypeFromString(const std::string &type);
 const ItemActionType *getItemActionTypeFromString(const std::string &action);
 Vector2 getItemSize(itemid_t id, Vector2 size);
@@ -132,10 +124,5 @@ struct RecipeItemPosition {
 
 struct RecipeItemData {
    std::vector<RecipeItemPosition> indexes;
-   int count = 0;
-};
-
-struct RecipeMaterialTypeData {
-   std::vector<RecipeItemData*> data;
    int count = 0;
 };

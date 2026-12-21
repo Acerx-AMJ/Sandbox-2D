@@ -41,7 +41,7 @@ input=tiles
 output=tile_wall
 
 [platform]
-input=type:planks
+input=planks
 output=platform
 count=2
 
@@ -54,7 +54,7 @@ input=mud
 output=mud_wall
 
 [torch]
-input=type:planks;coal
+input=planks,coal
 output=torch
 count=4
 
@@ -83,15 +83,15 @@ output=mythril_bar
 count=4
 
 [table]
-input=type:planks;6
+input=planks;6
 output=table
 
 [chair]
-input=type:planks;2
+input=planks;2
 output=chair
 
 [door]
-input=type:planks;3
+input=planks;3
 output=chair
 
 [palm_plank_wall]
@@ -107,19 +107,19 @@ input=jungle_planks
 output=jungle_plank_wall
 
 [handle]
-input=type:planks;8
+input=planks;8
 output=handle
 
 [wooden_pickaxe]
-input=type:planks;12,handle
+input=planks;12,handle
 output=wooden_pickaxe
 
 [wooden_axe]
-input=type:planks;8,handle
+input=planks;8,handle
 output=wooden_axe
 
 [wooden_hammer]
-input=type:planks;6,handle
+input=planks;6,handle
 output=wooden_hammer
 
 [stone_pickaxe]

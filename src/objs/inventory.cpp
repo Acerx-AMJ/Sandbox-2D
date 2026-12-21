@@ -91,11 +91,13 @@ void Inventory::update(bool canSwitchOnScroll) {
          playSound("trash");
          items[trashSlot] = item;
          item = {};
+         changed = true;
       }
       // shift-clicking from trash
       else if (mousePressed && (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT)) && open && isTrash) {
          placeItem(item);
          playSound("click");
+         changed = true;
       }
       // swap/discard items
       else if (mousePressed && open && selection.selected) {
@@ -124,6 +126,7 @@ void Inventory::update(bool canSwitchOnScroll) {
             items[i] = selection.item;
             selection = {};
          }
+         changed = true;
       }
       // handle selection
       else if (mousePressed && !selection.selected && isValid) {
@@ -132,6 +135,7 @@ void Inventory::update(bool canSwitchOnScroll) {
          selection.selected = true;
          selection.item = item;
          item = {};
+         changed = true;
       }
       // handle right-click picking
       else if (isValid && isMousePressedUI(MOUSE_BUTTON_RIGHT)) {
@@ -152,6 +156,7 @@ void Inventory::update(bool canSwitchOnScroll) {
             if (item.count <= 0) item = {};
          }
          playSound("click");
+         changed = true;
       }
 
       if (shouldResetClick) {
@@ -163,9 +168,6 @@ void Inventory::update(bool canSwitchOnScroll) {
       discardSelection();
    }
 
-   // Construct recipe data
-   constructRecipeData();
-
    // Pressed outside of the inventory
    if (selection.selected && open && isMousePressedOutsideUI(MOUSE_BUTTON_LEFT)) {
       playSound("click");
@@ -173,9 +175,15 @@ void Inventory::update(bool canSwitchOnScroll) {
       if (!selection.item.favorite) {
          dropItem(selection.item);
          selection = {};
-         return;
+         changed = true;
       }
    }
+
+   if ((changed && open) || (!wasOpen && open)) {
+      constructCraftableRecipes();
+   }
+   wasOpen = open;
+   changed = false;
 }
 
 void Inventory::toggleInventoryOpen() {
@@ -216,9 +224,41 @@ void Inventory::switchOnMouseWheel() {
 
 // recipe functions
 
+Item Inventory::attemptToCraft(recipeid_t recipe, int craftCount) {
+   auto it = craftableRecipes.find(recipe);
+   if (it == craftableRecipes.end()) {
+      return Item{};
+   }
+
+   const RecipeData &data = Recipes.get(recipe);
+   int count = std::min(craftCount, it->second);
+
+   for (const RecipeInput &input: data.inputs) {
+      RecipeItemData &available = recipeData[input.item];
+      int needed = input.count * count;
+
+      for (size_t i = 0; i < available.indexes.size() && needed != 0; ++i) {
+         RecipeItemPosition &pos = available.indexes[i];
+         if (pos.count <= needed) {
+            items[pos.index] = {};
+            available.count -= pos.count;
+            needed -= pos.count;
+            pos.count = 0;
+         }
+         else {
+            items[pos.index].count -= needed;
+            available.count -= needed;
+            pos.count -= needed;
+            needed = 0;
+         }
+      }
+   }
+   return Item{data.count * count, data.result};
+}
+
 void Inventory::constructRecipeData() {
    recipeData.clear();
-   for (int i = 0; i < inventorySlots; ++i) {
+   for (int i = 0; i < realInventorySlots; ++i) {
       const itemid_t id = items[i].id;
       const ItemData &data = Items.get(id);
       if (data.isMaterial) {
@@ -226,14 +266,28 @@ void Inventory::constructRecipeData() {
          recipeData[id].indexes.push_back({i, items[i].count});
       }
    }
+}
 
-   materialTypeData.clear();
-   for (auto &[id, data]: recipeData) {
-      const ItemData &item = Items.get(id);
-      if (item.isMaterial && item.materialType != MaterialType::none) {
-         materialTypeData[item.materialType].count += data.count;
-         materialTypeData[item.materialType].data.push_back(&data);
+void Inventory::constructCraftableRecipes() {
+   constructRecipeData();
+   craftableRecipes.clear();
+
+   for (recipeid_t i = 1; i < Recipes.count; ++i) {
+      const RecipeData &data = Recipes.get(i);
+      int count = std::numeric_limits<int>::max();
+      bool canCraft = true;
+
+      for (const RecipeInput &input: data.inputs) {
+         auto it = recipeData.find(input.item);
+         if (it == recipeData.end() || it->second.count < input.count) {
+            canCraft = false;
+            break;
+         }
+         // Input count should never be zero. But I ran into this bug myself because
+         // I put a semicolon instead of a comma, so just keep it here
+         count = std::min(count, input.count == 0 ? 1 : it->second.count / input.count);
       }
+      if (canCraft && !data.inputs.empty()) craftableRecipes[i] = count;
    }
 }
 
@@ -269,6 +323,7 @@ bool Inventory::placeItem(Item &item2) {
       Item &item1 = items[i];
 
       if (item1.id == item2.id && addItemCount(item1, item2) <= 0) {
+         changed = true;
          return true;
       }
       else if (firstAvailableSpot == inventorySlots && item1.id == 0) {
@@ -279,6 +334,7 @@ bool Inventory::placeItem(Item &item2) {
    if (firstAvailableSpot != inventorySlots) {
       items[firstAvailableSpot] = item2;
       item2 = {};
+      changed = true;
       return true;
    }
    return false;
@@ -339,6 +395,7 @@ size_t Inventory::getSelectedItemID() {
 }
 
 void Inventory::useSelectedItem() {
+   changed = true;
    if (selection.selected) {
       selection.item.count -= 1;
       if (selection.item.count <= 0) {

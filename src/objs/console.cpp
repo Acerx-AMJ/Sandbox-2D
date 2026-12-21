@@ -18,27 +18,19 @@ constexpr int consoleFontSize = 35;
 // Variables
 
 Variable createVariable(bool *value) {
-   Variable var {VariableType::boolean};
-   var.bvalue = value;
-   return var;
+   return Variable{.type = VariableType::boolean, .bvalue = value};
 }
 
 Variable createVariable(int *value) {
-   Variable var {VariableType::integer};
-   var.ivalue = value;
-   return var;
+   return Variable{.type = VariableType::integer, .ivalue = value};
 }
 
 Variable createVariable(float *value) {
-   Variable var {VariableType::floating};
-   var.fvalue = value;
-   return var;
+   return Variable{.type = VariableType::floating, .fvalue = value};
 }
 
 Variable createVariable(std::string *value) {
-   Variable var {VariableType::string};
-   var.svalue = value;
-   return var;
+   return Variable{.type = VariableType::string, .svalue = value};
 }
 
 // Commands
@@ -56,8 +48,13 @@ bool c_help(Console &console, std::vector<std::string> &args, GameState&) {
    console.output("Commands:", GRAY);
    console.output("echo [MSG] - echo a message to the console.");
    console.output("hist - output command history.");
-   console.output("chist - clear command history.");
+   console.output("chist, cinv, clear - clear command history/inventory/console.");
    console.output("time [TIME] - set time of day.");
+   console.output("tp [X] [Y] - teleport player to the given coordinates.");
+   console.output("spawnpoint [X] [Y] - set player spawn point to the given coordinates.");
+   console.output("pos - show current coordinates.");
+   console.output("hp/maxhp [HP] - set health/maximum health.");
+   console.output("kill - kill the player.");
    console.output("place [ID/NAME] [X] [Y] - set block with the id/name at the given coordinates.");
    console.output("fill [ID/NAME] [SX] [SY] [DX] [DY] - fill blocks with the id/name from coordinates (SX; SY) to (DX; DY).");
    console.output("placew [ID/NAME] [X] [Y] - set wall with the id/name at the given coordinates.");
@@ -68,15 +65,8 @@ bool c_help(Console &console, std::vector<std::string> &args, GameState&) {
    console.output("give [NAME] [COUNT] - give specified item to the player.");
    console.output("set [VAR] [VALUE] - set VAR to VALUE.");
    console.output("list - list all variables.");
-   console.output("listitems, listblocks, listfurniture, listliquids, furniturecount - self explanatory.");
-   console.output("cinv - clear the inventory.");
-   console.output("tp [X] [Y] - teleport player to the given coordinates.");
-   console.output("spawnpoint [X] [Y] - set player spawn point to the given coordinates.");
-   console.output("pos - show current coordinates.");
-   console.output("hp [HP] - set health.");
-   console.output("maxhp [HP] - set maximum health.");
-   console.output("kill - kill the player.");
-   console.output("clear - clear the console.");
+   console.output("listitems, listblocks, listfurniture, listliquids, listcraftable, furniturecount - self explanatory.");
+   console.output("craft [ID/NAME] [COUNT] - attemp to craft recipe COUNT times.");
    console.output("exit - exit the console. Or simply press ESC!");
    console.output("Scroll back with the scroll wheel to see more commands.", GRAY);
    return true;
@@ -531,8 +521,8 @@ bool c_give(Console &console, std::vector<std::string> &args, GameState &state) 
    if (args.size() == 3) {
       bool ok;
       item.count = getIntValue(args[2], &ok);
-      if (!ok) {
-         console.output("give: expected second argument to be number.", RED);
+      if (!ok || item.count <= 0) {
+         console.output("give: expected second argument to be positive number.", RED);
          return false;
       }
    }
@@ -723,78 +713,29 @@ bool c_craft(Console &console, std::vector<std::string> &args, GameState &state)
       }
    }
 
-   const RecipeData &data = Recipes.get(id);
-   for (const RecipeInput &input: data.inputs) {
-      bool exists = true;
-      int count = 0;
-      if (input.type == MaterialType::none) {
-         auto it = state.inventory.recipeData.find(input.item);
-         exists = (it != state.inventory.recipeData.end());
-         count = (exists ? it->second.count : 0);
-      }
-      else {
-         auto it = state.inventory.materialTypeData.find(input.type);
-         exists = (it != state.inventory.materialTypeData.end());
-         count = (exists ? it->second.count : 0);
-      }
+   if (!state.inventory.open) state.inventory.constructCraftableRecipes();
+   Item item = state.inventory.attemptToCraft(id, craftCount);
 
-      if (!exists || count < input.count * craftCount) {
-         console.output("Insufficient items, cannot craft.", RED);
-         return false;
-      }
+   if (item.id == 0) {
+      console.output("Insufficient items, cannot craft.", RED);
+      return false;
    }
 
-   for (const RecipeInput &input: data.inputs) {
-      if (input.type == MaterialType::none) {
-         RecipeItemData &available = state.inventory.recipeData[input.item];
-         size_t needed = input.count * craftCount;
-
-         for (size_t i = 0; i < available.indexes.size() && needed != 0; ++i) {
-            RecipeItemPosition &pos = available.indexes[i];
-            if ((size_t)pos.count <= needed) {
-               state.inventory.items[pos.index] = {};
-               available.count -= pos.count;
-               needed -= pos.count;
-               pos.count = 0;
-            }
-            else {
-               state.inventory.items[pos.index].count -= needed;
-               available.count -= needed;
-               pos.count -= needed;
-               needed = 0;
-            }
-         }
-      }
-      else {
-         RecipeMaterialTypeData &typeData = state.inventory.materialTypeData[input.type];
-         size_t needed = input.count * craftCount;
-
-         for (size_t j = 0; j < typeData.data.size() && needed != 0; ++j) {
-            RecipeItemData *available = typeData.data[j];
-            for (size_t i = 0; i < available->indexes.size() && needed != 0; ++i) {
-               RecipeItemPosition &pos = available->indexes[i];
-               if ((size_t)pos.count <= needed) {
-                  state.inventory.items[pos.index] = {};
-                  typeData.count -= pos.count;
-                  available->count -= pos.count;
-                  needed -= pos.count;
-                  pos.count = 0;
-               }
-               else {
-                  state.inventory.items[pos.index].count -= needed;
-                  typeData.count -= needed;
-                  available->count -= needed;
-                  pos.count -= needed;
-                  needed = 0;
-               }
-            }
-         }
-      }
-   }
-   Item item = {data.count * craftCount, data.result};
    console.output(TextFormat("Successfully crafted %d '%s'.", item.count, Items.getName(item.id).c_str()));
    state.inventory.placeItemOrDrop(item);
    state.inventory.constructRecipeData();
+   return true;
+}
+
+bool c_listcraftable(Console &console, std::vector<std::string> &args, GameState &state) {
+   console.output("With the current materials it is possible to craft:", GRAY);
+   if (!state.inventory.open) state.inventory.constructCraftableRecipes();
+
+   for (const auto &[id, count]: state.inventory.craftableRecipes) {
+      console.output(TextFormat("%3zu: %s (%d -> %d)", id, Recipes.getName(id).c_str(), count, count * Recipes.get(id).count));
+   }
+   console.output("Scroll back with the scroll wheel to see more craftable recipes.", GRAY);
+   console.output("Craft using the 'craft ID/NAME COUNT' command.", GRAY);
    return true;
 }
 
@@ -806,7 +747,7 @@ static inline const std::unordered_map<std::string, bool(*)(Console&, std::vecto
    {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew}, {"fillw", c_fillw}, {"placeq", c_placeq},
    {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list}, {"listitems", c_listitems},
    {"listblocks", c_listblocks}, {"listfurniture", c_listfurniture}, {"listliquids", c_listliquids}, {"furniturecount", c_furniturecount},
-   {"craft", c_craft}
+   {"craft", c_craft}, {"listcraftable", c_listcraftable}
 };
 
 // init

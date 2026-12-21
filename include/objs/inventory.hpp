@@ -21,7 +21,9 @@ struct Inventory {
 
    // recipe functions
 
+   Item attemptToCraft(recipeid_t recipe, int craftCount);
    void constructRecipeData();
+   void constructCraftableRecipes();
 
    // item functions
 
@@ -50,13 +52,15 @@ struct Inventory {
    // members
 
    std::unordered_map<itemid_t, RecipeItemData> recipeData;
-   std::unordered_map<MaterialType, RecipeMaterialTypeData> materialTypeData;
-
+   std::unordered_map<recipeid_t, int> craftableRecipes;
    std::vector<Item> pendingDrops;
+
    Item items[inventorySlots];
    SelectedItem selection;
    int selected = 0;
    bool open = false;
+   bool wasOpen = false;
+   bool changed = false;
 
    // assets
 

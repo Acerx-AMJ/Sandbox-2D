@@ -11,7 +11,6 @@
 # tool_type=TYPE # pickaxe, axe, hammer
 # tool_power=NUMBER # tool power defines which blocks it can destroy
 # tool_break_multiplier=NUMBER # how much faster does it break things than using bare hands
-# material_type=TYPE,TYPE # array of types of material: planks
 
 [grass]
 action=place_block
@@ -78,7 +77,6 @@ texture=glass
 [planks]
 action=place_block
 block=planks
-material_type=planks
 
 [plank_wall]
 action=place_wall
@@ -254,7 +252,6 @@ liquid=honey
 [palm_planks]
 action=place_block
 block=palm_planks
-material_type=planks
 
 [palm_plank_wall]
 action=place_wall
@@ -264,7 +261,6 @@ texture=palm_planks
 [pine_planks]
 action=place_block
 block=pine_planks
-material_type=planks
 
 [pine_plank_wall]
 action=place_wall
@@ -274,7 +270,6 @@ texture=pine_planks
 [jungle_planks]
 action=place_block
 block=jungle_planks
-material_type=planks
 
 [jungle_plank_wall]
 action=place_wall
