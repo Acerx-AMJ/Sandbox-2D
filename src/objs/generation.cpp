@@ -3,13 +3,14 @@
 #include "SRU/audio.hpp"
 #include "SRU/random.hpp"
 #include <array>
+#include <raymath.h>
 #include <thread>
 
 // Constants
 
 constexpr float startY         = 0.5f;
 constexpr float seaLevel       = 0.475f;
-constexpr float tier2OreStartY = 0.45f;
+constexpr float tier2OreStartY = 0.55f;
 
 constexpr int rockOffsetStart = 12;
 constexpr int rockOffsetMin   = 5;
@@ -158,6 +159,7 @@ void MapGenerator::generateDebri() {
    blockid_t clayid = Blocks.getID("clay");
    blockid_t dirtid = Blocks.getID("dirt");
    blockid_t sandid = Blocks.getID("sand");
+   blockid_t rockid = Blocks.getID("rock");
    blockid_t coalid = Blocks.getID("coal_ore");
    blockid_t ironid = Blocks.getID("iron_ore");
    blockid_t goldid = Blocks.getID("gold_ore");
@@ -167,37 +169,43 @@ void MapGenerator::generateDebri() {
 
    for (int x = 0; x < map.sizeX; ++x) {
       for (int y = rockStartHeights[x]; y < map.sizeY; ++y) {
-         float value = 2.0f * dirtDebriNoise.fbm(3, 0.05f, x, y) - 1.0f;
+         float value = Noise::contrast(dirtDebriNoise.fbm(3, 0.05f, x, y), 1.8f);
+         float t = y / float(map.sizeY - 1);
+         float debrisScale = Lerp(1.0f, 0.4f, t);
+         float oreScale = Lerp(1.0f, 1.75f, t);
 
          // Debris
-         if (value >= 0.6125f) {
-            map.setBlock(x, y, clayid);
-         } else if (value <= -0.6f) {
+         if (value >= 1.0f - 0.4f * debrisScale) {
             map.setBlock(x, y, dirtid);
-         } else if (sandDebriNoise.fbm(3, 0.05f, x, y) <= -0.7) {
-            map.setBlock(x, y, sandid);
-
-         // Tier 1 ores (coal, iron)
+         } else if (value <= 0.3f * debrisScale) {
+            map.setBlock(x, y, clayid);
          } else {
 
-         float ovalue1 = 2.0f * oreNoise1.fbm(3, 0.1f, x, y) - 1.0f;
-         if (ovalue1 >= 0.65f) {
-            map.setBlock(x, y, coalid);
-         } else if (ovalue1 <= -0.7f) {
-            map.setBlock(x, y, ironid);
+         // Sand and rock
+         float value = Noise::contrast(sandDebriNoise.fbm(3, 0.05f, x, y), 1.8f);
+         if (value >= 1.0f - 0.3f * debrisScale) {
+            map.setBlock(x, y, sandid);
+         } else if (value <= 0.25f * oreScale) {
+            map.setBlock(x, y, rockid);
+         } else {
 
-         // Tier 2 ores (gold, mythril)
+         // Tier 1 ores (coal, iron)
+         float value = Noise::contrast(oreNoise1.fbm(3, 0.1f, x, y), 1.8f);
+         if (value >= 1.0f - 0.15f * oreScale) {
+            map.setBlock(x, y, coalid);
+         } else if (value <= 0.15f * oreScale) {
+            map.setBlock(x, y, ironid);
          } else if (y >= tier2OreY) {
 
-         float ovalue2 = 2.0f * oreNoise2.fbm(3, 0.125f, x, y) - 1.0f;
-         if (ovalue2 >= 0.725f) {
+         // Tier 2 ores (gold, mythril)
+         float value = Noise::contrast(oreNoise2.fbm(3, 0.125f, x, y), 1.8f);
+         if (value >= 1.0f - 0.1f * oreScale) {
             map.setBlock(x, y, goldid);
-         } else if (ovalue2 <= -0.75f) {
+         } else if (value <= 0.1f * oreScale) {
             map.setBlock(x, y, mythid);
          }
 
-         }
-         }
+         }}} // Formatting
       }
    }
    rockStartHeights.clear();

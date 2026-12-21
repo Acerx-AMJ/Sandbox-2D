@@ -432,3 +432,12 @@ block=ice_cactus_block
 action=place_wall
 wall=ice_cactus_block
 texture=ice_cactus_block
+
+[rock]
+action=place_block
+block=rock
+
+[rock_wall]
+action=place_wall
+wall=rock
+texture=rock

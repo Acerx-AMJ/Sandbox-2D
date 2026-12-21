@@ -28,3 +28,5 @@ Can't wait for the 3D version!
 Hint: you can mod the game by playing around in assets/config ;)
 give sandbox2d 1
 Since November 8th 2025
+You can open your inventory using a console command.
+You can craft items using a console command.

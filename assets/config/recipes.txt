@@ -32,6 +32,15 @@ input=stone
 output=stone_wall
 count=4
 
+[rock]
+input=rock_wall;4
+output=rock
+
+[rock_wall]
+input=rock
+output=rock_wall
+count=4
+
 [sandstone]
 input=sandstone_wall;4
 output=sandstone

@@ -235,3 +235,12 @@ drop_table=ice_cactus_block
 break_speed=0.5
 drop_table_wall=ice_cactus_wall
 break_speed_wall=0.5
+
+[rock]
+attributes=solid
+drop_table=rock
+break_speed=2.5
+tool_power=2
+tool_power_required=true
+drop_table_wall=rock_wall
+break_speed_wall=2.5
