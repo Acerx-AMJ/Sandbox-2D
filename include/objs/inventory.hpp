@@ -4,6 +4,7 @@
 
 constexpr inline int inventoryWidth  = 10;
 constexpr inline int inventoryHeight = 4;
+constexpr inline int craftingSlots   = 5;
 
 constexpr inline int inventorySlots = inventoryWidth * inventoryHeight + 1; // trash included
 constexpr inline int realInventorySlots = inventorySlots - 1; // trash excluded

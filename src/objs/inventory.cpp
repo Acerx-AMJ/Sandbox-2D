@@ -12,6 +12,9 @@
 
 constexpr Vector2 inventoryGridPosition = {0.01f, 0.01f};
 constexpr Vector2 inventoryGridSize = {0.35f * (inventoryWidth / float(inventoryHeight + 1)), 0.35f};
+constexpr Vector2 craftingGridPosition = {0.01f, 0.4f};
+constexpr Vector2 craftingGridsize = {0.07f, 0.07f * craftingSlots};
+
 constexpr float slotScale = 0.95f;
 constexpr float itemScale = 0.5f;
 constexpr float itemFontSize = 25.0f;
@@ -444,6 +447,7 @@ void Inventory::renderFrame(float fontSize, Vector2 position, Vector2 size, Item
 }
 
 void Inventory::render() {
+   // Inventory
    Rectangle grid = mapRatioToArea(R4(inventoryGridPosition, inventoryGridSize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
    int columns = inventoryWidth;
    int rows = inventoryHeight + 1;
@@ -469,5 +473,24 @@ void Inventory::render() {
          Vector2 textPosition = V2(GetMouseX(), GetMouseY() + size.y / 3.0f);
          drawText(font, textPosition, TextFormat("%d", selection.item.count), fontSize);
       }
+   }
+
+   // Crafting UI
+   if (!open) return;
+   Rectangle craftingGrid = mapRatioToArea(R4(craftingGridPosition, craftingGridsize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+
+   for (int i = 0; i < craftingSlots; ++i) {
+      Vector2 position = gridPosition(craftingGrid, 1, craftingSlots, 0, i);
+      Item item = {.count = 10, .id = 1};
+
+      drawTexture(frame, position, size);
+      drawTexture(Items.get(item.id).texture, position, getItemSize(item.id, size * itemScale), CENTER, getItemColor(item));
+      if (item.count > 1) {
+         Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
+         drawText(font, textPosition, TextFormat("%d", item.count), fontSize);
+      }
+
+      Vector2 textPosition = {position.x + size.x / 3.0f, position.y - size.y / 3.0f};
+      drawText(font, textPosition, TextFormat("%d", i + 1), fontSize);
    }
 }

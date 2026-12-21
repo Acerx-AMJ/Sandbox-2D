@@ -21,7 +21,6 @@
 - Add crafting.
 - Add crafting stations with extra recipes.
 - Add search to crafting.
-- Add multi crafting (and dynamic crafting where you craft 3 if you selected 5 but are allowed to craft only 3)
 - Finish implementing all current recipes
 
 ### Entities
