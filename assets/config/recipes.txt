@@ -1,76 +1,155 @@
 # Lines starting with '#' are ignored. white space is trimmed automatically
+# All underscores will be replaced with spaces and the name will be capitalized
 # [RECIPE_NAME]
 # input=ITEM_NAME1;COUNT1,ITEM_NAME2;COUNT2 # name of item and the count required to craft
 # output=ITEM_NAME # name of the result
 # count=NUMBER # number of result items, by default 1
 
-[super_ultra_test_(including_parentheses)]
-input=torch,ice_cactus_seed,cactus_block,lava_bucket,planks,platform,table
-output=mythril_bar
-count=16
+[dirt]
+input=dirt_wall;4
+output=dirt
 
 [dirt_wall]
 input=dirt
 output=dirt_wall
+count=4
+
+[clay]
+input=clay_wall;4
+output=clay
 
 [clay_wall]
 input=clay
 output=clay_wall
+count=4
+
+[stone]
+input=stone_wall;4
+output=stone
 
 [stone_wall]
 input=stone
 output=stone_wall
+count=4
+
+[sandstone]
+input=sandstone_wall;4
+output=sandstone
 
 [sandstone_wall]
 input=sandstone
 output=sandstone_wall
+count=4
+
+[bricks]
+input=brick_wall;4
+output=bricks
 
 [brick_wall]
 input=bricks
 output=brick_wall
+count=4
+
+[glass]
+input=glass_wall;4
+output=glass
 
 [glass_wall]
 input=glass
 output=glass_wall
+count=4
 
-[plank_wall]
-input=planks
-output=plank_wall
+[planks]
+input=plank_wall;4
+output=planks
 
-[stone_brick_wall]
-input=stone_bricks
-output=stone_brick_wall
-
-[tile_wall]
-input=tiles
-output=tile_wall
+[planks_(platforms)]
+input=platform;2
+output=planks
 
 [platform]
 input=planks
 output=platform
 count=2
 
+[plank_wall]
+input=planks
+output=plank_wall
+count=4
+
+[stone_bricks]
+input=stone_brick_wall;4
+output=stone_bricks
+
+[stone_brick_wall]
+input=stone_bricks
+output=stone_brick_wall
+count=4
+
+[tiles]
+input=tile_wall;4
+output=tiles
+
+[tile_wall]
+input=tiles
+output=tile_wall
+count=4
+
+[ice]
+input=ice_wall;4
+output=ice
+
 [ice_wall]
 input=ice
 output=ice_wall
+count=4
+
+[mud]
+input=mud_wall;4
+output=mud
 
 [mud_wall]
 input=mud
 output=mud_wall
+count=4
 
 [torch]
 input=planks,coal
 output=torch
 count=4
 
+[torch_(palm)]
+input=palm_planks,coal
+output=torch
+count=4
+
+[torch_(pine)]
+input=pine_planks,coal
+output=torch
+count=4
+
+[torch_(jungle)]
+input=jungle_planks,coal
+output=torch
+count=4
+
+[slime_block_(platform)]
+input=slime_platform;2
+output=slime_block
+
 [slime_platform]
 input=slime_block
 output=slime_platform
 count=2
 
+[cactus_block]
+input=cactus_wall;4
+output=cactus_block
+
 [cactus_wall]
 input=cactus_block
 output=cactus_wall
+count=4
 
 [iron_bar]
 input=iron_lump;8,coal
@@ -97,22 +176,49 @@ output=chair
 
 [door]
 input=planks;3
-output=chair
+output=door
+
+[palm_planks]
+input=palm_plank_wall;4
+output=palm_planks
+
+[pine_planks]
+input=pine_plank_wall;4
+output=pine_planks
+
+[jungle_planks]
+input=jungle_plank_wall;4
+output=jungle_planks
 
 [palm_plank_wall]
 input=palm_planks
 output=palm_plank_wall
+count=4
 
 [pine_plank_wall]
 input=palm_planks
 output=pine_plank_wall
+count=4
 
 [jungle_plank_wall]
 input=jungle_planks
 output=jungle_plank_wall
+count=4
 
 [handle]
 input=planks;8
+output=handle
+
+[handle_(palm)]
+input=palm_planks;8
+output=handle
+
+[handle_(pine)]
+input=pine_planks;8
+output=handle
+
+[handle_(jungle)]
+input=jungle_planks;8
 output=handle
 
 [wooden_pickaxe]
@@ -175,6 +281,11 @@ output=mythril_axe
 input=mythril_bar;6,handle
 output=mythril_hammer
 
+[ice_cactus_block]
+input=ice_cactus_wall;4
+output=ice_cactus_block
+
 [ice_cactus_wall]
 input=ice_cactus_block
 output=ice_cactus_wall
+count=4

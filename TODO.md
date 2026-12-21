@@ -18,10 +18,8 @@
 - Add ammo slots.
 
 ### Crafting
-- Add crafting.
 - Add crafting stations with extra recipes.
 - Add search to crafting.
-- Finish implementing all current recipes
 
 ### Entities
 - Add entities.
