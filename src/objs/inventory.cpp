@@ -190,6 +190,7 @@ void Inventory::update(bool canSwitchOnScroll) {
       // Switch to the frame if it isn't the selected one
       if (mousePressed && !isSelected) {
          selectedRecipe += (i - 2);
+         lastRecipe = displayRecipes[selectedRecipe].recipe;
          playSound("hover");
       }
 
@@ -268,6 +269,7 @@ void Inventory::switchOnMouseWheel() {
       }
       else if (!displayRecipes.empty()) {
          selectedRecipe = std::min<int>(displayRecipes.size() - 1, selectedRecipe + 1);
+         lastRecipe = displayRecipes[selectedRecipe].recipe;
       }
    }
    else if (wheel <= -0.5f) {
@@ -280,6 +282,7 @@ void Inventory::switchOnMouseWheel() {
       }
       else if (!displayRecipes.empty()) {
          selectedRecipe = std::max(0, selectedRecipe - 1);
+         lastRecipe = displayRecipes[selectedRecipe].recipe;
       }
    }
 }
@@ -293,7 +296,7 @@ Item Inventory::attemptToCraft(recipeid_t recipe, int craftCount) {
    }
 
    const RecipeData &data = Recipes.get(recipe);
-   int count = std::min(craftCount, it->second);
+   int count = std::min(craftCount, it->second.count);
 
    for (const RecipeInput &input: data.inputs) {
       RecipeItemData &available = recipeData[input.item];
@@ -352,11 +355,22 @@ void Inventory::constructCraftableRecipes() {
       }
 
       if (canCraft && !data.inputs.empty()) {
-         craftableRecipes[i] = count;
+         craftableRecipes[i] = {(int)displayRecipes.size(), count};
          displayRecipes.push_back({i, count});
       }
    }
-   selectedRecipe = std::min<int>(selectedRecipe, displayRecipes.empty() ? 0 : displayRecipes.size() - 1);
+
+   // Try to save the last crafting recipe and don't jump around. That'd be annoying.
+   if (auto it = craftableRecipes.find(lastRecipe); it != craftableRecipes.end()) {
+      selectedRecipe = it->second.index;
+   }
+   else {
+      selectedRecipe = std::min<int>(selectedRecipe, displayRecipes.empty() ? 0 : displayRecipes.size() - 1);
+   }
+
+   if (!displayRecipes.empty()) {
+      lastRecipe = displayRecipes[selectedRecipe].recipe;
+   }
 }
 
 // item functions
