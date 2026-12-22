@@ -190,12 +190,25 @@ void Inventory::update(bool canSwitchOnScroll) {
       // Switch to the frame if it isn't the selected one
       if (mousePressed && !isSelected) {
          selectedRecipe += (i - 2);
+         playSound("hover");
       }
 
       // Craft if it is the selected frame
       else if (mousePressed && isSelected) {
          Item item = attemptToCraft(displayRecipes[selectedRecipe].recipe, 1);
-         placeItemOrDrop(item);
+         if (!selection.selected) {
+            selection.selected = true;
+            selection.item = item;
+         }
+         else if (selection.selected && item.id == selection.item.id) {
+            if (addItemCount(selection.item, item) > 0) {
+               placeItemOrDrop(item);
+            }
+         }
+         else {
+            placeItemOrDrop(item);
+         }
+         playSound("click");
          changed = true;
       }
 
@@ -343,7 +356,7 @@ void Inventory::constructCraftableRecipes() {
          displayRecipes.push_back({i, count});
       }
    }
-   selectedRecipe = std::min<int>(selectedRecipe, displayRecipes.size() - 1);
+   selectedRecipe = std::min<int>(selectedRecipe, displayRecipes.empty() ? 0 : displayRecipes.size() - 1);
 }
 
 // item functions
@@ -519,6 +532,55 @@ void Inventory::render() {
       renderFrame(fontSize, position, size, selection.item, selection.lastSelection, true);
    }
 
+   // Crafting UI
+   int displayCount = displayRecipes.size();
+   if (open && displayCount != 0) {
+      Rectangle craftingGrid = mapRatioToArea(R4(craftingGridPosition, craftingGridsize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+
+      for (int i = 0, r = selectedRecipe - 2; i < craftingSlots; ++i, ++r) {
+         Vector2 position = gridPosition(craftingGrid, 1, craftingSlots, 0, i);
+         if (r < 0 || r >= displayCount) {
+            drawTexture(frame, position, size * 0.75f, CENTER, Fade(WHITE, 0.5f));
+            continue;
+         }
+
+         const DisplayRecipe &display = displayRecipes[r];
+         const RecipeData &recipeData = Recipes.get(display.recipe);
+         drawTexture((i == 2 ? frameSelected : frame), position, size - size * (std::abs(i - 2) * 0.075f));
+         drawTexture(Items.get(recipeData.result).texture, position, getItemSize(recipeData.result, size * itemScale), CENTER, getItemColor(recipeData.result));
+
+         if (recipeData.count > 1) {
+            Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
+            drawText(font, textPosition, TextFormat("%d", recipeData.count), fontSize);
+         }
+
+         Vector2 textPosition = {position.x + size.x / 3.0f, position.y - size.y / 3.0f};
+         drawText(font, textPosition, TextFormat("%d", recipeData.count * display.count), fontSize);
+      }
+
+      recipeid_t recipe = displayRecipes[selectedRecipe].recipe;
+      const RecipeData &recipeData = Recipes.get(recipe);
+      std::string title = (recipeData.count == 1 ? toTitle(Recipes.getName(recipe)) : TextFormat("%s (%d)", toTitle(Recipes.getName(recipe)).c_str(), recipeData.count));
+
+      drawText(font, gridPosition(craftingGrid, 1, craftingSlots, 1, 0), TextFormat("%d Recipes", displayCount), fontSize, TOP_LEFT);
+      drawText(font, gridPosition(craftingGrid, 1, craftingSlots, 1, 1), title.c_str(), fontSize, TOP_LEFT);
+
+      // Crafing required materials
+      for (size_t i = 0; i < maxCraftingInputs && i < recipeData.inputs.size(); ++i) {
+         const RecipeInput &input = recipeData.inputs[i];
+         Vector2 position = gridPosition(craftingGrid, 1, craftingSlots, i + 1, 2);
+         Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
+         drawTexture(frame, position, size * 0.75f);
+         drawTexture(Items.get(input.item).texture, position, getItemSize(input.item, size * itemScale * 0.75f), CENTER, getItemColor(input.item));
+         drawText(font, textPosition, TextFormat("%d", input.count), fontSize);
+      }
+
+      if (recipeData.inputs.size() > (size_t)maxCraftingInputs) {
+         drawText(font, gridPosition(craftingGrid, 1, craftingSlots, maxCraftingInputs, 2, CENTER_RIGHT), TextFormat("And %zu more...", recipeData.inputs.size() - (size_t)maxCraftingInputs), fontSize, CENTER_LEFT);
+      }
+   }
+
+   // Selected item
    if (selection.selected && !externalSlot) {
       drawTexture(Items.get(selection.item.id).texture, GetMousePosition(), getItemSize(selection.item.id, size * itemScale), CENTER, getItemColor(selection.item.id));
       if (selection.item.count > 1) {
@@ -527,50 +589,4 @@ void Inventory::render() {
       }
    }
 
-   // Crafting UI
-   int displayCount = displayRecipes.size();
-   if (!open || displayCount == 0) return;
-   Rectangle craftingGrid = mapRatioToArea(R4(craftingGridPosition, craftingGridsize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
-
-   for (int i = 0, r = selectedRecipe - 2; i < craftingSlots; ++i, ++r) {
-      Vector2 position = gridPosition(craftingGrid, 1, craftingSlots, 0, i);
-      if (r < 0 || r >= displayCount) {
-         drawTexture(frame, position, size * 0.75f, CENTER, Fade(WHITE, 0.5f));
-         continue;
-      }
-
-      const DisplayRecipe &display = displayRecipes[r];
-      const RecipeData &recipeData = Recipes.get(display.recipe);
-      drawTexture((i == 2 ? frameSelected : frame), position, size - size * (std::abs(i - 2) * 0.075f));
-      drawTexture(Items.get(recipeData.result).texture, position, getItemSize(recipeData.result, size * itemScale), CENTER, getItemColor(recipeData.result));
-
-      if (recipeData.count > 1) {
-         Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
-         drawText(font, textPosition, TextFormat("%d", recipeData.count), fontSize);
-      }
-
-      Vector2 textPosition = {position.x + size.x / 3.0f, position.y - size.y / 3.0f};
-      drawText(font, textPosition, TextFormat("%d", recipeData.count * display.count), fontSize);
-   }
-
-   recipeid_t recipe = displayRecipes[selectedRecipe].recipe;
-   const RecipeData &recipeData = Recipes.get(recipe);
-   std::string title = (recipeData.count == 1 ? toTitle(Recipes.getName(recipe)) : TextFormat("%s (%d)", toTitle(Recipes.getName(recipe)).c_str(), recipeData.count));
-
-   drawText(font, gridPosition(craftingGrid, 1, craftingSlots, 1, 0), TextFormat("%d Recipes", displayCount), fontSize, TOP_LEFT);
-   drawText(font, gridPosition(craftingGrid, 1, craftingSlots, 1, 1), title.c_str(), fontSize, TOP_LEFT);
-
-   // Crafing required materials
-   for (size_t i = 0; i < maxCraftingInputs && i < recipeData.inputs.size(); ++i) {
-      const RecipeInput &input = recipeData.inputs[i];
-      Vector2 position = gridPosition(craftingGrid, 1, craftingSlots, i + 1, 2);
-      Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
-      drawTexture(frame, position, size * 0.75f);
-      drawTexture(Items.get(input.item).texture, position, getItemSize(input.item, size * itemScale * 0.75f), CENTER, getItemColor(input.item));
-      drawText(font, textPosition, TextFormat("%d", input.count), fontSize);
-   }
-
-   if (recipeData.inputs.size() > (size_t)maxCraftingInputs) {
-      drawText(font, gridPosition(craftingGrid, 1, craftingSlots, maxCraftingInputs, 2, CENTER_RIGHT), TextFormat("And %zu more...", recipeData.inputs.size() - (size_t)maxCraftingInputs), fontSize, CENTER_LEFT);
-   }
 }

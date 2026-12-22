@@ -20,6 +20,8 @@
 ### Crafting
 - Add crafting stations with extra recipes.
 - Add search to crafting.
+- add shift crafting (5)
+- make it so the longer you craft, the faster it gets
 
 ### Entities
 - Add entities.
