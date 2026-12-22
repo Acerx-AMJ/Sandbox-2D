@@ -189,6 +189,7 @@ void Inventory::update(float dt, bool canSwitchOnScroll) {
 
       setMouseOnUI(true);
       bool mousePressed = isMousePressedUI(MOUSE_BUTTON_LEFT);
+      bool rightPressed = isMousePressedUI(MOUSE_BUTTON_RIGHT);
       bool isSelected = (i == 2);
       mouseInValidPosition = isSelected;
 
@@ -200,13 +201,15 @@ void Inventory::update(float dt, bool canSwitchOnScroll) {
       }
 
       // Craft if it is the selected frame
-      else if ((mousePressed || mouseDown) && isSelected) {
-         Item item = attemptToCraft(displayRecipes[selectedRecipe].recipe, 1);
-         if (!selection.selected) {
+      else if ((mousePressed || rightPressed || mouseDown) && isSelected) {
+         int craftAmount = (rightPressed || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ? 5 : 1);
+         Item item = attemptToCraft(displayRecipes[selectedRecipe].recipe, craftAmount);
+
+         if (!selection.selected && !IsKeyDown(KEY_LEFT_SHIFT)) {
             selection.selected = true;
             selection.item = item;
          }
-         else if (selection.selected && item.id == selection.item.id) {
+         else if (selection.selected && item.id == selection.item.id && !IsKeyDown(KEY_LEFT_SHIFT)) {
             if (addItemCount(selection.item, item) > 0) {
                placeItemOrDrop(item);
             }
@@ -221,6 +224,7 @@ void Inventory::update(float dt, bool canSwitchOnScroll) {
       // Mouse wasn't pressed
       else {
          resetMousePressed(MOUSE_BUTTON_LEFT);
+         resetMousePressed(MOUSE_BUTTON_RIGHT);
       }
    }
 
@@ -295,9 +299,10 @@ void Inventory::switchOnMouseWheel() {
 }
 
 void Inventory::updateMouseDown(float dt) {
-   if (!mouseInValidPosition || !IsMouseButtonDown(MOUSE_BUTTON_LEFT) || craftLock) {
+   bool down = IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT);
+   if (!mouseInValidPosition || !down || craftLock) {
       // Release the button to unlock crafting
-      if (craftLock && !IsMouseButtonDown(MOUSE_BUTTON_LEFT)) craftLock = false;
+      if (craftLock && !down) craftLock = false;
       mouseDown = false;
       mouseTimer = mouseInterval = initialMouseInterval;
       return;
