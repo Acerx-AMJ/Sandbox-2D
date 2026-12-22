@@ -16,10 +16,11 @@ struct Inventory {
 
    // update
    
-   void update(bool canSwitchOnScroll);
+   void update(float dt, bool canSwitchOnScroll);
    void toggleInventoryOpen();
    void switchOnKeyPress(int key, int hotbarX);
    void switchOnMouseWheel();
+   void updateMouseDown(float dt);
 
    // recipe functions
 
@@ -66,6 +67,12 @@ struct Inventory {
    bool open = false;
    bool wasOpen = false;
    bool changed = false;
+
+   bool craftLock = false;
+   bool mouseInValidPosition = false;
+   bool mouseDown = false;
+   float mouseTimer = 0.0f;
+   float mouseInterval = 0.0f;
 
    // assets
 

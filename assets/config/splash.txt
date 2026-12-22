@@ -30,3 +30,5 @@ give sandbox2d 1
 Since November 8th 2025
 You can open your inventory using a console command.
 You can craft items using a console command.
+Right click while crafting to craft 5 at a time!
+Hold shift while crafting to craft straight to the inventory!

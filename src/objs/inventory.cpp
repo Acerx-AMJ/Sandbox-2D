@@ -19,6 +19,9 @@ constexpr Vector2 craftingGridsize = {0.07f, 0.07f * craftingSlots};
 constexpr float slotScale = 0.95f;
 constexpr float itemScale = 0.5f;
 constexpr float itemFontSize = 25.0f;
+constexpr float initialMouseInterval = 0.4f;
+constexpr float mouseIntervalMult = 0.8f;
+constexpr float minMouseInterval = 0.005f;
 
 // constructor
 
@@ -34,7 +37,7 @@ Inventory::Inventory() {
 
 // update functions
 
-void Inventory::update(bool canSwitchOnScroll) {
+void Inventory::update(float dt, bool canSwitchOnScroll) {
    int lastSelected = selected;
    int lastSelectedRecipe = selectedRecipe;
 
@@ -49,6 +52,7 @@ void Inventory::update(bool canSwitchOnScroll) {
    switchOnKeyPress(KEY_EIGHT, 7);
    switchOnKeyPress(KEY_NINE,  8);
    switchOnKeyPress(KEY_ZERO,  9);
+   updateMouseDown(dt);
 
    if (canSwitchOnScroll) {
       switchOnMouseWheel();
@@ -186,6 +190,7 @@ void Inventory::update(bool canSwitchOnScroll) {
       setMouseOnUI(true);
       bool mousePressed = isMousePressedUI(MOUSE_BUTTON_LEFT);
       bool isSelected = (i == 2);
+      mouseInValidPosition = isSelected;
 
       // Switch to the frame if it isn't the selected one
       if (mousePressed && !isSelected) {
@@ -195,7 +200,7 @@ void Inventory::update(bool canSwitchOnScroll) {
       }
 
       // Craft if it is the selected frame
-      else if (mousePressed && isSelected) {
+      else if ((mousePressed || mouseDown) && isSelected) {
          Item item = attemptToCraft(displayRecipes[selectedRecipe].recipe, 1);
          if (!selection.selected) {
             selection.selected = true;
@@ -270,6 +275,7 @@ void Inventory::switchOnMouseWheel() {
       else if (!displayRecipes.empty()) {
          selectedRecipe = std::min<int>(displayRecipes.size() - 1, selectedRecipe + 1);
          lastRecipe = displayRecipes[selectedRecipe].recipe;
+         craftLock = true;
       }
    }
    else if (wheel <= -0.5f) {
@@ -283,7 +289,28 @@ void Inventory::switchOnMouseWheel() {
       else if (!displayRecipes.empty()) {
          selectedRecipe = std::max(0, selectedRecipe - 1);
          lastRecipe = displayRecipes[selectedRecipe].recipe;
+         craftLock = true;
       }
+   }
+}
+
+void Inventory::updateMouseDown(float dt) {
+   if (!mouseInValidPosition || !IsMouseButtonDown(MOUSE_BUTTON_LEFT) || craftLock) {
+      // Release the button to unlock crafting
+      if (craftLock && !IsMouseButtonDown(MOUSE_BUTTON_LEFT)) craftLock = false;
+      mouseDown = false;
+      mouseTimer = mouseInterval = initialMouseInterval;
+      return;
+   }
+
+   mouseTimer -= dt;
+   if (mouseTimer <= 0.0f) {
+      mouseInterval = std::max(minMouseInterval, mouseInterval * mouseIntervalMult);
+      mouseTimer += mouseInterval;
+      mouseDown = true;
+   }
+   else {
+      mouseDown = false;
    }
 }
 
@@ -366,6 +393,8 @@ void Inventory::constructCraftableRecipes() {
    }
    else {
       selectedRecipe = std::min<int>(selectedRecipe, displayRecipes.empty() ? 0 : displayRecipes.size() - 1);
+      craftLock = true; // When we run out of materials for a recipe, do not
+                        // go full super Saiyan crafting the next one
    }
 
    if (!displayRecipes.empty()) {
