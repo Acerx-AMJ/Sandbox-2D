@@ -4,6 +4,7 @@
 # input=ITEM_NAME1;COUNT1,ITEM_NAME2;COUNT2 # name of item and the count required to craft
 # output=ITEM_NAME # name of the result
 # count=NUMBER # number of result items, by default 1
+# crafting_station=none/workbench/furnace/anvil/sawmill # the crafting station to use
 
 [dirt]
 input=dirt_wall;4
@@ -161,29 +162,35 @@ output=cactus_wall
 count=4
 
 [iron_bar]
+crafting_station=furnace
 input=iron_lump;8,coal
 output=iron_bar
 count=4
 
 [gold_bar]
+crafting_station=furnace
 input=gold_lump;8,coal
 output=gold_bar
 count=4
 
 [mythril_bar]
+crafting_station=furnace
 input=mythril_lump;8,coal
 output=mythril_bar
 count=4
 
 [table]
+crafting_station=sawmill
 input=planks;6
 output=table
 
 [chair]
+crafting_station=sawmill
 input=planks;2
 output=chair
 
 [door]
+crafting_station=sawmill
 input=planks;3
 output=door
 
@@ -243,50 +250,62 @@ input=planks;6,handle
 output=wooden_hammer
 
 [stone_pickaxe]
+crafting_station=workbench
 input=stone;12,handle
 output=stone_pickaxe
 
 [stone_axe]
+crafting_station=workbench
 input=stone;8,handle
 output=stone_axe
 
 [stone_hammer]
+crafting_station=workbench
 input=stone;6,handle
 output=stone_hammer
 
 [iron_pickaxe]
+crafting_station=anvil
 input=iron_bar;12,handle
 output=iron_pickaxe
 
 [iron_axe]
+crafting_station=anvil
 input=iron_bar;8,handle
 output=iron_axe
 
 [iron_hammer]
+crafting_station=anvil
 input=iron_bar;6,handle
 output=iron_hammer
 
 [gold_pickaxe]
+crafting_station=anvil
 input=gold_bar;12,handle
 output=gold_pickaxe
 
 [gold_axe]
+crafting_station=anvil
 input=gold_bar;8,handle
 output=gold_axe
 
 [gold_hammer]
+crafting_station=anvil
 input=gold_bar;6,handle
 output=gold_hammer
 
 [mythril_pickaxe]
+crafting_station=anvil
 input=mythril_bar;12,handle
 output=mythril_pickaxe
 
 [mythril_axe]
+crafting_station=anvil
 input=mythril_bar;8,handle
 output=mythril_axe
 
 [mythril_hammer]
+crafting_station=anvil
 input=mythril_bar;6,handle
 output=mythril_hammer
 
@@ -298,3 +317,22 @@ output=ice_cactus_block
 input=ice_cactus_block
 output=ice_cactus_wall
 count=4
+
+[workbench]
+input=planks;26,stone;14,handle;2
+output=workbench
+
+[furnace]
+crafting_station=workbench
+input=stone;28,coal;8,torch;4
+output=furnace
+
+[sawmill]
+crafting_station=workbench
+input=planks;18,handle;2,iron_bar;6
+output=sawmill
+
+[anvil]
+crafting_station=workbench
+input=iron_bar;16
+output=anvil

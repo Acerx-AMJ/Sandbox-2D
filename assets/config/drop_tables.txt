@@ -175,3 +175,15 @@ table=rock=1
 
 [rock_wall]
 table=rock_wall=1
+
+[workbench]
+table=workbench=1
+
+[furnace]
+table=furnace=1
+
+[sawmill]
+table=sawmill=1
+
+[anvil]
+table=anvil=1

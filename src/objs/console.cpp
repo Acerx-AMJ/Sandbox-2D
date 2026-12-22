@@ -713,11 +713,11 @@ bool c_craft(Console &console, std::vector<std::string> &args, GameState &state)
       }
    }
 
-   if (!state.inventory.open) state.inventory.constructCraftableRecipes();
-   Item item = state.inventory.attemptToCraft(id, craftCount);
+   if (!state.inventory.open) state.inventory.constructCraftableRecipes(state.player.craftingStationsInRange);
+   Item item = state.inventory.attemptToCraft(state.player.craftingStationsInRange, id, craftCount);
 
    if (item.id == 0) {
-      console.output("Insufficient items, cannot craft.", RED);
+      console.output("Insufficient items or no crafting station, cannot craft.", RED);
       return false;
    }
 
@@ -729,7 +729,7 @@ bool c_craft(Console &console, std::vector<std::string> &args, GameState &state)
 
 bool c_listcraftable(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("With the current materials it is possible to craft:", GRAY);
-   if (!state.inventory.open) state.inventory.constructCraftableRecipes();
+   if (!state.inventory.open) state.inventory.constructCraftableRecipes(state.player.craftingStationsInRange);
 
    for (const DisplayRecipe &recipe: state.inventory.displayRecipes) {
       int count = Recipes.get(recipe.recipe).count;

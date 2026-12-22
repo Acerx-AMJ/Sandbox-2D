@@ -24,6 +24,11 @@ static const std::unordered_map<std::string, ToolType> toolTypeStrings {{
    {"pickaxe", ToolType::pickaxe}, {"axe", ToolType::axe}, {"hammer", ToolType::hammer}
 }};
 
+static const std::unordered_map<std::string, CraftingStationType> craftingStationTypeStrings {{
+   {"none", CraftingStationType::none}, {"workbench", CraftingStationType::workbench},
+   {"furnace", CraftingStationType::furnace}, {"anvil", CraftingStationType::anvil},
+   {"sawmill", CraftingStationType::sawmill}
+}};
 
 // registries
 
@@ -41,6 +46,13 @@ const ToolType *getToolTypeFromString(const std::string &type) {
 
 const ItemActionType *getItemActionTypeFromString(const std::string &action) {
    if (auto it = itemActionTypeStrings.find(action); it != itemActionTypeStrings.end()) {
+      return &it->second;
+   }
+   return nullptr;
+}
+
+const CraftingStationType *getCraftingStationTypeFromString(const std::string &type) {
+   if (auto it = craftingStationTypeStrings.find(type); it != craftingStationTypeStrings.end()) {
       return &it->second;
    }
    return nullptr;

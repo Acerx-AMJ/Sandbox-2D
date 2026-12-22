@@ -131,7 +131,7 @@ void GameState::updatePlaying() {
    setInputBlocking(console.input.typing);
    player.blockInput = console.input.typing;
 
-   inventory.update(dt, !console.input.typing);
+   inventory.update(dt, player.craftingStationsInRange, !console.input.typing);
    calculateCameraBounds();
 
    if (phase != Phase::playing) {

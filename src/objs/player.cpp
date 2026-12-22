@@ -52,14 +52,16 @@ void Player::init() {
    previousPosition = position;
 
    texture = getTexture("player");
+   liquidCounts.resize(Liquids.count);
+   craftingStationsInRange.resize((int)CraftingStationType::count);
 }
 
 void Player::respawn() {
    Vector2 oldSpawnPos = spawnPos;
    int oldMaxHearts = maxHearts;
    *this = Player{};
-   init();
    maxHearts = oldMaxHearts;
+   init();
    timeSinceLastDamage = immunityFrame = 1.2f; // Give the player a second of immunity
    spawnPos = position = previousPosition = oldSpawnPos;
 }
@@ -68,7 +70,8 @@ void Player::respawn() {
 
 void Player::updatePlayer(Map &map) {
    lastHearts = hearts;
-   
+   std::fill(liquidCounts.begin(), liquidCounts.end(), 0);
+
    updateMovement();
    updateCollisions(map);
    updateAnimation();
@@ -199,7 +202,6 @@ void Player::updateCollisions(Map &map) {
    int blocksInHeadX2 = 0;
    int honeyTileCount = 0;
    int iceTileCount = 0;
-   liquidCounts = std::vector<int>(Liquids.count, 0);
 
    if (position.y < 0) {
       velocity.y = std::max(0.f, velocity.y);

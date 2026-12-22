@@ -37,7 +37,7 @@ Inventory::Inventory() {
 
 // update functions
 
-void Inventory::update(float dt, bool canSwitchOnScroll) {
+void Inventory::update(float dt, const std::vector<char> &nearStations, bool canSwitchOnScroll) {
    int lastSelected = selected;
    int lastSelectedRecipe = selectedRecipe;
 
@@ -203,7 +203,7 @@ void Inventory::update(float dt, bool canSwitchOnScroll) {
       // Craft if it is the selected frame
       else if ((mousePressed || rightPressed || mouseDown) && isSelected) {
          int craftAmount = (rightPressed || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ? 5 : 1);
-         Item item = attemptToCraft(displayRecipes[selectedRecipe].recipe, craftAmount);
+         Item item = attemptToCraft(nearStations, displayRecipes[selectedRecipe].recipe, craftAmount);
 
          if (!selection.selected && !IsKeyDown(KEY_LEFT_SHIFT)) {
             selection.selected = true;
@@ -243,8 +243,9 @@ void Inventory::update(float dt, bool canSwitchOnScroll) {
       }
    }
 
-   if ((changed && open) || (!wasOpen && open)) {
-      constructCraftableRecipes();
+   if (((changed || nearStations != lastNearStations) && open) || (!wasOpen && open)) {
+      constructCraftableRecipes(nearStations);
+      lastNearStations = nearStations;
    }
    wasOpen = open;
    changed = false;
@@ -321,15 +322,18 @@ void Inventory::updateMouseDown(float dt) {
 
 // recipe functions
 
-Item Inventory::attemptToCraft(recipeid_t recipe, int craftCount) {
+Item Inventory::attemptToCraft(const std::vector<char> &nearStations, recipeid_t recipe, int craftCount) {
    auto it = craftableRecipes.find(recipe);
    if (it == craftableRecipes.end()) {
       return Item{};
    }
 
    const RecipeData &data = Recipes.get(recipe);
-   int count = std::min(craftCount, it->second.count);
+   if (data.station != CraftingStationType::none && !nearStations[(int)data.station]) {
+      return Item{}; // No crafting station
+   }
 
+   int count = std::min(craftCount, it->second.count);
    for (const RecipeInput &input: data.inputs) {
       RecipeItemData &available = recipeData[input.item];
       int needed = input.count * count;
@@ -353,25 +357,17 @@ Item Inventory::attemptToCraft(recipeid_t recipe, int craftCount) {
    return Item{data.count * count, data.result};
 }
 
-void Inventory::constructRecipeData() {
-   recipeData.clear();
-   for (int i = 0; i < realInventorySlots; ++i) {
-      const itemid_t id = items[i].id;
-      const ItemData &data = Items.get(id);
-      if (data.isMaterial) {
-         recipeData[id].count += items[i].count;
-         recipeData[id].indexes.push_back({i, items[i].count});
-      }
-   }
-}
-
-void Inventory::constructCraftableRecipes() {
+void Inventory::constructCraftableRecipes(const std::vector<char> &nearStations) {
    constructRecipeData();
    craftableRecipes.clear();
    displayRecipes.clear();
 
    for (recipeid_t i = 1; i < Recipes.count; ++i) {
       const RecipeData &data = Recipes.get(i);
+      if (data.station != CraftingStationType::none && !nearStations[(int)data.station]) {
+         continue;
+      }
+
       int count = std::numeric_limits<int>::max();
       bool canCraft = true;
 
@@ -404,6 +400,18 @@ void Inventory::constructCraftableRecipes() {
 
    if (!displayRecipes.empty()) {
       lastRecipe = displayRecipes[selectedRecipe].recipe;
+   }
+}
+
+void Inventory::constructRecipeData() {
+   recipeData.clear();
+   for (int i = 0; i < realInventorySlots; ++i) {
+      const itemid_t id = items[i].id;
+      const ItemData &data = Items.get(id);
+      if (data.isMaterial) {
+         recipeData[id].count += items[i].count;
+         recipeData[id].indexes.push_back({i, items[i].count});
+      }
    }
 }
 

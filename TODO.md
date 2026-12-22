@@ -4,6 +4,9 @@
 - implement block replacing
 - fix bug where a block in front of wall does not allow use of hammer and so on
 - remove fixed update from state
+- update color palette to epik216
+- move all static enum maps to data
+- CHANGE ALL READENUM AND STUFF FUNCTIONS TO TAKE IN FIELD NOT THE LITERAL NAME
 
 ### Furniture
 - Add furniture with chest logic.
@@ -18,9 +21,7 @@
 - Add ammo slots.
 
 ### Crafting
-- Add crafting stations with extra recipes.
 - Add search to crafting.
-- add shift crafting (5)
 
 ### Entities
 - Add entities.

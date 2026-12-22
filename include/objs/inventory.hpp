@@ -16,7 +16,7 @@ struct Inventory {
 
    // update
    
-   void update(float dt, bool canSwitchOnScroll);
+   void update(float dt, const std::vector<char> &nearStations, bool canSwitchOnScroll);
    void toggleInventoryOpen();
    void switchOnKeyPress(int key, int hotbarX);
    void switchOnMouseWheel();
@@ -24,9 +24,9 @@ struct Inventory {
 
    // recipe functions
 
-   Item attemptToCraft(recipeid_t recipe, int craftCount);
+   Item attemptToCraft(const std::vector<char> &nearStations, recipeid_t recipe, int craftCount);
+   void constructCraftableRecipes(const std::vector<char> &nearStations);
    void constructRecipeData();
-   void constructCraftableRecipes();
 
    // item functions
 
@@ -57,6 +57,7 @@ struct Inventory {
    std::unordered_map<itemid_t, RecipeItemData> recipeData;
    std::unordered_map<recipeid_t, RecipeItemPosition> craftableRecipes;
    std::vector<DisplayRecipe> displayRecipes;
+   std::vector<char> lastNearStations;
    std::vector<Item> pendingDrops;
 
    Item items[inventorySlots];

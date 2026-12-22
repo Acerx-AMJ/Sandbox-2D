@@ -295,6 +295,12 @@ void loadFurnitureData(const std::vector<Header> &headers) {
          else if (field == "sapling_grow_speed_max") {
             data.saplingGrowSpeedMax = readFloat(value, header, "sapling_grow_speed_max");
          }
+         else if (field == "crafting_range") {
+            data.craftingRange = readFloat(value, header, "crafting_range");
+         }
+         else if (field == "crafting_station_type") {
+            readEnum(data.craftingStationType, getCraftingStationTypeFromString, value, header, "crafting_station_type");
+         }
          else if (field == "size") {
             data.furnitureSize = readV2(value, header, "size");
          }
@@ -456,6 +462,9 @@ void loadRecipeData(const std::vector<Header> &headers) {
          }
          else if (field == "count") {
             data.count = readInt(value, header, "count");
+         }
+         else if (field == "crafting_station") {
+            readEnum(data.station, getCraftingStationTypeFromString, value, header, "crafting_station");
          }
          else if (field == "input") {
             std::vector<std::string> values = clean(split(value, ','));

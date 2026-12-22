@@ -169,6 +169,8 @@ void Map::swapLiquids(int oldX, int oldY, int newX, int newY) {
 
 void Map::updateFurniture(Player &player, Rectangle physicsBounds, Vector2 mousePos, float dt) {
    Rectangle bounds = R4(R4pos(physicsBounds), R4size(physicsBounds) - R4pos(physicsBounds));
+   std::fill(player.craftingStationsInRange.begin(), player.craftingStationsInRange.end(), false);
+
    for (Furniture &object: furniture) {
       if (object.id != 0 && CheckCollisionRecs(bounds, R4(object.x, object.y, object.width, object.height))) {
          object.update(*this, player, mousePos, dt);

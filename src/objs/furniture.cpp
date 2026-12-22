@@ -12,8 +12,8 @@ constexpr int treeWidth = 3;
 constexpr int furnitureInteractionRange = 8.0f;
 
 static const std::unordered_map<std::string, FurnitureType> furnitureTypeStrings {{
-   {"none", FurnitureType::none}, {"tree", FurnitureType::tree}, {"sapling", FurnitureType::sapling}, {"table", FurnitureType::table},
-   {"chair", FurnitureType::chair}, {"door", FurnitureType::door},
+   {"none", FurnitureType::none}, {"tree", FurnitureType::tree}, {"sapling", FurnitureType::sapling}, {"walkable", FurnitureType::walkable},
+   {"nonwalkable", FurnitureType::nonWalkable}, {"door", FurnitureType::door},
 }};
 
 Registry<FurnitureData, furnitureid_t> Furnit;
@@ -163,7 +163,15 @@ void Furniture::update(Map &map, Player &player, const Vector2 &mousePos, float 
       destroy(map);
       return;
    }
-   
+
+   if (data.craftingStationType != CraftingStationType::none) {
+      Vector2 center = V2(x + width / 2.0f, y + height / 2.0f);
+      float distance = Vector2Distance(center, player.getCenter());
+      if (distance <= data.craftingRange) {
+         player.craftingStationsInRange[(int)data.craftingStationType] = true;
+      }
+   }
+
    switch (data.type) {
    case FurnitureType::sapling: {
       fvalue2 += dt;
@@ -206,7 +214,7 @@ bool Furniture::isValid(FurnitureData &data, const Map &map) const {
       return isTreeSoilCompatible(map.getRootBlockId(x + treeWidth / 2, y + height), id);
    case FurnitureType::sapling:
       return isSuitableForPlant(map, data, false);
-   case FurnitureType::table: case FurnitureType::chair: case FurnitureType::door:
+   case FurnitureType::walkable: case FurnitureType::nonWalkable: case FurnitureType::door:
       return isSolidUnderneath(map, data, false);
    default:
       return false;
@@ -377,25 +385,11 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
          return sapling;
       }
    } break;
-   case FurnitureType::table: {
+   case FurnitureType::walkable: case FurnitureType::nonWalkable: case FurnitureType::door: {
       Furniture table;
       table.init(id, x, y, data.furnitureSize.x, data.furnitureSize.y);
-      if (table.isSolidUnderneath(map, data, previewing) && table.setSimpleFurniture(map, data, playerFacingLeft, true, previewing)) {
+      if (table.isSolidUnderneath(map, data, previewing) && table.setSimpleFurniture(map, data, playerFacingLeft, data.type == FurnitureType::walkable, previewing)) {
          return table;
-      }
-   } break;
-   case FurnitureType::chair: {
-      Furniture chair;
-      chair.init(id, x, y, data.furnitureSize.x, data.furnitureSize.y);
-      if (chair.isSolidUnderneath(map, data, previewing) && chair.setSimpleFurniture(map, data, playerFacingLeft, false, previewing)) {
-         return chair;
-      }
-   } break;
-   case FurnitureType::door: {
-      Furniture door;
-      door.init(id, x, y, data.furnitureSize.x, data.furnitureSize.y);
-      if (door.isSolidUnderneath(map, data, previewing) && door.setSimpleFurniture(map, data, playerFacingLeft, false, previewing)) {
-         return door;
       }
    } break;
    default: break;

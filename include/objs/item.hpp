@@ -61,12 +61,22 @@ struct DropTable {
 
 // recipes
 
+enum class CraftingStationType: unsigned char {
+   none,
+   workbench,
+   furnace,
+   anvil,
+   sawmill,
+   count
+};
+
 struct RecipeInput {
    itemid_t item = 0;
    int count = 1;
 };
 
 struct RecipeData {
+   CraftingStationType station = CraftingStationType::none;
    std::vector<RecipeInput> inputs;
    itemid_t result = 0;
    int count = 1;
@@ -81,6 +91,7 @@ extern size_t MaterialCount;
 
 const ToolType *getToolTypeFromString(const std::string &type);
 const ItemActionType *getItemActionTypeFromString(const std::string &action);
+const CraftingStationType *getCraftingStationTypeFromString(const std::string &type);
 Vector2 getItemSize(itemid_t id, Vector2 size);
 
 // items

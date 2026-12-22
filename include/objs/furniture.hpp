@@ -11,13 +11,14 @@ enum class FurnitureType: unsigned char {
    none,
    tree,
    sapling,
-   table,
-   chair,
+   walkable,
+   nonWalkable,
    door
 };
 
 struct FurnitureData {
    FurnitureType type = FurnitureType::none;
+   CraftingStationType craftingStationType = CraftingStationType::none;
    ToolData tool {.type = ToolType::pickaxe};
    Texture texture {0};
    int textureSize = 8;
@@ -30,6 +31,7 @@ struct FurnitureData {
    furnitureid_t saplingGrowsInto = 0;
    float saplingGrowSpeedMin = 0.0f;
    float saplingGrowSpeedMax = 0.0f;
+   float craftingRange = 8.0f;
    Vector2 furnitureSize = {0, 0};
    bool shouldFacePlayer = false;
 };
