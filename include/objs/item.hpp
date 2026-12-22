@@ -106,6 +106,7 @@ struct SelectedItem {
    Item item {};
    int lastSelection = 0;
    bool selected = false;
+   bool swapable = true;
 };
 
 struct DroppedItem {

@@ -113,7 +113,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
          playSound(i == trashSlot ? "trash" : "click");
          changed = true;
 
-         if (i == selection.lastSelection) {
+         if (i == selection.lastSelection && selection.swapable) {
             discardSelection();
             break;
          }
@@ -132,7 +132,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
             items[trashSlot] = selection.item;
             selection = {};
          }
-         else if (items[selection.lastSelection].id == 0) {
+         else if (selection.swapable && items[selection.lastSelection].id == 0) {
             items[selection.lastSelection] = item;
             items[i] = selection.item;
             selection = {};
@@ -207,6 +207,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
 
          if (!selection.selected && !IsKeyDown(KEY_LEFT_SHIFT)) {
             selection.selected = true;
+            selection.swapable = false;
             selection.item = item;
          }
          else if (selection.selected && item.id == selection.item.id && !IsKeyDown(KEY_LEFT_SHIFT)) {
