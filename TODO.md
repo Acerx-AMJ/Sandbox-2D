@@ -6,7 +6,6 @@
 - remove fixed update from state
 - update color palette to epik216
 - move all static enum maps to data
-- CHANGE ALL READENUM AND STUFF FUNCTIONS TO TAKE IN FIELD NOT THE LITERAL NAME
 
 ### Furniture
 - Add furniture with chest logic.

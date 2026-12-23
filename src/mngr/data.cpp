@@ -40,9 +40,9 @@ inline static void registerNames(Registry<T, ID> &reg, std::vector<Header> &head
 }
 
 template<class T, typename ID>
-inline static bool readID(ID &id, const Registry<T, ID> &reg, const std::string &value, const Header &header, const char *label) {
+inline static bool readID(ID &id, const Registry<T, ID> &reg, const std::string &value, const Header &header, const std::string &label) {
    if (!reg.isNameValid(value)) {
-      log(WARNING, "[%s] '%s': '%s' is not a valid object.\n", header.name.c_str(), label, value.c_str());
+      log(WARNING, "[%s] '%s': '%s' is not a valid object.\n", header.name.c_str(), label.c_str(), value.c_str());
       return false;
    }
    id = reg.getID(value);
@@ -50,10 +50,10 @@ inline static bool readID(ID &id, const Registry<T, ID> &reg, const std::string 
 }
 
 template<class Value>
-inline static bool readEnum(Value &set, const Value *(*get)(const std::string&), const std::string &value, const Header &header, const char *label) {
+inline static bool readEnum(Value &set, const Value *(*get)(const std::string&), const std::string &value, const Header &header, const std::string &label) {
    const Value *type = get(value);
    if (type == nullptr) {
-      log(WARNING, "[%s] '%s': '%s' is not a valid type.\n", header.name.c_str(), label, value.c_str());
+      log(WARNING, "[%s] '%s': '%s' is not a valid type.\n", header.name.c_str(), label.c_str(), value.c_str());
       return false;
    }
    set = *type;
@@ -61,56 +61,63 @@ inline static bool readEnum(Value &set, const Value *(*get)(const std::string&),
 }
 
 template<typename T>
-inline static T readValue(const char *name, T(*f)(const std::string&, bool*), const std::string &value, const Header &header, const char *field) {
+inline static T readValue(const char *name, T(*f)(const std::string&, bool*), const std::string &value, const Header &header, const std::string &field) {
    bool ok = true;
    T result = f(value, &ok);
-   if (!ok) log(WARNING, "[%s] '%s': '%s' is not a valid %s.\n", header.name.c_str(), field, value.c_str(), name);
+   if (!ok) log(WARNING, "[%s] '%s': '%s' is not a valid %s.\n", header.name.c_str(), field.c_str(), value.c_str(), name);
    return result;
 }
 
 template<typename T>
-inline static T readValueSep(const char *name, T(*f)(const std::string&, char, bool*), const std::string &value, const Header &header, const char *field) {
+inline static T readValueSep(const char *name, T(*f)(const std::string&, char, bool*), const std::string &value, const Header &header, const std::string &field) {
    bool ok = true;
    T result = f(value, ',', &ok);
-   if (!ok) log(WARNING, "[%s] '%s': '%s' is not a valid %s.\n", header.name.c_str(), field, value.c_str(), name);
+   if (!ok) log(WARNING, "[%s] '%s': '%s' is not a valid %s.\n", header.name.c_str(), field.c_str(), value.c_str(), name);
    return result;
 }
 
-inline static float readFloat(const std::string &value, const Header &header, const char *field) { return readValue("number", getFloatValue, value, header, field); }
-inline static int readInt(const std::string &value, const Header &header, const char *field) { return readValue("integer", getIntValue, value, header, field); }
-inline static bool readBool(const std::string &value, const Header &header, const char *field) { return readValue("boolean", getBoolValue, value, header, field); }
-inline static Vector2 readV2(const std::string &value, const Header &header, const char *field) { return readValueSep("vector2", getV2Value, value, header, field); }
+inline static float readFloat(const std::string &value, const Header &header, const std::string &field) { return readValue("number", getFloatValue, value, header, field); }
+inline static int readInt(const std::string &value, const Header &header, const std::string &field) { return readValue("integer", getIntValue, value, header, field); }
+inline static bool readBool(const std::string &value, const Header &header, const std::string &field) { return readValue("boolean", getBoolValue, value, header, field); }
+inline static Vector2 readV2(const std::string &value, const Header &header, const std::string &field) { return readValueSep("vector2", getV2Value, value, header, field); }
 
 // data functions
 
 void loadData() {
+   constexpr static const char *BLOCK_CONFIG = "assets/config/blocks.txt",
+                               *LIQUID_CONFIG = "assets/config/liquids.txt",
+                               *FURNITURE_CONFIG = "assets/config/furniture.txt",
+                               *ITEM_CONFIG = "assets/config/items.txt",
+                               *DROP_TABLE_CONFIG = "assets/config/drop_tables.txt",
+                               *RECIPE_CONFIG = "assets/config/recipes.txt";
+
    log(INFO, "Reading all config files...\n");
-   std::vector<Header> blockHeaders = getHeadersFromConfig("assets/config/blocks.txt", "#", "[", "]", '=');
-   std::vector<Header> liquidHeaders = getHeadersFromConfig("assets/config/liquids.txt", "#", "[", "]", '=');
-   std::vector<Header> furnitureHeaders = getHeadersFromConfig("assets/config/furniture.txt", "#", "[", "]", '=');
-   std::vector<Header> itemHeaders = getHeadersFromConfig("assets/config/items.txt", "#", "[", "]", '=');
-   std::vector<Header> dropHeaders = getHeadersFromConfig("assets/config/drop_tables.txt", "#", "[", "]", '=');
-   std::vector<Header> recipeHeaders = getHeadersFromConfig("assets/config/recipes.txt", "#", "[", "]", '=');
+   std::vector<Header> blockHeaders = getHeadersFromConfig(BLOCK_CONFIG);
+   std::vector<Header> liquidHeaders = getHeadersFromConfig(LIQUID_CONFIG);
+   std::vector<Header> furnitureHeaders = getHeadersFromConfig(FURNITURE_CONFIG);
+   std::vector<Header> itemHeaders = getHeadersFromConfig(ITEM_CONFIG);
+   std::vector<Header> dropHeaders = getHeadersFromConfig(DROP_TABLE_CONFIG);
+   std::vector<Header> recipeHeaders = getHeadersFromConfig(RECIPE_CONFIG);
 
    log(INFO, "Running pre-pass for all files...\n");
-   registerNames(Blocks, blockHeaders, "assets/config/blocks.txt");
-   registerNames(Liquids, liquidHeaders, "assets/config/liquids.txt");
-   registerNames(Furnit, furnitureHeaders, "assets/config/furniture.txt");
-   registerNames(Items, itemHeaders, "assets/config/items.txt");
-   registerNames(DropTables, dropHeaders, "assets/config/drop_tables.txt");
-   registerNames(Recipes, recipeHeaders, "assets/config/recipes.txt");
+   registerNames(Blocks, blockHeaders, BLOCK_CONFIG);
+   registerNames(Liquids, liquidHeaders, LIQUID_CONFIG);
+   registerNames(Furnit, furnitureHeaders, FURNITURE_CONFIG);
+   registerNames(Items, itemHeaders, ITEM_CONFIG);
+   registerNames(DropTables, dropHeaders, DROP_TABLE_CONFIG);
+   registerNames(Recipes, recipeHeaders, RECIPE_CONFIG);
 
-   log(INFO, "Loading block data from 'assets/config/blocks.txt'...\n");
+   log(INFO, "Loading block data from '%s'...\n", BLOCK_CONFIG);
    loadBlockData(blockHeaders);
-   log(INFO, "Loading liquid data from 'assets/config/liquids.txt'...\n");
+   log(INFO, "Loading liquid data from '%s'...\n", LIQUID_CONFIG);
    loadLiquidData(liquidHeaders);
-   log(INFO, "Loading furniture data from 'assets/config/furniture.txt'...\n");
+   log(INFO, "Loading furniture data from '%s'...\n", FURNITURE_CONFIG);
    loadFurnitureData(furnitureHeaders);
-   log(INFO, "Loading item data from 'assets/config/items.txt'...\n");
+   log(INFO, "Loading item data from '%s'...\n", ITEM_CONFIG);
    loadItemData(itemHeaders);
-   log(INFO, "Loading drop table data from 'assets/config/drop_tables.txt'...\n");
+   log(INFO, "Loading drop table data from '%s'...\n", DROP_TABLE_CONFIG);
    loadDropTableData(dropHeaders);
-   log(INFO, "Loading recipe data from 'assets/config/recipes.txt'...\n");
+   log(INFO, "Loading recipe data from '%s'...\n", RECIPE_CONFIG);
    loadRecipeData(recipeHeaders);
 }
 
@@ -130,46 +137,46 @@ void loadBlockData(const std::vector<Header> &headers) {
             }
          }
          else if (field == "drop_table") {
-            readID(data.tool.drop, DropTables, value, header, "drop_table");
+            readID(data.tool.drop, DropTables, value, header, field);
          }
          else if (field == "break_speed") {
-            data.tool.breakMultiplier = readFloat(value, header, "break_speed");
+            data.tool.breakMultiplier = readFloat(value, header, field);
          }
          else if (field == "tool_power") {
-            data.tool.power = readInt(value, header, "tool_power");
+            data.tool.power = readInt(value, header, field);
          }
          else if (field == "tool_power_required") {
-            data.tool.powerRequired = readBool(value, header, "tool_power_required");
+            data.tool.powerRequired = readBool(value, header, field);
          }
          else if (field == "tool_type") {
-            readEnum(data.tool.type, getToolTypeFromString, value, header, "tool_type");
+            readEnum(data.tool.type, getToolTypeFromString, value, header, field);
          }
          else if (field == "drop_table_wall") {
-            readID(data.wallTool.drop, DropTables, value, header, "drop_table_wall");
+            readID(data.wallTool.drop, DropTables, value, header, field);
          }
          else if (field == "break_speed_wall") {
-            data.wallTool.breakMultiplier = readFloat(value, header, "break_speed_wall");
+            data.wallTool.breakMultiplier = readFloat(value, header, field);
          }
          else if (field == "tool_power_wall") {
-            data.wallTool.power = readInt(value, header, "tool_power_wall");
+            data.wallTool.power = readInt(value, header, field);
          }
          else if (field == "tool_power_required_wall") {
-            data.wallTool.powerRequired = readBool(value, header, "tool_power_required_wall");
+            data.wallTool.powerRequired = readBool(value, header, field);
          }
          else if (field == "tool_type_wall") {
-            readEnum(data.wallTool.type, getToolTypeFromString, value, header, "tool_type_wall");
+            readEnum(data.wallTool.type, getToolTypeFromString, value, header, field);
          }
          else if (field == "attributes") {
             std::vector<std::string> attributes = clean(split(value, ','));
             for (std::string &attribute: attributes) {
                BlockType type;
-               if (readEnum(type, getBlockTypeFromString, attribute, header, "attributes")) {
+               if (readEnum(type, getBlockTypeFromString, attribute, header, field)) {
                   data.attributes = data.attributes | type;
                }
             }
          }
          else if (field == "dirt_grass_opposite") {
-            readID(data.dirtGrassOpposite, Blocks, value, header, "Dirt/Grass opposite (block)");
+            readID(data.dirtGrassOpposite, Blocks, value, header, field);
          }
          else {
             log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
@@ -199,25 +206,25 @@ void loadLiquidData(const std::vector<Header> &headers) {
             }
          }
          else if (field == "update_speed") {
-            data.updateSpeed = readInt(value, header, "update_speed");
+            data.updateSpeed = readInt(value, header, field);
          }
          else if (field == "move_speed_multiplier") {
-            data.moveSpeedMultiplier = readFloat(value, header, "move_speed_multiplier");
+            data.moveSpeedMultiplier = readFloat(value, header, field);
          }
          else if (field == "natural_light") {
-            data.naturalLight = readBool(value, header, "natural_light");
+            data.naturalLight = readBool(value, header, field);
          }
          else if (field == "glow") {
-            data.glow = readBool(value, header, "glow");
+            data.glow = readBool(value, header, field);
          }
          else if (field == "damage_player") {
-            data.damagePlayer = readBool(value, header, "damage_player");
+            data.damagePlayer = readBool(value, header, field);
          }
          else if (field == "damage_min") {
-            data.damageMin = readInt(value, header, "damage_min");
+            data.damageMin = readInt(value, header, field);
          }
          else if (field == "damage_max") {
-            data.damageMax = readInt(value, header, "damage_max");
+            data.damageMax = readInt(value, header, field);
          }
          else if (field == "conversion") {
             std::vector<Line> dictionary = getDictionaryValue(value, ',', '=');
@@ -263,55 +270,55 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             }
          }
          else if (field == "type") {
-            readEnum(data.type, getFurnitureTypeFromString, value, header, "type");
+            readEnum(data.type, getFurnitureTypeFromString, value, header, field);
          }
          else if (field == "texture_size") {
-            data.textureSize = readInt(value, header, "texture_size");
+            data.textureSize = readInt(value, header, field);
          }
          else if (field == "tree_size_min") {
-            data.treeSizeMin = readInt(value, header, "tree_size_min");
+            data.treeSizeMin = readInt(value, header, field);
          }
          else if (field == "tree_size_max") {
-            data.treeSizeMax = readInt(value, header, "tree_size_max");
+            data.treeSizeMax = readInt(value, header, field);
          }
          else if (field == "tree_root_chance") {
-            data.treeRootChance = readInt(value, header, "tree_root_chance");
+            data.treeRootChance = readInt(value, header, field);
          }
          else if (field == "tree_branch_chance") {
-            data.treeBranchChance = readInt(value, header, "tree_branch_chance");
+            data.treeBranchChance = readInt(value, header, field);
          }
          else if (field == "tree_is_cactus") {
-            data.treeIsCactus = readBool(value, header, "tree_is_cactus");
+            data.treeIsCactus = readBool(value, header, field);
          }
          else if (field == "tree_cactus_flower_chance") {
-            data.treeCactusFlowerChance = readInt(value, header, "tree_cactus_flower_chance");
+            data.treeCactusFlowerChance = readInt(value, header, field);
          }
          else if (field == "sapling_grows_into") {
-            readID(data.saplingGrowsInto, Furnit, value, header, "sapling_grows_into");
+            readID(data.saplingGrowsInto, Furnit, value, header, field);
          }
          else if (field == "sapling_grow_speed_min") {
-            data.saplingGrowSpeedMin = readFloat(value, header, "sapling_grow_speed_min");
+            data.saplingGrowSpeedMin = readFloat(value, header, field);
          }
          else if (field == "sapling_grow_speed_max") {
-            data.saplingGrowSpeedMax = readFloat(value, header, "sapling_grow_speed_max");
+            data.saplingGrowSpeedMax = readFloat(value, header, field);
          }
          else if (field == "crafting_range") {
-            data.craftingRange = readFloat(value, header, "crafting_range");
+            data.craftingRange = readFloat(value, header, field);
          }
          else if (field == "crafting_station_type") {
-            readEnum(data.craftingStationType, getCraftingStationTypeFromString, value, header, "crafting_station_type");
+            readEnum(data.craftingStationType, getCraftingStationTypeFromString, value, header, field);
          }
          else if (field == "size") {
-            data.furnitureSize = readV2(value, header, "size");
+            data.furnitureSize = readV2(value, header, field);
          }
          else if (field == "face_player") {
-            data.shouldFacePlayer = readBool(value, header, "face_player");
+            data.shouldFacePlayer = readBool(value, header, field);
          }
          else if (field == "sapling_soil") {
             std::vector<std::string> array = clean(split(value, ','));
             for (std::string &soil: array) {
                blockid_t id;
-               if (readID(id, Blocks, soil, header, "sapling_soil")) {
+               if (readID(id, Blocks, soil, header, field)) {
                   saplingSoils.push_back(id);
                }
             }
@@ -320,25 +327,25 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             std::vector<std::string> array = clean(split(value, ','));
             for (std::string &soil: array) {
                blockid_t id;
-               if (readID(id, Blocks, soil, header, "tree_soil")) {
+               if (readID(id, Blocks, soil, header, field)) {
                   treeSoils.push_back(id);
                }
             }
          }
          else if (field == "drop_table") {
-            readID(data.tool.drop, DropTables, value, header, "drop_table");
+            readID(data.tool.drop, DropTables, value, header, field);
          }
          else if (field == "break_speed") {
-            data.tool.breakMultiplier = readFloat(value, header, "break_speed");
+            data.tool.breakMultiplier = readFloat(value, header, field);
          }
          else if (field == "tool_power") {
-            data.tool.power = readInt(value, header, "tool_power");
+            data.tool.power = readInt(value, header, field);
          }
          else if (field == "tool_power_required") {
-            data.tool.powerRequired = readBool(value, header, "tool_power_required");
+            data.tool.powerRequired = readBool(value, header, field);
          }
          else if (field == "tool_type") {
-            readEnum(data.tool.type, getToolTypeFromString, value, header, "tool_type");
+            readEnum(data.tool.type, getToolTypeFromString, value, header, field);
          }
          else {
             log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
@@ -368,35 +375,35 @@ void loadItemData(const std::vector<Header> &headers) {
             }
          }
          else if (field == "block") {
-            readID(data.block, Blocks, value, header, "block");
+            readID(data.block, Blocks, value, header, field);
          }
          else if (field == "wall") {
-            readID(data.wall, Blocks, value, header, "wall");
+            readID(data.wall, Blocks, value, header, field);
          }
          else if (field == "furniture") {
-            readID(data.furniture, Furnit, value, header, "furniture");
+            readID(data.furniture, Furnit, value, header, field);
          }
          else if (field == "liquid") {
-            readID(data.liquid, Liquids, value, header, "liquid");
+            readID(data.liquid, Liquids, value, header, field);
          }
          else if (field == "stack_size") {
-            data.stackSize = readInt(value, header, "stack_size");
+            data.stackSize = readInt(value, header, field);
          }
          else if (field == "action") {
-            readEnum(data.action, getItemActionTypeFromString, value, header, "action");
+            readEnum(data.action, getItemActionTypeFromString, value, header, field);
          }
          else if (field == "tool_type") {
-            readEnum(data.tool.type, getToolTypeFromString, value, header, "tool_type");
+            readEnum(data.tool.type, getToolTypeFromString, value, header, field);
             data.action = ItemActionType::tool;
          }
          else if (field == "tool_power") {
-            data.tool.power = readInt(value, header, "tool_power");
+            data.tool.power = readInt(value, header, field);
          }
          else if (field == "tool_break_multiplier") {
-            data.tool.breakMultiplier = readFloat(value, header, "tool_break_multiplier");
+            data.tool.breakMultiplier = readFloat(value, header, field);
          }
          else if (field == "action_size_multiplier") {
-            data.actionSizeMultiplier = readFloat(value, header, "action_size_multiplier");
+            data.actionSizeMultiplier = readFloat(value, header, field);
          }
          else {
             log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
@@ -458,13 +465,13 @@ void loadRecipeData(const std::vector<Header> &headers) {
 
       for (auto &[field, value]: header.lines) {
          if (field == "output") {
-            readID(data.result, Items, value, header, "output");
+            readID(data.result, Items, value, header, field);
          }
          else if (field == "count") {
-            data.count = readInt(value, header, "count");
+            data.count = readInt(value, header, field);
          }
          else if (field == "crafting_station") {
-            readEnum(data.station, getCraftingStationTypeFromString, value, header, "crafting_station");
+            readEnum(data.station, getCraftingStationTypeFromString, value, header, field);
          }
          else if (field == "input") {
             std::vector<std::string> values = clean(split(value, ','));
