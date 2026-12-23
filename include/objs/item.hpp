@@ -1,10 +1,9 @@
 #pragma once
 #include "mngr/registry.hpp"
 #include <raylib.h>
-#include <string>
 #include <vector>
 
-// item data
+// Enumerations
 
 enum class ItemActionType: unsigned char {
    none,
@@ -21,6 +20,21 @@ enum class ToolType: unsigned char {
    axe,
    hammer,
 };
+
+enum class CraftingStationType: unsigned char {
+   none,
+   workbench,
+   furnace,
+   anvil,
+   sawmill,
+   count
+};
+
+extern const std::unordered_map<std::string, ItemActionType> ItemActionTypes;
+extern const std::unordered_map<std::string, ToolType> ToolTypes;
+extern const std::unordered_map<std::string, CraftingStationType> CraftingStationTypes;
+
+// Item data
 
 struct ToolData {
    droptableid_t drop = 0;
@@ -42,59 +56,6 @@ struct ItemData {
    int stackSize = 9999;
    float actionSizeMultiplier = 1.0f;
 };
-
-// drop data
-
-struct Drop {
-   Drop(itemid_t item, float dropChance, int dropMin, int dropMax)
-      : item(item), dropChance(dropChance), dropMin(dropMin), dropMax(dropMax) {}
-
-   itemid_t item = 0;
-   float dropChance = 1.0f;
-   int dropMin = 1;
-   int dropMax = 1;
-};
-
-struct DropTable {
-   std::vector<Drop> drops;
-};
-
-// recipes
-
-enum class CraftingStationType: unsigned char {
-   none,
-   workbench,
-   furnace,
-   anvil,
-   sawmill,
-   count
-};
-
-struct RecipeInput {
-   itemid_t item = 0;
-   int count = 1;
-};
-
-struct RecipeData {
-   CraftingStationType station = CraftingStationType::none;
-   std::vector<RecipeInput> inputs;
-   itemid_t result = 0;
-   int count = 1;
-};
-
-// registries
-
-extern Registry<ItemData, itemid_t> Items;
-extern Registry<DropTable, droptableid_t> DropTables;
-extern Registry<RecipeData, recipeid_t> Recipes;
-extern size_t MaterialCount;
-
-const ToolType *getToolTypeFromString(const std::string &type);
-const ItemActionType *getItemActionTypeFromString(const std::string &action);
-const CraftingStationType *getCraftingStationTypeFromString(const std::string &type);
-Vector2 getItemSize(itemid_t id, Vector2 size);
-
-// items
 
 struct Item {
    int count = 0;
@@ -128,7 +89,37 @@ struct DroppedItem {
    Rectangle getBounds() const;
 };
 
-// recipe data things
+Vector2 getItemSize(itemid_t id, Vector2 size);
+
+// Drop table data
+
+struct Drop {
+   Drop(itemid_t item, float dropChance, int dropMin, int dropMax)
+      : item(item), dropChance(dropChance), dropMin(dropMin), dropMax(dropMax) {}
+
+   itemid_t item = 0;
+   float dropChance = 1.0f;
+   int dropMin = 1;
+   int dropMax = 1;
+};
+
+struct DropTable {
+   std::vector<Drop> drops;
+};
+
+// Recipe data
+
+struct RecipeInput {
+   itemid_t item = 0;
+   int count = 1;
+};
+
+struct RecipeData {
+   CraftingStationType station = CraftingStationType::none;
+   std::vector<RecipeInput> inputs;
+   itemid_t result = 0;
+   int count = 1;
+};
 
 struct RecipeItemPosition {
    int index;
@@ -144,3 +135,10 @@ struct DisplayRecipe {
    recipeid_t recipe;
    int count;
 };
+
+// Registries
+
+extern Registry<ItemData, itemid_t> Items;
+extern Registry<DropTable, droptableid_t> DropTables;
+extern Registry<RecipeData, recipeid_t> Recipes;
+extern size_t MaterialCount;

@@ -639,12 +639,11 @@ bool c_listitems(Console &console, std::vector<std::string> &args, GameState &st
 
 bool c_listblocks(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Blocks:", GRAY);
-   const std::unordered_map<std::string, BlockType> &blockTypeMap = getBlockTypeMap();   
    for (size_t i = 0; i < Blocks.count; ++i) {
       const BlockData &block = Blocks.get(i);
       std::string type;
 
-      for (const auto &[name, attr]: blockTypeMap) {
+      for (const auto &[name, attr]: BlockTypes) {
          if (BlockTypeHas(block.attributes, attr)) {
             type += name + ' ';
          }
@@ -657,12 +656,11 @@ bool c_listblocks(Console &console, std::vector<std::string> &args, GameState &s
 
 bool c_listfurniture(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Furniture:", GRAY);
-   const std::unordered_map<std::string, FurnitureType> &typeMap = getFurnitureTypeMap();   
    for (size_t i = 1; i < Furnit.count; ++i) {
       const FurnitureData &furniture = Furnit.get(i);
       std::string type = "none";
 
-      for (const auto &[name, t]: typeMap) {
+      for (const auto &[name, t]: FurnitureTypes) {
          if (t == furniture.type) {
             type = name;
             break;

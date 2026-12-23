@@ -46,17 +46,18 @@ inline static bool isOk(bool ok, const Header &header, const std::string &value,
 
 template<class T, typename ID>
 inline static bool readID(ID &id, const Registry<T, ID> &reg, const std::string &value, const std::string &field, const Header &header, const char *label) {
-   if (field != label || !isOk(reg.isNameValid(value), header, value, label, "object")) return false;
+   if (field != label) return false;
+   if (!isOk(reg.isNameValid(value), header, value, label, "object")) return true;
    id = reg.getID(value);
    return true;
 }
 
 template<class Value>
-inline static bool readEnum(Value &set, const Value *(*get)(const std::string&), const std::string &value, const std::string &field, const Header &header, const char *label) {
+inline static bool readEnum(Value &set, const std::unordered_map<std::string, Value> &map, const std::string &value, const std::string &field, const Header &header, const char *label) {
    if (field != label) return false;
-   const Value *type = get(value);
-   if (!isOk(type != nullptr, header, value, label, "type")) return false;
-   set = *type;
+   if (auto it = map.find(value); isOk(it != map.end(), header, value, label, "type")) {
+      set = it->second;
+   }
    return true;
 }
 
@@ -65,7 +66,7 @@ inline static bool readValue(const char *name, T(*f)(const std::string&, bool*),
    if (field != label) return false;
    bool ok = true;
    T result = f(value, &ok);
-   if (!isOk(ok, header, value, label, name)) return false;
+   if (!isOk(ok, header, value, label, name)) return true;
    set = result;
    return true;
 }
@@ -75,7 +76,7 @@ inline static bool readValueSep(const char *name, T(*f)(const std::string&, char
    if (field != label) return false;
    bool ok = true;
    T result = f(value, ',', &ok);
-   if (!isOk(ok, header, value, label, name)) return false;
+   if (!isOk(ok, header, value, label, name)) return true;
    set = result;
    return true;
 }
@@ -113,12 +114,11 @@ inline static bool readBlockAttributes(BlockType &blockType, const std::string &
    if (field != label) return false;
    std::vector<std::string> attributes = clean(split(value, ','));
    for (std::string &attribute: attributes) {
-      const BlockType *get = getBlockTypeFromString(attribute);
-      if (get == nullptr) {
-         log(WARNING, "[%s] '%s': '%s' is not a valid block attribute.\n", header.name.c_str(), label, value.c_str());
+      if (auto it = BlockTypes.find(attribute); it != BlockTypes.end()) {
+         blockType = blockType | it->second;
          continue;
       }
-      blockType = blockType | *get;
+      log(WARNING, "[%s] '%s': '%s' is not a valid block attribute.\n", header.name.c_str(), label, attribute.c_str());
    }
    return true;
 }
@@ -146,7 +146,7 @@ inline static bool readSoilData(std::vector<blockid_t> &soils, const std::string
    std::vector<std::string> array = clean(split(value, ','));
    for (std::string &soil: array) {
       if (!Blocks.isNameValid(soil)) {
-         log(WARNING, "[%s] '%s': '%s' is not a valid block.\n", header.name.c_str(), label, value.c_str());
+         log(WARNING, "[%s] '%s': '%s' is not a valid block.\n", header.name.c_str(), label, soil.c_str());
          continue;
       }
       soils.push_back(Blocks.getID(soil));
@@ -241,12 +241,12 @@ void loadBlockData(const std::vector<Header> &headers) {
             || readFloat(data.tool.breakMultiplier, value, field, header, "break_speed")
             || readInt(data.tool.power, value, field, header, "tool_power")
             || readBool(data.tool.powerRequired, value, field, header, "tool_power_required")
-            || readEnum(data.tool.type, getToolTypeFromString, value, field, header, "tool_type")
+            || readEnum(data.tool.type, ToolTypes, value, field, header, "tool_type")
             || readID(data.wallTool.drop, DropTables, value, field, header, "drop_table_wall")
             || readFloat(data.wallTool.breakMultiplier, value, field, header, "break_speed_wall")
             || readInt(data.wallTool.power, value, field, header, "tool_power_wall")
             || readBool(data.wallTool.powerRequired, value, field, header, "tool_power_required_wall")
-            || readEnum(data.wallTool.type, getToolTypeFromString, value, field, header, "tool_type_wall")
+            || readEnum(data.wallTool.type, ToolTypes, value, field, header, "tool_type_wall")
             || readID(data.dirtGrassOpposite, Blocks, value, field, header, "dirt_grass_opposite")
             || readBlockAttributes(data.attributes, value, field, header, "attributes")
             || invalidField(header, field);
@@ -286,7 +286,7 @@ void loadFurnitureData(const std::vector<Header> &headers) {
 
       for (auto &[field, value]: header.lines) {
          readTexture(noTexture, data.texture, value, field, "texture")
-            || readEnum(data.type, getFurnitureTypeFromString, value, field, header, "type")
+            || readEnum(data.type, FurnitureTypes, value, field, header, "type")
             || readInt(data.textureSize, value, field, header, "texture_size")
             || readInt(data.treeSizeMin, value, field, header, "tree_size_min")
             || readInt(data.treeSizeMax, value, field, header, "tree_size_max")
@@ -297,7 +297,7 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             || readID(data.saplingGrowsInto, Furnit, value, field, header, "sapling_grows_into")
             || readFloat(data.saplingGrowSpeedMin, value, field, header, "sapling_grow_speed_min")
             || readFloat(data.saplingGrowSpeedMax, value, field, header, "sapling_grow_speed_max")
-            || readEnum(data.craftingStationType, getCraftingStationTypeFromString, value, field, header, "crafting_station_type")
+            || readEnum(data.craftingStationType, CraftingStationTypes, value, field, header, "crafting_station_type")
             || readFloat(data.craftingRange, value, field, header, "crafting_range")
             || readV2(data.furnitureSize, value, field, header, "size")
             || readBool(data.shouldFacePlayer, value, field, header, "face_player")
@@ -307,7 +307,7 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             || readFloat(data.tool.breakMultiplier, value, field, header, "break_speed")
             || readInt(data.tool.power, value, field, header, "tool_power")
             || readBool(data.tool.powerRequired, value, field, header, "tool_power_required")
-            || readEnum(data.tool.type, getToolTypeFromString, value, field, header, "tool_type")
+            || readEnum(data.tool.type, ToolTypes, value, field, header, "tool_type")
             || invalidField(header, field);
       }
       defaultTexture(noTexture, data.texture, header);
@@ -327,9 +327,9 @@ void loadItemData(const std::vector<Header> &headers) {
             || readID(data.furniture, Furnit, value, field, header, "furniture")
             || readID(data.liquid, Liquids, value, field, header, "liquid")
             || readInt(data.stackSize, value, field, header, "stack_size")
-            || readEnum(data.action, getItemActionTypeFromString, value, field, header, "action")
+            || readEnum(data.action, ItemActionTypes, value, field, header, "action")
             || readFloat(data.actionSizeMultiplier, value, field, header, "action_size_multiplier")
-            || readEnum(data.tool.type, getToolTypeFromString, value, field, header, "tool_type")
+            || readEnum(data.tool.type, ToolTypes, value, field, header, "tool_type")
             || readInt(data.tool.power, value, field, header, "tool_power")
             || readFloat(data.tool.breakMultiplier, value, field, header, "tool_break_multiplier")
             || invalidField(header, field);
@@ -383,7 +383,7 @@ void loadRecipeData(const std::vector<Header> &headers) {
       for (auto &[field, value]: header.lines) {
          readID(data.result, Items, value, field, header, "output")
             || readInt(data.count, value, field, header, "count")
-            || readEnum(data.station, getCraftingStationTypeFromString, value, field, header, "crafting_station")
+            || readEnum(data.station, CraftingStationTypes, value, field, header, "crafting_station")
             || readRecipeInputs(data.inputs, usedItems, value, field, header, "input")
             || invalidField(header, field);
       }

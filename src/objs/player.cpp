@@ -20,7 +20,7 @@ constexpr float playerSpeed   = 0.364f;
 constexpr float flySpeed      = 0.6f;
 constexpr float fastFlySpeed  = 1.2f;
 constexpr float airMultiplier = 0.600f;
-constexpr float jumpSpeed     = 0.950f;
+constexpr float jumpSpeed     = 0.740f;
 constexpr float gravity       = 0.028f;
 constexpr float maxGravity    = 1.333f;
 constexpr float acceleration  = 0.083f;
@@ -224,19 +224,22 @@ void Player::updateCollisions(Map &map) {
          }
          honeyTileCount += map.is(x, y, BlockType::sticky);
 
-         if (((map.getBlock(x, y).platformOverride || map.is(x, y, BlockType::platform)) && (!blockInput && IsKeyDown(KEY_S))) || (!map.getBlock(x, y).platformOverride && !map.is(x, y, BlockType::solid))) {
+         bool isPlatform = (map.getBlock(x, y).platformOverride || map.is(x, y, BlockType::platform));
+         if (isPlatform ? (!blockInput && IsKeyDown(KEY_S)) : !map.is(x, y, BlockType::solid)) {
             continue;
          }
 
          // Not necessary in both loops
-         blocksInHeadX1 += (y <= position.y + 1.0f && x >= position.x + playerSize.x / 2.0f && !map.is(x, y, BlockType::platform) && !map.blocks[y * map.sizeX + x].platformOverride);
-         blocksInHeadX2 += (y <= position.y + 1.0f && x <  position.x + playerSize.x / 2.0f && !map.is(x, y, BlockType::platform) && !map.blocks[y * map.sizeX + x].platformOverride);
+         if (!isPlatform && y <= position.y + 1.0f) {
+            blocksInHeadX1 += (x >= position.x + playerSize.x / 2.0f);
+            blocksInHeadX2 += (x <  position.x + playerSize.x / 2.0f);
+         }
 
          if (!CheckCollisionRecs({position.x, position.y, playerSize.x, playerSize.y}, {(float)x, (float)y, 1.f, 1.f})) {
             continue;
          }
 
-         if (previousPosition.y >= y + 1.f && !map.is(x, y, BlockType::platform)) {
+         if (previousPosition.y >= y + 1.f && !isPlatform) {
             velocity.y = std::max(0.f, velocity.y);
             position.y = y + 1.f;
             collisionY = true;
@@ -278,7 +281,7 @@ void Player::updateCollisions(Map &map) {
          }
          honeyTileCount += map.is(x, y, BlockType::sticky);
 
-         if (!map.is(x, y, BlockType::solid) || map.is(x, y, BlockType::platform)) {
+         if (!map.is(x, y, BlockType::solid) || map.is(x, y, BlockType::platform) || map.getBlock(x, y).platformOverride) {
             continue;
          }
 

@@ -2,7 +2,7 @@
 #include "objs/furniture.hpp"
 #include <unordered_map>
 
-// constants
+// Constants
 
 constexpr inline Color wallTint = {120, 120, 120, 255};
 constexpr inline liquidlayer_t maxLiquidLayers = 32;
@@ -10,7 +10,7 @@ constexpr inline liquidlayer_t minLiquidLayers = maxLiquidLayers / 8;
 constexpr inline liquidlayer_t liquidToBlockThreshold = maxLiquidLayers / 4;
 constexpr inline liquidlayer_t playerLiquidThreshold = maxLiquidLayers / 2;
 
-// block
+// Block data
 
 enum class TileType: unsigned char {
    root,
@@ -86,9 +86,7 @@ struct LiquidData {
 
 extern Registry<BlockData, blockid_t> Blocks;
 extern Registry<LiquidData, liquidid_t> Liquids;
-
-const BlockType *getBlockTypeFromString(const std::string &name);
-const std::unordered_map<std::string, BlockType> &getBlockTypeMap();
+extern const std::unordered_map<std::string, BlockType> BlockTypes;
 
 // Map
 
@@ -98,7 +96,7 @@ struct Map {
    void initContainers();
    ~Map();
 
-   // setters
+   // Setters
 
    void setRow(int y, const std::string &name);
    void setWallRow(int y, const std::string &name);
@@ -121,13 +119,13 @@ struct Map {
    void swapBlocks(int oldX, int oldY, int newX, int newY);
    void swapLiquids(int oldX, int oldY, int newX, int newY);
 
-   // furniture
+   // Furniture
 
    void updateFurniture(Player &player, Rectangle physicsBounds, Vector2 mousePos, float dt);
    void addFurniture(Furniture &object);
    void removeFurniture(Furniture &object);
 
-   // getters
+   // Getters
 
    const Block &getBlock(int x, int y) const;
    const Wall &getWall(int x, int y) const;
@@ -152,7 +150,7 @@ struct Map {
    liquidid_t getLiquidId(int x, int y) const;
    LiquidData &getLiquidData(int x, int y) const;
 
-   // render
+   // Render
 
    void renderLight(const Camera2D &camera, Texture2D &texture, float x, float y, const Vector2 &size, const Color &color);
    void render(const std::vector<struct DroppedItem> &droppedItems, const struct Player &player, float accumulator, float lightFade, const Rectangle &cameraBounds, const Camera2D &camera);

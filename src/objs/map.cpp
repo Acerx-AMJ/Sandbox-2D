@@ -7,7 +7,7 @@
 
 // Registries
 
-static const std::unordered_map<std::string, BlockType> blockAttributeStrings {{
+const std::unordered_map<std::string, BlockType> BlockTypes {{
    {"empty", BlockType::empty}, {"grass", BlockType::grass}, {"dirt", BlockType::dirt}, {"sand", BlockType::sand},
    {"ice", BlockType::ice}, {"solid", BlockType::solid}, {"platform", BlockType::platform}, {"translucent", BlockType::translucent},
    {"lightsource", BlockType::lightsource}, {"torch", BlockType::torch}, {"flowable", BlockType::flowable}, {"sticky", BlockType::sticky},
@@ -17,18 +17,7 @@ static const std::unordered_map<std::string, BlockType> blockAttributeStrings {{
 Registry<BlockData, blockid_t> Blocks ("air", {.attributes = BlockType::empty | BlockType::translucent | BlockType::flowable});
 Registry<LiquidData, liquidid_t> Liquids ("none", {});
 
-const BlockType *getBlockTypeFromString(const std::string &name) {
-   if (auto it = blockAttributeStrings.find(name); it != blockAttributeStrings.end()) {
-      return &it->second;
-   }
-   return nullptr;
-}
-
-const std::unordered_map<std::string, BlockType> &getBlockTypeMap() {
-   return blockAttributeStrings;
-}
-
-// constructors
+// Map constructors
 
 void Map::init() {
    initThreadSafe();
@@ -52,7 +41,7 @@ Map::~Map() {
    if (lightmap.id != 0) UnloadRenderTexture(lightmap);
 }
 
-// setters
+// Setters
 
 void Map::setRow(int y, const std::string &name) {
    blockid_t id = Blocks.getID(name);
@@ -223,7 +212,7 @@ void Map::removeFurniture(Furniture &object) {
    furniture[object.mapIdentifier].id = 0;
 }
 
-// getters
+// Getters
 
 const Block &Map::getBlock(int x, int y) const {
    return blocks[y * sizeX + x];
@@ -308,7 +297,7 @@ LiquidData &Map::getLiquidData(int x, int y) const {
    return Liquids.get(liquidTypes[y * sizeX + x]);
 }
 
-// render
+// Render
 
 void Map::renderLight(const Camera2D &camera, Texture2D &texture, float x, float y, const Vector2 &size, const Color &color) {
    drawTexture(texture, {(((x + 0.5f - camera.target.x) * camera.zoom) + camera.offset.x) / 2.0f, (((y + 0.5f - camera.target.y) * camera.zoom) + camera.offset.y) / 2.0f}, size, CENTER, color);

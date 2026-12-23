@@ -44,9 +44,7 @@ struct FurniturePiece {
 };
 
 extern Registry<FurnitureData, furnitureid_t> Furnit;
-
-const FurnitureType *getFurnitureTypeFromString(const std::string &name);
-const std::unordered_map<std::string, FurnitureType> &getFurnitureTypeMap();
+extern const std::unordered_map<std::string, FurnitureType> FurnitureTypes;
 
 bool isSaplingSoil(blockid_t id);
 bool isTreeSoil(blockid_t id);
@@ -56,7 +54,7 @@ std::vector<furnitureid_t> &getSaplingsFromSoil(blockid_t id);
 std::vector<furnitureid_t> &getTreesFromSoil(blockid_t id);
 void setFurniture(const std::string &name, FurnitureData data, const std::vector<blockid_t> &saplingSoils, const std::vector<blockid_t> &treeSoils);
 
-// furniture
+// Furniture
 
 struct Furniture {
    void init(furnitureid_t id, int x, int y, int width, int height);

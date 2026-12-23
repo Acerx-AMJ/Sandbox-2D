@@ -1,14 +1,14 @@
 #include "game/loadingState.hpp"
 #include <raylib.h>
 
-constexpr int minWindowWidth  = 800;
-constexpr int minWindowHeight = 600;
+constexpr inline int MIN_WINDOW_WIDTH = 800;
+constexpr inline int MIN_WINDOW_HEIGHT = 600;
 
 int main() {
    SetTraceLogLevel(LOG_WARNING);
    SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_MAXIMIZED);
-   InitWindow(minWindowWidth, minWindowHeight, "Sandbox-2D");
-   SetWindowMinSize(minWindowWidth, minWindowHeight);
+   InitWindow(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT, "Sandbox-2D");
+   SetWindowMinSize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
    InitAudioDevice();
    SetExitKey(KEY_NULL);
 

@@ -6,6 +6,7 @@
 - remove fixed update from state
 - update color palette to epik216
 - move all static enum maps to data
+- enforce a single code style and document it in README.md
 
 ### Furniture
 - Add furniture with chest logic.

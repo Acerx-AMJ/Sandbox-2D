@@ -8,27 +8,16 @@
 
 // Registries
 
-constexpr int treeWidth = 3;
-constexpr int furnitureInteractionRange = 8.0f;
+constexpr static int treeWidth = 3;
+constexpr static int furnitureInteractionRange = 8.0f;
 
-static const std::unordered_map<std::string, FurnitureType> furnitureTypeStrings {{
+const std::unordered_map<std::string, FurnitureType> FurnitureTypes {{
    {"none", FurnitureType::none}, {"tree", FurnitureType::tree}, {"sapling", FurnitureType::sapling}, {"walkable", FurnitureType::walkable},
    {"nonwalkable", FurnitureType::nonWalkable}, {"door", FurnitureType::door},
 }};
 
 Registry<FurnitureData, furnitureid_t> Furnit;
 static std::unordered_map<blockid_t, std::vector<furnitureid_t>> saplingSoils, treeSoils;
-
-const FurnitureType *getFurnitureTypeFromString(const std::string &name) {
-   if (auto it = furnitureTypeStrings.find(name); it != furnitureTypeStrings.end()) {
-      return &it->second;
-   }
-   return nullptr;
-}
-
-const std::unordered_map<std::string, FurnitureType> &getFurnitureTypeMap() {
-   return furnitureTypeStrings;
-}
 
 bool isSaplingSoil(blockid_t id) {
    return saplingSoils.find(id) != saplingSoils.end();
@@ -151,7 +140,7 @@ bool Furniture::setPlant(const Map &map, FurnitureData &data, bool previewing) {
    return true;
 }
 
-// furniture update functions
+// Update functions
 
 void Furniture::destroy(Map &map) {
    map.removeFurniture(*this);
