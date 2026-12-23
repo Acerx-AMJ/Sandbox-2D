@@ -8,15 +8,21 @@
 #include <mutex>
 #include <vector>
 
-constexpr int buttonsInWorldFrame = 7;
+// Constants
+
+constexpr inline int BUTTONS_IN_WORLD_FRAME = 7;
+
+// Menu state
 
 struct MenuState: public State {
-   enum class Phase {title, levelSelection, levelCreation, levelRenaming, generatingLevel};
-
    MenuState();
    ~MenuState() = default;
 
-   // void preload() override;
+   // Phase
+
+   enum class Phase: unsigned char {
+      title, levelSelection, levelCreation, levelRenaming, generatingLevel
+   };
 
    // Update
 
@@ -59,20 +65,17 @@ struct MenuState: public State {
 
    // Members
 
-   Button playButton, optionsButton, quitButton;
-   Button backButton, renameButton, deleteButton, favoriteButton, playWorldButton, newButton;
-   Button backButtonCreation, createButtonCreation;
-   Button backButtonRenaming, renameButtonRenaming;
-   Button *selectedButton = nullptr; 
+   Button playButton, optionsButton, quitButton, backButton, renameButton, deleteButton,
+          favoriteButton, playWorldButton, newButton, backButtonCreation, createButtonCreation,
+          backButtonRenaming, renameButtonRenaming, *selectedButton = nullptr; 
 
-   Rectangle worldFrame;
    CheckBox shouldWorldBeFlat;
    Input worldName, worldSearchBar, renameInput;
    Bar generationProgressBar;
 
    std::vector<std::string> favoriteWorlds;
    std::vector<Button> worldButtons;
-   Rectangle worldFrameButtonRects[buttonsInWorldFrame];
+   Rectangle worldFrame, worldFrameButtonRects[BUTTONS_IN_WORLD_FRAME];
    Background background;
 
    std::string selectedWorld, generationSplash, generationInfoText, generationInfoTextShown;
@@ -99,5 +102,6 @@ struct MenuState: public State {
    // Assets
 
    Font font;
-   Texture longButtonTexture, longSelectedButtonTexture, buttonTexture, searchBarTexture, barTexture, titleTexture, starTexture, scrollframeTexture, scrollbarTexture;
+   Texture longButtonTexture, longSelectedButtonTexture, buttonTexture, searchBarTexture,
+           barTexture, titleTexture, starTexture, scrollframeTexture, scrollbarTexture;
 };

@@ -3,7 +3,7 @@
 
 // Constants
 
-constexpr inline float furniturePreviewAlpha = 0.75f;
+constexpr inline float FURNITURE_PREVIEW_ALPHA = 0.75f;
 
 // Registries
 

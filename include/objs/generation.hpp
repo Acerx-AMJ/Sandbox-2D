@@ -23,12 +23,9 @@ struct MapGenerator {
 
    Vector2 findPlayerSpawnLocation();
 
-   // Getter functions
-
-   Biome getBiome(int x);
-
    // Other functions
 
+   Biome getBiome(int x);
    void setInfo(const std::string &text, float progress);
 
    // Members

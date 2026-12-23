@@ -11,19 +11,19 @@
 
 // Constants
 
-constexpr Vector2 inventoryGridPosition = {0.01f, 0.01f};
-constexpr Vector2 inventoryGridSize = {0.35f * (inventoryWidth / float(inventoryHeight + 1)), 0.35f};
-constexpr Vector2 craftingGridPosition = {0.01f, 0.4f};
-constexpr Vector2 craftingGridsize = {0.07f, 0.07f * craftingSlots};
+constexpr static Vector2 INVENTORY_GRID_POSITION = {0.01f, 0.01f};
+constexpr static Vector2 INVENTORY_GRID_SIZE = {0.35f * (INVENTORY_WIDTH / float(INVENTORY_HEIGHT + 1)), 0.35f};
+constexpr static Vector2 CRAFTING_GRID_POSITION = {0.01f, 0.4f};
+constexpr static Vector2 CRAFTING_GRID_SIZE = {0.07f, 0.07f * CRAFTING_SLOTS};
 
-constexpr float slotScale = 0.95f;
-constexpr float itemScale = 0.5f;
-constexpr float itemFontSize = 25.0f;
-constexpr float initialMouseInterval = 0.4f;
-constexpr float mouseIntervalMult = 0.8f;
-constexpr float minMouseInterval = 0.005f;
+constexpr static float SLOT_SCALE = 0.95f;
+constexpr static float ITEM_SCALE = 0.5f;
+constexpr static float ITEM_FONT_SIZE = 25.0f;
+constexpr static float INITIAL_MOUSE_INTERVAL = 0.4f;
+constexpr static float MOUSE_INTERVAL_MULTIPLIER = 0.8f;
+constexpr static float MIN_MOUSE_INTERVAL = 0.005f;
 
-// constructor
+// Constructor
 
 Inventory::Inventory() {
    font = getFont("andy");
@@ -35,7 +35,7 @@ Inventory::Inventory() {
    recipeData.reserve(MaterialCount);
 }
 
-// update functions
+// Update functions
 
 void Inventory::update(float dt, const std::vector<char> &nearStations, bool canSwitchOnScroll) {
    int lastSelected = selected;
@@ -63,16 +63,16 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
    }
 
    // Handle item operations
-   Rectangle grid = mapRatioToArea(R4(inventoryGridPosition, inventoryGridSize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
-   int columns = inventoryWidth;
-   int rows = inventoryHeight + 1;
+   Rectangle grid = mapRatioToArea(R4(INVENTORY_GRID_POSITION, INVENTORY_GRID_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+   int columns = INVENTORY_WIDTH;
+   int rows = INVENTORY_HEIGHT + 1;
 
-   Vector2 slotSize = getGridCellSize(grid, columns, rows) * slotScale;
+   Vector2 slotSize = getGridCellSize(grid, columns, rows) * SLOT_SCALE;
    Vector2 mousePos = GetMousePosition();
-   int amount = (open ? inventorySlots : inventoryWidth);
+   int amount = (open ? INVENTORY_SLOTS : INVENTORY_WIDTH);
 
    for (int i = 0; i < amount; ++i) {
-      if (!CheckCollisionPointRec(mousePos, R4(gridPosition(grid, columns, rows, i % inventoryWidth, i / inventoryWidth) - slotSize / 2.0f, slotSize))) {
+      if (!CheckCollisionPointRec(mousePos, R4(gridPosition(grid, columns, rows, i % INVENTORY_WIDTH, i / INVENTORY_WIDTH) - slotSize / 2.0f, slotSize))) {
          continue;
       }
       Item &item = items[i];
@@ -80,11 +80,11 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       setMouseOnUI(true);
       bool mousePressed = isMousePressedUI(MOUSE_BUTTON_LEFT);
       bool shouldResetClick = true;
-      bool isTrash = (i == trashSlot);
+      bool isTrash = (i == TRASH_SLOT);
       bool isValid = (open && item.id != 0);
 
       // select frames while inventory is closed
-      if (mousePressed && i < inventoryWidth) {
+      if (mousePressed && i < INVENTORY_WIDTH) {
          if (!open) playSound("click");
          selected = i;
          shouldResetClick = false;
@@ -98,7 +98,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       // quick-trashing
       else if (mousePressed && (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && isValid && !isTrash && !item.favorite) {
          playSound("trash");
-         items[trashSlot] = item;
+         items[TRASH_SLOT] = item;
          item = {};
          changed = true;
       }
@@ -110,7 +110,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       }
       // swap/discard items
       else if (mousePressed && open && selection.selected) {
-         playSound(i == trashSlot ? "trash" : "click");
+         playSound(i == TRASH_SLOT ? "trash" : "click");
          changed = true;
 
          if (i == selection.lastSelection) {
@@ -128,8 +128,8 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
                selection = {};
             }
          }
-         else if (i == trashSlot) {
-            items[trashSlot] = selection.item;
+         else if (i == TRASH_SLOT) {
+            items[TRASH_SLOT] = selection.item;
             selection = {};
          }
          else {
@@ -173,10 +173,10 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
    }
 
    // Update crafting
-   Rectangle craftingGrid = mapRatioToArea(R4(craftingGridPosition, craftingGridsize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
-   for (int i = 0; i < craftingSlots; ++i) {
+   Rectangle craftingGrid = mapRatioToArea(R4(CRAFTING_GRID_POSITION, CRAFTING_GRID_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+   for (int i = 0; i < CRAFTING_SLOTS; ++i) {
       Vector2 size = slotSize - slotSize * (std::abs(i - 2) * 0.075f);
-      if (!CheckCollisionPointRec(mousePos, R4(gridPosition(craftingGrid, 1, craftingSlots, 0, i) - size / 2.0f, size))) {
+      if (!CheckCollisionPointRec(mousePos, R4(gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 0, i) - size / 2.0f, size))) {
          continue;
       }
 
@@ -227,7 +227,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       }
    }
 
-   if (!open && selection.selected && selection.lastSelection < inventoryWidth) {
+   if (!open && selection.selected && selection.lastSelection < INVENTORY_WIDTH) {
       discardSelection();
    }
 
@@ -274,7 +274,7 @@ void Inventory::switchOnMouseWheel() {
          discardSelection();
       }
       else if (!open) {
-         selected = (selected + 1) % inventoryWidth;
+         selected = (selected + 1) % INVENTORY_WIDTH;
       }
       else if (!displayRecipes.empty()) {
          selectedRecipe = std::min<int>(displayRecipes.size() - 1, selectedRecipe + 1);
@@ -284,11 +284,11 @@ void Inventory::switchOnMouseWheel() {
    }
    else if (wheel <= -0.5f) {
       if (!open && selection.selected && selection.lastSelection != selected) {
-         selected = inventoryWidth - 1;
+         selected = INVENTORY_WIDTH - 1;
          discardSelection();
       }
       else if (!open) {
-         selected = (selected <= 0 ? inventoryWidth -1 : selected - 1);
+         selected = (selected <= 0 ? INVENTORY_WIDTH -1 : selected - 1);
       }
       else if (!displayRecipes.empty()) {
          selectedRecipe = std::max(0, selectedRecipe - 1);
@@ -304,13 +304,13 @@ void Inventory::updateMouseDown(float dt) {
       // Release the button to unlock crafting
       if (craftLock && !down) craftLock = false;
       mouseDown = false;
-      mouseTimer = mouseInterval = initialMouseInterval;
+      mouseTimer = mouseInterval = INITIAL_MOUSE_INTERVAL;
       return;
    }
 
    mouseTimer -= dt;
    if (mouseTimer <= 0.0f) {
-      mouseInterval = std::max(minMouseInterval, mouseInterval * mouseIntervalMult);
+      mouseInterval = std::max(MIN_MOUSE_INTERVAL, mouseInterval * MOUSE_INTERVAL_MULTIPLIER);
       mouseTimer += mouseInterval;
       mouseDown = true;
    }
@@ -319,7 +319,7 @@ void Inventory::updateMouseDown(float dt) {
    }
 }
 
-// recipe functions
+// Recipe functions
 
 Item Inventory::attemptToCraft(const std::vector<char> &nearStations, recipeid_t recipe, int craftCount) {
    auto it = craftableRecipes.find(recipe);
@@ -404,7 +404,7 @@ void Inventory::constructCraftableRecipes(const std::vector<char> &nearStations)
 
 void Inventory::constructRecipeData() {
    recipeData.clear();
-   for (int i = 0; i < realInventorySlots; ++i) {
+   for (int i = 0; i < REAL_INVENTORY_SLOTS; ++i) {
       const itemid_t id = items[i].id;
       const ItemData &data = Items.get(id);
       if (data.isMaterial) {
@@ -414,7 +414,7 @@ void Inventory::constructRecipeData() {
    }
 }
 
-// item functions
+// Item functions
 
 void Inventory::discardSelection() {
    if (!selection.selected || selection.lastSelection == -1) return;
@@ -441,20 +441,20 @@ void Inventory::dropItem(Item &item) {
 }
 
 bool Inventory::placeItem(Item &item2) {
-   int firstAvailableSpot = inventorySlots;
-   for (int i = 0; i < realInventorySlots; ++i) {
+   int firstAvailableSpot = INVENTORY_SLOTS;
+   for (int i = 0; i < REAL_INVENTORY_SLOTS; ++i) {
       Item &item1 = items[i];
 
       if (item1.id == item2.id && addItemCount(item1, item2) <= 0) {
          changed = true;
          return true;
       }
-      else if (firstAvailableSpot == inventorySlots && item1.id == 0) {
+      else if (firstAvailableSpot == INVENTORY_SLOTS && item1.id == 0) {
          firstAvailableSpot = i;
       }
    }
 
-   if (firstAvailableSpot != inventorySlots) {
+   if (firstAvailableSpot != INVENTORY_SLOTS) {
       items[firstAvailableSpot] = item2;
       item2 = {};
       changed = true;
@@ -493,12 +493,12 @@ void Inventory::pickItem(blockid_t blockId, blockid_t wallId, furnitureid_t furn
    }
 
    if (target == 0) return;
-   for (int i = 0; i < realInventorySlots; ++i) {
-      if (items[i].id == target && i < inventoryWidth) {
+   for (int i = 0; i < REAL_INVENTORY_SLOTS; ++i) {
+      if (items[i].id == target && i < INVENTORY_WIDTH) {
          selected = i;
          break;
       }
-      else if (items[i].id == target && i >= inventoryWidth) {
+      else if (items[i].id == target && i >= INVENTORY_WIDTH) {
          std::swap(items[selected], items[i]);
          break;
       }
@@ -533,26 +533,26 @@ void Inventory::useSelectedItem() {
    }
 }
 
-// frame functions
+// Frame functions
 
 Texture Inventory::getFrameTexture(int i) {
-   if (i == trashSlot) {
-      return (items[trashSlot].id == 0 ? frameTrash : frame);
+   if (i == TRASH_SLOT) {
+      return (items[TRASH_SLOT].id == 0 ? frameTrash : frame);
    }
    return (i == selected && items[i].favorite ? frameFavoriteSelected : (i == selected ? frameSelected : (items[i].favorite ? frameFavorite : frame)));
 }
 
 Color Inventory::getItemColor(itemid_t id) {
-   return (Items.get(id).action == ItemActionType::placeWall && Items.get(id).wall != 0 ? wallTint : WHITE);
+   return (Items.get(id).action == ItemActionType::placeWall && Items.get(id).wall != 0 ? WALL_TINT : WHITE);
 }
 
-// render
+// Render
 
 void Inventory::renderFrame(float fontSize, Vector2 position, Vector2 size, Item item, int i, bool externalSlot) {
    drawTexture(getFrameTexture(i), position, size);
 
    if (item.id != 0) {
-      drawTexture(Items.get(item.id).texture, position, getItemSize(item.id, size * itemScale), CENTER, getItemColor(item.id));
+      drawTexture(Items.get(item.id).texture, position, getItemSize(item.id, size * ITEM_SCALE), CENTER, getItemColor(item.id));
    }
 
    if (item.id != 0 && item.count > 1) {
@@ -560,40 +560,40 @@ void Inventory::renderFrame(float fontSize, Vector2 position, Vector2 size, Item
       drawText(font, textPosition, TextFormat("%d", item.count), fontSize);
    }
 
-   if (i < inventoryWidth || externalSlot) {
+   if (i < INVENTORY_WIDTH || externalSlot) {
       Vector2 textPosition = position - size / 3.0f;
-      drawText(font, textPosition, (i == trashSlot ? "BIN" : TextFormat("%d", i + 1)), fontSize);
+      drawText(font, textPosition, (i == TRASH_SLOT ? "BIN" : TextFormat("%d", i + 1)), fontSize);
    }
 }
 
 void Inventory::render() {
    // Inventory
-   Rectangle grid = mapRatioToArea(R4(inventoryGridPosition, inventoryGridSize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
-   int columns = inventoryWidth;
-   int rows = inventoryHeight + 1;
+   Rectangle grid = mapRatioToArea(R4(INVENTORY_GRID_POSITION, INVENTORY_GRID_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+   int columns = INVENTORY_WIDTH;
+   int rows = INVENTORY_HEIGHT + 1;
 
-   float fontSize = getFontSizeScaled(itemFontSize);
-   Vector2 size = getGridCellSize(grid, columns, rows) * slotScale;
-   int amount = (open ? inventorySlots : inventoryWidth);
+   float fontSize = getFontSizeScaled(ITEM_FONT_SIZE);
+   Vector2 size = getGridCellSize(grid, columns, rows) * SLOT_SCALE;
+   int amount = (open ? INVENTORY_SLOTS : INVENTORY_WIDTH);
 
    for (int i = 0; i < amount; ++i) {
-      Vector2 position = gridPosition(grid, columns, rows, i % inventoryWidth, i / inventoryWidth);
+      Vector2 position = gridPosition(grid, columns, rows, i % INVENTORY_WIDTH, i / INVENTORY_WIDTH);
       renderFrame(fontSize, position, size, items[i], i, false);
    }
 
-   bool externalSlot = !open && selection.selected && selection.lastSelection >= inventoryWidth;
+   bool externalSlot = !open && selection.selected && selection.lastSelection >= INVENTORY_WIDTH;
    if (externalSlot) {
-      Vector2 position = gridPosition(grid, columns, rows, inventoryWidth, 0);
+      Vector2 position = gridPosition(grid, columns, rows, INVENTORY_WIDTH, 0);
       renderFrame(fontSize, position, size, selection.item, selection.lastSelection, true);
    }
 
    // Crafting UI
    int displayCount = displayRecipes.size();
    if (open && displayCount != 0) {
-      Rectangle craftingGrid = mapRatioToArea(R4(craftingGridPosition, craftingGridsize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+      Rectangle craftingGrid = mapRatioToArea(R4(CRAFTING_GRID_POSITION, CRAFTING_GRID_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
 
-      for (int i = 0, r = selectedRecipe - 2; i < craftingSlots; ++i, ++r) {
-         Vector2 position = gridPosition(craftingGrid, 1, craftingSlots, 0, i);
+      for (int i = 0, r = selectedRecipe - 2; i < CRAFTING_SLOTS; ++i, ++r) {
+         Vector2 position = gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 0, i);
          if (r < 0 || r >= displayCount) {
             drawTexture(frame, position, size * 0.75f, CENTER, Fade(WHITE, 0.5f));
             continue;
@@ -602,7 +602,7 @@ void Inventory::render() {
          const DisplayRecipe &display = displayRecipes[r];
          const RecipeData &recipeData = Recipes.get(display.recipe);
          drawTexture((i == 2 ? frameSelected : frame), position, size - size * (std::abs(i - 2) * 0.075f));
-         drawTexture(Items.get(recipeData.result).texture, position, getItemSize(recipeData.result, size * itemScale), CENTER, getItemColor(recipeData.result));
+         drawTexture(Items.get(recipeData.result).texture, position, getItemSize(recipeData.result, size * ITEM_SCALE), CENTER, getItemColor(recipeData.result));
 
          if (recipeData.count > 1) {
             Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
@@ -617,27 +617,27 @@ void Inventory::render() {
       const RecipeData &recipeData = Recipes.get(recipe);
       std::string title = (recipeData.count == 1 ? toTitle(Recipes.getName(recipe)) : TextFormat("%s (%d)", toTitle(Recipes.getName(recipe)).c_str(), recipeData.count));
 
-      drawText(font, gridPosition(craftingGrid, 1, craftingSlots, 1, 0), TextFormat("%d Recipes", displayCount), fontSize, TOP_LEFT);
-      drawText(font, gridPosition(craftingGrid, 1, craftingSlots, 1, 1), title.c_str(), fontSize, TOP_LEFT);
+      drawText(font, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 1, 0), TextFormat("%d Recipes", displayCount), fontSize, TOP_LEFT);
+      drawText(font, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 1, 1), title.c_str(), fontSize, TOP_LEFT);
 
       // Crafing required materials
-      for (size_t i = 0; i < maxCraftingInputs && i < recipeData.inputs.size(); ++i) {
+      for (size_t i = 0; i < MAX_CRAFTING_INPUTS && i < recipeData.inputs.size(); ++i) {
          const RecipeInput &input = recipeData.inputs[i];
-         Vector2 position = gridPosition(craftingGrid, 1, craftingSlots, i + 1, 2);
+         Vector2 position = gridPosition(craftingGrid, 1, CRAFTING_SLOTS, i + 1, 2);
          Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
          drawTexture(frame, position, size * 0.75f);
-         drawTexture(Items.get(input.item).texture, position, getItemSize(input.item, size * itemScale * 0.75f), CENTER, getItemColor(input.item));
+         drawTexture(Items.get(input.item).texture, position, getItemSize(input.item, size * ITEM_SCALE * 0.75f), CENTER, getItemColor(input.item));
          drawText(font, textPosition, TextFormat("%d", input.count), fontSize);
       }
 
-      if (recipeData.inputs.size() > (size_t)maxCraftingInputs) {
-         drawText(font, gridPosition(craftingGrid, 1, craftingSlots, maxCraftingInputs, 2, CENTER_RIGHT), TextFormat("And %zu more...", recipeData.inputs.size() - (size_t)maxCraftingInputs), fontSize, CENTER_LEFT);
+      if (recipeData.inputs.size() > (size_t)MAX_CRAFTING_INPUTS) {
+         drawText(font, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, MAX_CRAFTING_INPUTS, 2, CENTER_RIGHT), TextFormat("And %zu more...", recipeData.inputs.size() - (size_t)MAX_CRAFTING_INPUTS), fontSize, CENTER_LEFT);
       }
    }
 
    // Selected item
    if (selection.selected && !externalSlot) {
-      drawTexture(Items.get(selection.item.id).texture, GetMousePosition(), getItemSize(selection.item.id, size * itemScale), CENTER, getItemColor(selection.item.id));
+      drawTexture(Items.get(selection.item.id).texture, GetMousePosition(), getItemSize(selection.item.id, size * ITEM_SCALE), CENTER, getItemColor(selection.item.id));
       if (selection.item.count > 1) {
          Vector2 textPosition = V2(GetMouseX(), GetMouseY() + size.y / 3.0f);
          drawText(font, textPosition, TextFormat("%d", selection.item.count), fontSize);

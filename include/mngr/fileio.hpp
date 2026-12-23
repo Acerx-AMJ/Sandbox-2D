@@ -6,4 +6,4 @@ void loadWorldData(const std::string &name, struct GameState &state);
 bool deleteWorld(const std::string &name);
 
 int getFileVersion(const std::string &name);
-int getLatestVersion();
+int getLatestFileVersion();

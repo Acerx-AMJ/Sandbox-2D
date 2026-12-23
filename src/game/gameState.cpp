@@ -97,12 +97,12 @@ void GameState::updateResponsiveness() {
    camera.offset = getWindowCenter();
    console.updateResponsiveness();
 
-   Vector2 padding = convertRatio(buttonPadding, CUBIC_RATIO, RATIO);
-   Vector2 rawPadding = convertRatio(rawButtonPadding, CUBIC_RATIO, RATIO);
+   Vector2 padding = convertRatio(BUTTON_PADDING, CUBIC_RATIO, RATIO);
+   Vector2 rawPadding = convertRatio(RAW_BUTTON_PADDING, CUBIC_RATIO, RATIO);
 
-   continueButton.rect = mapRatioToArea(R4(V2(0.5f, 0.5f), buttonSize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
-   menuButton.rect = mapRatioToArea(R4(V2(0.5f, 0.5f + padding.y), buttonSize), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
-   pauseButton.rect = mapRatioToArea(R4(V2(1.0f, 1.0f) - rawPadding, buttonSize), CENTER, WINDOW_AREA, CUBIC_RATIO);
+   continueButton.rect = mapRatioToArea(R4(V2(0.5f, 0.5f), BUTTON_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+   menuButton.rect = mapRatioToArea(R4(V2(0.5f, 0.5f + padding.y), BUTTON_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+   pauseButton.rect = mapRatioToArea(R4(V2(1.0f, 1.0f) - rawPadding, BUTTON_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
 
    // must update map's lightmap due to the render texture being fixed to the screen size
    if (map.lightmap.id != 0) UnloadRenderTexture(map.lightmap);
@@ -183,7 +183,7 @@ void GameState::updatePlaying() {
          }
       }
       else if (data.action == ItemActionType::placeLiquid && (map.getBlock(mouseX, mouseY).tile != TileType::root || map.isEmpty(mouseX, mouseY))) {
-         map.setLiquid(mouseX, mouseY, data.liquid, maxLiquidLayers);
+         map.setLiquid(mouseX, mouseY, data.liquid, MAX_LIQUID_LAYERS);
          inventory.useSelectedItem();
          player.placeBlock();
       }
@@ -333,11 +333,11 @@ void GameState::render() {
       if (data.action == ItemActionType::placeBlock) {
          Color tint = (map.isNotSolid(mouseX, mouseY) && map.blockNear(mouseX, mouseY) ? WHITE : RED);
          Texture texture = (BlockTypeHas(Blocks.get(data.block).attributes, BlockType::torch) ? data.texture : Blocks.get(data.block).texture);
-         drawTexture(texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, furniturePreviewAlpha));
+         drawTexture(texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, FURNITURE_PREVIEW_ALPHA));
       }
       else if (data.action == ItemActionType::placeWall && map.isWall(mouseX, mouseY, BlockType::empty)) {
-         Color tint = (map.isNotSolid(mouseX, mouseY) && map.blockNear(mouseX, mouseY) ? wallTint : MAROON);
-         drawTexture(Blocks.get(data.wall).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, furniturePreviewAlpha));
+         Color tint = (map.isNotSolid(mouseX, mouseY) && map.blockNear(mouseX, mouseY) ? WALL_TINT : MAROON);
+         drawTexture(Blocks.get(data.wall).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, FURNITURE_PREVIEW_ALPHA));
       }
       else if (data.action == ItemActionType::placeFurniture) {
          blockid_t below = (map.isPositionValid(mouseX, mouseY + furniturePreview.height) ? map.getBlock(mouseX, mouseY + furniturePreview.height).id : 0);
@@ -358,7 +358,7 @@ void GameState::render() {
 
          SetShaderValue(waterPreviewShader, waterPreviewTimeLocation, &time, SHADER_UNIFORM_FLOAT);
          BeginShaderMode(waterPreviewShader);
-         drawTexture(Liquids.get(data.liquid).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, furniturePreviewAlpha));
+         drawTexture(Liquids.get(data.liquid).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, FURNITURE_PREVIEW_ALPHA));
          EndShaderMode();
       }
    }
@@ -366,11 +366,11 @@ void GameState::render() {
    // Render block breaking preview
    if (player.breakTime != 0.0f) {
       int textureX = (player.breakTime / player.breakSpeed) * 5;
-      DrawTexturePro(breakingTexture, {textureX * 8.0f, 0, 8, 8}, {(float)player.lastBreakingX, (float)player.lastBreakingY, 1, 1}, {0, 0}, 0, (player.breakingWall ? wallTint : WHITE));
+      DrawTexturePro(breakingTexture, {textureX * 8.0f, 0, 8, 8}, {(float)player.lastBreakingX, (float)player.lastBreakingY, 1, 1}, {0, 0}, 0, (player.breakingWall ? WALL_TINT : WHITE));
    }
 
    // Render breath dynamically
-   if (!player.creative && player.breath != maxBreath) {
+   if (!player.creative && player.breath != MAX_BREATH) {
       float size = 1.25f;
       float padding = size + 0.075f;
       int breathValue = 10;
@@ -379,7 +379,7 @@ void GameState::render() {
       float startingX = player.getCenter().x - padding * 5;
 
       float static sineCounter = 0.0f;
-      sineCounter += dt * 60.0f * (1.0f - float(player.breath) / maxBreath);
+      sineCounter += dt * 60.0f * (1.0f - float(player.breath) / MAX_BREATH);
       float sine = std::sin(sineCounter * 0.5f) / 20.0f;
       float halfSine = sine / 2.0f;
 

@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <vector>
 
-// typedef
+// Typedefs
 
 typedef unsigned char liquidlayer_t;
 typedef unsigned char liquidid_t;
@@ -15,7 +15,7 @@ typedef unsigned short itemid_t;
 typedef unsigned short droptableid_t;
 typedef unsigned short recipeid_t;
 
-// registry template
+// Registry template
 
 template<class T, typename ID>
 struct Registry {
@@ -25,7 +25,7 @@ struct Registry {
    std::vector<std::string> dataNames;
    std::unordered_map<std::string, ID> dataIDs;
 
-   // constructors
+   // Constructors
 
    Registry()
       : count(1), data{{}}, dataNames{""}, dataIDs{{"", 0}} {}
@@ -33,7 +33,7 @@ struct Registry {
    Registry(const std::string &nilName, const T &nil)
       : count(1), data{nil}, dataNames{nilName}, dataIDs{{nilName, 0}} {}
 
-   // getters
+   // Getters
 
    bool isIDValid(ID id) const {
       return id >= 0 && id < count;
@@ -59,16 +59,16 @@ struct Registry {
       return dataNames[id];
    }
 
-   // setters
+   // Setters
 
-   // will reserve N + 1 to adjust for nil
+   // Will reserve N + 1 to adjust for nil
    void reserve(size_t n) {
       dataNames.reserve(n + 1);
       data.reserve(n + 1);
       dataIDs.reserve(n + 1);
    }
 
-   // to be used after reserve
+   // To be used after reserve
    bool push(const std::string &name) {
       if (dataIDs.find(name) != dataIDs.end() || count > std::numeric_limits<ID>::max()) {
          return false;

@@ -5,8 +5,9 @@
 - fix bug where a block in front of wall does not allow use of hammer and so on
 - remove fixed update from state
 - update color palette to epik216
-- move all static enum maps to data
-- enforce a single code style and document it in README.md
+- change FURNITURE_INTERACTION_RANGE to be loadable from config instead
+- make inventory slots a little bit larger so you don't accidentally drop your items
+- extract constants where possible
 
 ### Furniture
 - Add furniture with chest logic.

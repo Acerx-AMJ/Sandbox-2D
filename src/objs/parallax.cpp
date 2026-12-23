@@ -10,8 +10,24 @@
 
 // Constants
 
+constexpr static float BACKGROUND_SPEED = 75.0f;
+constexpr static float FOREGROUND_SPEED = 100.0f;
+
+constexpr static int MOON_PHASE_COUNT = 8;
+constexpr static float STAR_SIZE_MIN = 20.0f;
+constexpr static float STAR_SIZE_MAX = 50.0f;
+constexpr static Vector2 SUN_SIZE = {0.083f, 0.083f};
+constexpr static Vector2 MOON_SIZE = {0.056f, 0.056f};
+
+constexpr static Color SKY_COLOR_NIGHT = {30, 30, 30, 255};
+constexpr static Color SKY_COLOR_DAY = {255, 255, 255, 255};
+constexpr static Color BACKGROUND_TINT_NIGHT = {35, 35, 35, 255};
+constexpr static Color BACKGROUND_TINT_DAY = {190, 190, 170, 255};
+constexpr static Color FOREGROUND_TINT_NIGHT = {40, 40, 40, 255};
+constexpr static Color FOREGROUND_TINT_DAY = {210, 210, 190, 255};
+
 typedef std::vector<std::string> s;
-static inline const std::array<s, (size_t)MapGenerator::Biome::count> biomeBackgroundTextures {
+static const std::array<s, (size_t)MapGenerator::Biome::count> BIOME_BACKGROUND_TEXTURES {
    s{"mountains1", "mountains2", "mountains3", "mountains4", "mountains5"},       // plains
    s{"mountains1", "mountains2", "mountains3", "mountains4", "mountains5"},       // forest
    s{"mountains_m1", "mountains_m2", "mountains_m3"},                             // mountains
@@ -21,7 +37,7 @@ static inline const std::array<s, (size_t)MapGenerator::Biome::count> biomeBackg
    s{"mountains1", "mountains2", "mountains3", "mountains4", "mountains5"},       // jungle
 };
 
-static inline const std::array<s, (size_t)MapGenerator::Biome::count> biomeForegroundTextures {
+static const std::array<s, (size_t)MapGenerator::Biome::count> BIOME_FOREGROUND_TEXTURES {
    s{"bg_trees1", "bg_trees2", "bg_trees3", "bg_trees4"},   // plains
    s{"bg_trees1", "bg_trees2", "bg_trees3", "bg_trees4"},   // forest
    s{"bg_trees1", "bg_trees2"},                             // mountains
@@ -62,8 +78,8 @@ float Background::getFadeStrengthBasedOnTime() const {
 
 void Background::setBackground(MapGenerator::Biome biome) {
    if (biome != this->biome || !IsTextureValid(bgTexture) || !IsTextureValid(fgTexture)) {
-      bgTexture = getTexture(randomElement(biomeBackgroundTextures[(size_t)biome]));
-      fgTexture = getTexture(randomElement(biomeForegroundTextures[(size_t)biome]));   
+      bgTexture = getTexture(randomElement(BIOME_BACKGROUND_TEXTURES[(size_t)biome]));
+      fgTexture = getTexture(randomElement(BIOME_FOREGROUND_TEXTURES[(size_t)biome]));   
    }
    this->biome = biome;
 }
@@ -74,8 +90,8 @@ void Background::update(float bgSpeed, float fgSpeed, float daySpeed) {
    int prevMoonPhase = moonPhase;
 
    // Update parallax backgrounds
-   bgProgress -= bgSpeed * parallaxBgSpeed;
-   fgProgress -= fgSpeed * parallaxFgSpeed;
+   bgProgress -= bgSpeed * BACKGROUND_SPEED;
+   fgProgress -= fgSpeed * FOREGROUND_SPEED;
    
    if (bgProgress <= -screenWidth) {
       bgProgress = 0.f;
@@ -96,17 +112,17 @@ void Background::update(float bgSpeed, float fgSpeed, float daySpeed) {
    isNight = (currentTime >= 180.0f);
 
    if ((wasNight && !isNight) || moonPhase < 0) {
-      moonPhase = (moonPhase + 1) % moonPhaseCount;
+      moonPhase = (moonPhase + 1) % MOON_PHASE_COUNT;
    }
 
    fade = getFadeStrengthBasedOnTime();
 
    // Create stars
    if (prevMoonPhase != moonPhase) {
-      starCount = randomInt(starCountMin, starCountMax);
+      starCount = randomInt(STAR_COUNT_MIN, STAR_COUNT_MAX);
       for (int i = 0; i < starCount; ++i) {
          BackgroundStar &star = stars[i];
-         star.size = randomV2Value(starSizeMin, starSizeMax);
+         star.size = randomV2Value(STAR_SIZE_MIN, STAR_SIZE_MAX);
          star.position = V2(randomFloat(0.0f, 1.0f), randomFloat(0.0f, 0.5f));
          star.frameX = randomInt(0, 7);
       }
@@ -120,7 +136,7 @@ void Background::render() {
    Vector2 origin = getOrigin(screenSize);
 
    // Draw the sky
-   drawTexture(skyTexture, getWindowArea(), TOP_LEFT, ColorLerp(skyColorDay, skyColorNight, fade));
+   drawTexture(skyTexture, getWindowArea(), TOP_LEFT, ColorLerp(SKY_COLOR_DAY, SKY_COLOR_NIGHT, fade));
 
    for (int i = 0; i < starCount; ++i) {
       BackgroundStar &star = stars[i];
@@ -130,23 +146,23 @@ void Background::render() {
    // Draw either moon or sun based on the time
    if (isNight) {
       Vector2 position = {origin.x, screenSize.y};
-      Vector2 size = mapRatioToArea(moonSize, WINDOW_AREA, CUBIC_RATIO);
+      Vector2 size = mapRatioToArea(MOON_SIZE, WINDOW_AREA, CUBIC_RATIO);
       drawTexture(moonTexture, R4(position, size), origin / size, WHITE, R4(moonPhase * moonTexture.height, 0.0f, moonTexture.height, moonTexture.height), currentTime - 180.0f);
    } else {
       Vector2 position = {origin.x, screenSize.y};
-      Vector2 size = mapRatioToArea(sunSize, WINDOW_AREA, CUBIC_RATIO);
+      Vector2 size = mapRatioToArea(SUN_SIZE, WINDOW_AREA, CUBIC_RATIO);
       drawTexture(sunTexture, R4(position, size), origin / size, WHITE, FULL_SOURCE, currentTime);
    }
 
    // Draw backgrounds
    if (IsTextureValid(bgTexture)) {
-      Color bgColor = ColorLerp(backgroundTintDay, backgroundTintNight, fade);
+      Color bgColor = ColorLerp(BACKGROUND_TINT_DAY, BACKGROUND_TINT_NIGHT, fade);
       drawTexture(bgTexture, {bgProgress, 0.0f}, screenSize, TOP_LEFT, bgColor);
       drawTexture(bgTexture, {screenSize.x + bgProgress, 0}, screenSize, TOP_LEFT, bgColor);
    }
 
    if (IsTextureValid(fgTexture)) {
-      Color fgColor = ColorLerp(foregroundTintDay, foregroundTintNight, fade);
+      Color fgColor = ColorLerp(FOREGROUND_TINT_DAY, FOREGROUND_TINT_NIGHT, fade);
       drawTexture(fgTexture, {fgProgress, 0}, screenSize, TOP_LEFT, fgColor);
       drawTexture(fgTexture, {screenSize.x + fgProgress, 0}, screenSize, TOP_LEFT, fgColor);
    }

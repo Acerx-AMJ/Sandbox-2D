@@ -15,14 +15,14 @@
 
 // Constants
 
-constexpr int maxWorldNameSize = 48;
-constexpr int minWorldNameSize = 3;
+constexpr static int MAX_WORLD_NAME_SIZE = 48;
+constexpr static int MIN_WORLD_NAME_SIZE = 3;
 
-constexpr float worldSelectionKeyDelay = 0.125f;
-constexpr float worldSelectionKeyStartDelay = 0.333f;
+constexpr static float WORLD_SELECTION_KEY_DELAY = 0.125f;
+constexpr static float WORLD_SELECTION_KEY_START_DELAY = 0.333f;
 
-constexpr int defaultMapSizeX = 2000;
-constexpr int defaultMapSizeY = 750;
+constexpr static int DEFAULT_MAP_SIZE_X = 2000;
+constexpr static int DEFAULT_MAP_SIZE_Y = 750;
 
 // Constructors
 
@@ -44,7 +44,7 @@ MenuState::MenuState() {
    quitButton.init(font, buttonTexture, CENTER, "Quit");
 
    // Init world selection screen
-   worldSearchBar.init(font, searchBarTexture, TOP_LEFT, maxWorldNameSize, "Search for a World...");
+   worldSearchBar.init(font, searchBarTexture, TOP_LEFT, MAX_WORLD_NAME_SIZE, "Search for a World...");
    deleteButton.init(font, buttonTexture, CENTER, "Delete World", "D");
    renameButton.init(font, buttonTexture, CENTER, "Rename World", "F2");
    backButton.init(font, buttonTexture, CENTER, "Back");
@@ -56,13 +56,13 @@ MenuState::MenuState() {
    // Init world creation screen
    backButtonCreation.init(font, buttonTexture, CENTER, "Back");
    createButtonCreation.init(font, buttonTexture, CENTER, "Create");
-   worldName.init(font, buttonTexture, CENTER, maxWorldNameSize, "Name Your New World...");
+   worldName.init(font, buttonTexture, CENTER, MAX_WORLD_NAME_SIZE, "Name Your New World...");
    shouldWorldBeFlat.init(font, CENTER, "F");
 
    // Init world renaming screen
    backButtonRenaming.init(font, buttonTexture, CENTER, "Back");
    renameButtonRenaming.init(font, buttonTexture, CENTER, "Rename");
-   renameInput.init(font, buttonTexture, CENTER, maxWorldNameSize, "Rename Your World...");
+   renameInput.init(font, buttonTexture, CENTER, MAX_WORLD_NAME_SIZE, "Rename Your World...");
 
    // Init world generation screen
    generationProgressBar.progress = generationProgressBar.progressInterpolation = 0.0f;
@@ -89,8 +89,8 @@ void MenuState::alwaysUpdate() {
 }
 
 void MenuState::updateResponsiveness() {
-   Vector2 bsize = mapRatioToArea(buttonSize, WINDOW_AREA, CUBIC_RATIO);
-   Vector2 padding = convertRatio(buttonPadding, CUBIC_RATIO, RATIO);
+   Vector2 bsize = mapRatioToArea(BUTTON_SIZE, WINDOW_AREA, CUBIC_RATIO);
+   Vector2 padding = convertRatio(BUTTON_PADDING, CUBIC_RATIO, RATIO);
    float worldButtonStartY = 0.58f - convertRatioY(0.619f / 2.0f, CUBIC_RATIO, RATIO) + padding.y * 0.6f;
 
    // title screen
@@ -109,8 +109,8 @@ void MenuState::updateResponsiveness() {
    worldSearchBar.rect = mapRatioToArea(R4(0.5f, 0.225f, 1.222f, 0.0679f), CENTER, WINDOW_AREA, CUBIC_RATIO);
    worldFrame = mapRatioToArea(R4(0.5f, 0.575f, 1.222f, 0.619f), CENTER, WINDOW_AREA, CUBIC_RATIO);
 
-   for (int i = 0; i < buttonsInWorldFrame; ++i) {
-      worldFrameButtonRects[i] = mapRatioToArea(R4(0.5f, worldButtonStartY + padding.y * i, 1.0f, buttonSize.y), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
+   for (int i = 0; i < BUTTONS_IN_WORLD_FRAME; ++i) {
+      worldFrameButtonRects[i] = mapRatioToArea(R4(0.5f, worldButtonStartY + padding.y * i, 1.0f, BUTTON_SIZE.y), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
    }
 
    // world creation screen
@@ -180,18 +180,18 @@ void MenuState::updateLevelSelection() {
    }
 
    bool wantsToPlay = false;
-   Vector2 padding = convertRatio(buttonPadding, CUBIC_RATIO, RATIO);
+   Vector2 padding = convertRatio(BUTTON_PADDING, CUBIC_RATIO, RATIO);
    float startY = 0.58f - convertRatioY(0.619f / 2.0f, CUBIC_RATIO, RATIO) + padding.y * 0.6f;
    size_t index = 0;
 
    for (Button &button: worldButtons) {
-      button.rect = mapRatioToArea(R4(0.5f, startY + padding.y * index, 1.0f, buttonSize.y), CENTER, WINDOW_AREA, CUBIC_RATIO);
+      button.rect = mapRatioToArea(R4(0.5f, startY + padding.y * index, 1.0f, BUTTON_SIZE.y), CENTER, WINDOW_AREA, CUBIC_RATIO);
       button.rect.x += button.rect.width / 2.0f;
       button.rect.y += button.rect.height / 2.0f;
       index += 1;
    }
 
-   for (int i = scrollIndex; i - scrollIndex < buttonsInWorldFrame && i - scrollIndex < (int)worldButtons.size(); ++i) {
+   for (int i = scrollIndex; i - scrollIndex < BUTTONS_IN_WORLD_FRAME && i - scrollIndex < (int)worldButtons.size(); ++i) {
       Button &button = worldButtons[i];
       button.rect = worldFrameButtonRects[i - scrollIndex];
       button.update(dt);
@@ -223,13 +223,13 @@ void MenuState::updateLevelSelection() {
       if (!anySelected) {
          anySelected = true;
          selectedButton = (shouldGoUp ? &worldButtons.back() : &worldButtons.front());
-         scrollIndex = (shouldGoUp ? fmax(0, (int)worldButtons.size() - buttonsInWorldFrame) : 0);
+         scrollIndex = (shouldGoUp ? fmax(0, (int)worldButtons.size() - BUTTONS_IN_WORLD_FRAME) : 0);
       } else {
          int currentIndex = getSelectedButtonIndex();
          currentIndex = (shouldGoUp ? (currentIndex - 1 + worldButtons.size()) : (currentIndex + 1)) % worldButtons.size();
          selectedButton->texture = longButtonTexture;
          selectedButton = &worldButtons.at(currentIndex);
-         scrollIndex = fmin(currentIndex, fmax(0, (int)worldButtons.size() - buttonsInWorldFrame));
+         scrollIndex = fmin(currentIndex, fmax(0, (int)worldButtons.size() - BUTTONS_IN_WORLD_FRAME));
       }
       selectedButton->texture = longSelectedButtonTexture;
    }
@@ -335,10 +335,10 @@ void MenuState::updateLevelSelection() {
    if (wantsToPlay || playWorldButton.clicked || (anySelected && handleKeyPressWithSound(KEY_ENTER, "click"))) {
       selectedWorld = selectedButton->text;
 
-      if (getLatestVersion() != getFileVersion(selectedWorld)) {
+      if (getLatestFileVersion() != getFileVersion(selectedWorld)) {
          invalidVersionClicked = true;
          resetSelection();
-         insertPopup("Confirmation Request", TextFormat("World '%s' uses an outdated file version. The latest version is %d, whereas its version is %d. Are you sure that you want to continue? Your world might get corrupted and become unrecoverable!", selectedWorld.c_str(), getLatestVersion(), getFileVersion(selectedWorld)), PopupType::confirmation);
+         insertPopup("Confirmation Request", TextFormat("World '%s' uses an outdated file version. The latest version is %d, whereas its version is %d. Are you sure that you want to continue? Your world might get corrupted and become unrecoverable!", selectedWorld.c_str(), getLatestFileVersion(), getFileVersion(selectedWorld)), PopupType::confirmation);
          return;
       }
 
@@ -381,9 +381,9 @@ void MenuState::updateLevelCreation() {
    }
 
    if (createButtonCreation.clicked || (!worldName.typing && handleKeyPressWithSound(KEY_ENTER, "click"))) {
-      // Input characters are capped at maxWorldNameSize already
-      if (worldName.text.size() < minWorldNameSize) {
-         insertPopup("Invalid World Name", TextFormat("World name must contain from %d to %d characters, but it has %d instead.", minWorldNameSize, maxWorldNameSize, worldName.text.size()), PopupType::error);
+      // Input characters are capped at MAX_WORLD_NAME_SIZE already
+      if (worldName.text.size() < MIN_WORLD_NAME_SIZE) {
+         insertPopup("Invalid World Name", TextFormat("World name must contain from %d to %d characters, but it has %d instead.", MIN_WORLD_NAME_SIZE, MAX_WORLD_NAME_SIZE, worldName.text.size()), PopupType::error);
          return;
       }
 
@@ -407,7 +407,7 @@ void MenuState::updateLevelCreation() {
 
       // if flat world then avoid this whole song and dance and just generate it directly. it's only 5 fills and a file write.
       if (shouldWorldBeFlat.checked) {
-         generateFlatWorld(worldName.text, defaultMapSizeX, defaultMapSizeY);
+         generateFlatWorld(worldName.text, DEFAULT_MAP_SIZE_X, DEFAULT_MAP_SIZE_Y);
          loadWorldButtons();
          phase = Phase::levelSelection;
          playSound("success");
@@ -439,9 +439,9 @@ void MenuState::updateLevelRenaming() {
    }
 
    if (renameButtonRenaming.clicked || (!renameInput.typing && handleKeyPressWithSound(KEY_ENTER, "click"))) {
-      // Input characters are capped at maxWorldNameSize already
-      if (renameInput.text.size() < minWorldNameSize) {
-         insertPopup("Invalid World Name", TextFormat("World name must contain from %d to %d characters, but it has %d instead.", minWorldNameSize, maxWorldNameSize, renameInput.text.size()), PopupType::error);
+      // Input characters are capped at MAX_WORLD_NAME_SIZE already
+      if (renameInput.text.size() < MIN_WORLD_NAME_SIZE) {
+         insertPopup("Invalid World Name", TextFormat("World name must contain from %d to %d characters, but it has %d instead.", MIN_WORLD_NAME_SIZE, MAX_WORLD_NAME_SIZE, renameInput.text.size()), PopupType::error);
          return;
       }
 
@@ -496,7 +496,7 @@ void MenuState::updateGeneratingLevel() {
       generationProgressBar.progressInterpolation = generationProgressBar.progress = 0.0f;
       generationProgress = 0.0f;
 
-      generator = new MapGenerator(worldName.text, defaultMapSizeX, defaultMapSizeY, generationInfoTextMutex, generationInfoText, generationProgress);
+      generator = new MapGenerator(worldName.text, DEFAULT_MAP_SIZE_X, DEFAULT_MAP_SIZE_Y, generationInfoTextMutex, generationInfoText, generationProgress);
       std::thread thread(&MapGenerator::generate, generator);
       thread.detach();
    }
@@ -551,12 +551,12 @@ void MenuState::renderLevelSelection() {
    newButton.render();
    worldSearchBar.render();
 
-   float scrollbarHeight = ((int)worldButtons.size() <= buttonsInWorldFrame ? 1.0f : buttonsInWorldFrame / (float)worldButtons.size());
-   float scrollbarY = ((int)worldButtons.size() <= buttonsInWorldFrame ? 0.0f : (1.0f - convertRatioY(scrollbarHeight, CUBIC_RATIO, RATIO)) * (scrollIndex / float(worldButtons.size() - buttonsInWorldFrame)));
+   float scrollbarHeight = ((int)worldButtons.size() <= BUTTONS_IN_WORLD_FRAME ? 1.0f : BUTTONS_IN_WORLD_FRAME / (float)worldButtons.size());
+   float scrollbarY = ((int)worldButtons.size() <= BUTTONS_IN_WORLD_FRAME ? 0.0f : (1.0f - convertRatioY(scrollbarHeight, CUBIC_RATIO, RATIO)) * (scrollIndex / float(worldButtons.size() - BUTTONS_IN_WORLD_FRAME)));
    drawTexture(scrollframeTexture, worldFrame, TOP_LEFT);
    drawTexture(scrollbarTexture, mapRatioToArea(R4(1.0f, scrollbarY, 1.222f * 0.0525f, scrollbarHeight), TOP_RIGHT, worldFrame, CUBIC_RATIO), TOP_LEFT);
 
-   for (int i = scrollIndex; i - scrollIndex < buttonsInWorldFrame && i - scrollIndex < (int)worldButtons.size(); ++i) {
+   for (int i = scrollIndex; i - scrollIndex < BUTTONS_IN_WORLD_FRAME && i - scrollIndex < (int)worldButtons.size(); ++i) {
       Button &button = worldButtons[i];
       button.rect = worldFrameButtonRects[i - scrollIndex];
       button.render();
@@ -644,7 +644,7 @@ void MenuState::loadWorldButtons() {
       }
    }
    sortWorldButtonsByFavorites();
-   scrollIndex = fmin(scrollIndex, fmax(0, (int)worldButtons.size() - buttonsInWorldFrame));
+   scrollIndex = fmin(scrollIndex, fmax(0, (int)worldButtons.size() - BUTTONS_IN_WORLD_FRAME));
 }
 
 void MenuState::sortWorldButtonsByFavorites() {
@@ -686,13 +686,13 @@ bool MenuState::isKeyRepeating(int key, float &repeatTimer, float &delayTimer) {
       return false;
    }
 
-   if (delayTimer < worldSelectionKeyStartDelay) {
+   if (delayTimer < WORLD_SELECTION_KEY_START_DELAY) {
       delayTimer += realDt;
       return pressed;
    }
 
    repeatTimer += realDt;
-   if (repeatTimer >= worldSelectionKeyDelay) {
+   if (repeatTimer >= WORLD_SELECTION_KEY_DELAY) {
       repeatTimer = 0.0f;
       return true;
    }

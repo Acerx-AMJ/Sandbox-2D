@@ -6,7 +6,7 @@ struct Bar {
    void update(float alpha);
    void render();
 
-   // members
+   // Members
 
    Texture2D texture = {0};
    Rectangle rect = {0, 0, 0, 0};
@@ -16,4 +16,7 @@ struct Bar {
 
    float progress = 1.0f;
    float progressInterpolation = 1.0f;
+
+   Shader clipShader = {0};
+   int clipShaderProgressLocation = 0;
 };

@@ -8,6 +8,9 @@ void Bar::init(Texture2D texture, Vector2 origin, Color foregroundTint, Color ba
    this->origin = origin;
    this->foregroundTint = foregroundTint;
    this->backgroundTint = backgroundTint;
+
+   clipShader = getShader("clip");
+   clipShaderProgressLocation = GetShaderLocation(clipShader, "progress");
 }
 
 void Bar::update(float alpha) {
@@ -17,10 +20,7 @@ void Bar::update(float alpha) {
 void Bar::render() {
    if (texture.id == 0) return;
    drawTexture(texture, rect, origin, backgroundTint);
-
-   Shader &clipShader = getShader("clip");
-   int progressLocation = GetShaderLocation(clipShader, "progress");
-   SetShaderValue(clipShader, progressLocation, &progressInterpolation, SHADER_UNIFORM_FLOAT);
+   SetShaderValue(clipShader, clipShaderProgressLocation, &progressInterpolation, SHADER_UNIFORM_FLOAT);
 
    BeginShaderMode(clipShader);
       drawTexture(texture, rect, origin, foregroundTint);

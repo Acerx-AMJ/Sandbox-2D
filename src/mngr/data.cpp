@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <unordered_set>
 
-// logging
+// Logging
 
 void log(LogLevel level, const char *msg, ...) {
    switch (level) {
@@ -25,7 +25,7 @@ void log(LogLevel level, const char *msg, ...) {
    va_end(args);
 }
 
-// data helpers
+// Data helper functions
 
 template<class T, typename ID>
 inline static void registerNames(Registry<T, ID> &reg, std::vector<Header> &headers, const char *file) {
@@ -190,7 +190,7 @@ inline static bool readRecipeInputs(std::vector<RecipeInput> &inputs, std::unord
    return true;
 }
 
-// data functions
+// Data functions
 
 void loadData() {
    constexpr static const char *BLOCK_CONFIG = "assets/config/blocks.txt",
@@ -390,6 +390,8 @@ void loadRecipeData(const std::vector<Header> &headers) {
       Recipes.set(header.name, data);
    }
 }
+
+// Particles
 
 void initParticles() {
    pushParticleCluster("dust", ParticleConfig{&getTexture("dust"), {V2(), V2(-1.3f), V2(), V2(0.5f), 0.99f, 0.0f, -720.0f, 0.0f, 0.5f}, {V2(), V2(1.3f), V2(), V2(0.9f), 1.01f, 360.0f, 720.0f, 0.0f, 1.3f}, 8});

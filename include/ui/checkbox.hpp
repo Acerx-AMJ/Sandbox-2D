@@ -10,6 +10,7 @@ struct CheckBox {
    // Members
 
    Font font;
+   Texture textureOn, textureOff;
    Rectangle rect = {0, 0, 0, 0};
    Vector2 origin = {0.5f, 0.5f};
    std::string keybind;

@@ -2,19 +2,23 @@
 #include "objs/item.hpp"
 #include <vector>
 
-constexpr inline int inventoryWidth = 10;
-constexpr inline int inventoryHeight = 4;
-constexpr inline int craftingSlots = 5; // don't change
-constexpr inline int maxCraftingInputs = 5;
+// Constants
 
-constexpr inline int inventorySlots = inventoryWidth * inventoryHeight + 1; // trash included
-constexpr inline int realInventorySlots = inventorySlots - 1; // trash excluded
-constexpr inline int trashSlot = inventorySlots - 1;
+constexpr inline int INVENTORY_WIDTH = 10;
+constexpr inline int INVENTORY_HEIGHT = 4;
+constexpr inline int CRAFTING_SLOTS = 5; // don't change
+constexpr inline int MAX_CRAFTING_INPUTS = 5;
+
+constexpr inline int INVENTORY_SLOTS = INVENTORY_WIDTH * INVENTORY_HEIGHT + 1; // trash included
+constexpr inline int REAL_INVENTORY_SLOTS = INVENTORY_SLOTS - 1; // trash excluded
+constexpr inline int TRASH_SLOT = INVENTORY_SLOTS - 1;
+
+// Inventory
 
 struct Inventory {
    Inventory();
 
-   // update
+   // Update
    
    void update(float dt, const std::vector<char> &nearStations, bool canSwitchOnScroll);
    void toggleInventoryOpen();
@@ -22,13 +26,13 @@ struct Inventory {
    void switchOnMouseWheel();
    void updateMouseDown(float dt);
 
-   // recipe functions
+   // Recipe functions
 
    Item attemptToCraft(const std::vector<char> &nearStations, recipeid_t recipe, int craftCount);
    void constructCraftableRecipes(const std::vector<char> &nearStations);
    void constructRecipeData();
 
-   // item functions
+   // Item functions
 
    void discardSelection();
    void placeItemOrDrop(Item &item);
@@ -42,17 +46,17 @@ struct Inventory {
    size_t getSelectedItemID();
    void useSelectedItem();
 
-   // frame functions
+   // Frame functions
 
    Texture getFrameTexture(int i);
    Color getItemColor(itemid_t id);
 
-   // render
+   // Render
    
    void renderFrame(float fontSize, Vector2 position, Vector2 size, Item item, int i, bool externalSlot);
    void render();
 
-   // members
+   // Members
 
    std::unordered_map<itemid_t, RecipeItemData> recipeData;
    std::unordered_map<recipeid_t, RecipeItemPosition> craftableRecipes;
@@ -60,7 +64,7 @@ struct Inventory {
    std::vector<char> lastNearStations;
    std::vector<Item> pendingDrops;
 
-   Item items[inventorySlots];
+   Item items[INVENTORY_SLOTS];
    SelectedItem selection;
    recipeid_t lastRecipe = 0;
    int selected = 0;
@@ -75,7 +79,7 @@ struct Inventory {
    float mouseTimer = 0.0f;
    float mouseInterval = 0.0f;
 
-   // assets
+   // Assets
 
    Font font;
    Texture frame, frameSelected, frameTrash, frameFavorite, frameFavoriteSelected;

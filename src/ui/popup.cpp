@@ -10,16 +10,16 @@
 
 // Constants
 
-constexpr Vector2 popupSize = V2(0.463f, 0.347f);
-constexpr Vector2 headerPosition = V2(0.5f, 0.12f);
-constexpr Vector2 bodyPosition = V2(0.5f, 0.21f);
-constexpr Vector2 denialPosition = V2(0.275f, 0.85f);
-constexpr Vector2 confirmationPosition = V2(0.725f, 0.85f);
-constexpr Vector2 okayPosition = V2(0.5f, 0.85f);
+constexpr static Vector2 POPUP_SIZE = V2(0.463f, 0.347f);
+constexpr static Vector2 HEADER_POSITION = V2(0.5f, 0.12f);
+constexpr static Vector2 BODY_POSITION = V2(0.5f, 0.21f);
+constexpr static Vector2 DENIAL_POSITION = V2(0.275f, 0.85f);
+constexpr static Vector2 CONFIRMATION_POSITION = V2(0.725f, 0.85f);
+constexpr static Vector2 OKAY_POSITION = V2(0.5f, 0.85f);
 
-constexpr float fadeTime = 0.6f;
-constexpr float headerFontSize = 50.0f;
-constexpr float bodyFontSize = 25.0f;
+constexpr static float FADE_TIME = 0.6f;
+constexpr static float HEADER_FONT_SIZE = 50.0f;
+constexpr static float BODY_FONT_SIZE = 25.0f;
 
 // Globals
 
@@ -33,6 +33,8 @@ static Rectangle rect;
 static Button confirmationButton;
 static Button denialButton;
 static Button okayButton;
+static Font font;
+static Texture popupFrameTexture;
 
 // Helper functions
 
@@ -42,9 +44,9 @@ void fadeOut(float dt) {
    }
    fadedIn = false;
    fadeTimer += dt;
-   alpha = (1.0f - fadeTimer / fadeTime) / 2.0f;
+   alpha = (1.0f - fadeTimer / FADE_TIME) / 2.0f;
 
-   if (fadeTimer >= fadeTime) {
+   if (fadeTimer >= FADE_TIME) {
       alpha = fadeTimer = 0.0f;
       fadedOut = true;
    }
@@ -56,9 +58,9 @@ void fadeIn(float dt) {
    }
    fadedOut = false;
    fadeTimer += dt;
-   alpha = (fadeTimer / fadeTime) / 2.0f;
+   alpha = (fadeTimer / FADE_TIME) / 2.0f;
 
-   if (fadeTimer >= fadeTime) {
+   if (fadeTimer >= FADE_TIME) {
       alpha = 0.5f;
       fadeTimer = 0.0f;
       fadedIn = true;
@@ -69,7 +71,8 @@ void fadeIn(float dt) {
 
 void initPopups() {
    Texture texture = getTexture("button");
-   Font font = getFont("andy");
+   font = getFont("andy");
+   popupFrameTexture = getTexture("popup_frame");
 
    confirmationButton.init(font, texture, CENTER, "YES");
    denialButton.init(font, texture, CENTER, "NO");
@@ -80,7 +83,7 @@ void initPopups() {
 // Popup functions
 
 void insertPopup(const std::string &header, const std::string &body, PopupType type) {
-   std::string wrappedBody = wrap(body, getFont("andy"), rect.width - mapRatioToWidth(0.05f, rect, CUBIC_RATIO), getFontSizeScaled(bodyFontSize));
+   std::string wrappedBody = wrap(body, getFont("andy"), rect.width - mapRatioToWidth(0.05f, rect, CUBIC_RATIO), getFontSizeScaled(BODY_FONT_SIZE));
    popups.emplace_back(header, wrappedBody, type);
 
    if (type == PopupType::error) {
@@ -105,12 +108,12 @@ bool anyPopups() {
 // Update
 
 void updatePopupResponsiveness() {
-   rect = mapRatioToArea(R4(CENTER, popupSize), CENTER, WINDOW_AREA, CUBIC_RATIO);
+   rect = mapRatioToArea(R4(CENTER, POPUP_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
 
-   Vector2 size = mapRatioToArea(buttonSize, WINDOW_AREA, CUBIC_RATIO);
-   denialButton.rect = R4(mapRatioToArea(denialPosition, rect), size);
-   confirmationButton.rect = R4(mapRatioToArea(confirmationPosition, rect), size);
-   okayButton.rect = R4(mapRatioToArea(okayPosition, rect), size);
+   Vector2 size = mapRatioToArea(BUTTON_SIZE, WINDOW_AREA, CUBIC_RATIO);
+   denialButton.rect = R4(mapRatioToArea(DENIAL_POSITION, rect), size);
+   confirmationButton.rect = R4(mapRatioToArea(CONFIRMATION_POSITION, rect), size);
+   okayButton.rect = R4(mapRatioToArea(OKAY_POSITION, rect), size);
 }
 
 void updatePopups(float dt) {
@@ -118,10 +121,9 @@ void updatePopups(float dt) {
       fadeOut(dt);
       return;
    }
-
    fadeIn(dt);
-   Popup &popup = popups.back();
 
+   const Popup &popup = popups.back();
    if (popup.type == PopupType::confirmation) {
       confirmationButton.update(dt);
       denialButton.update(dt);
@@ -151,12 +153,11 @@ void renderPopups() {
    if (popups.empty()) {
       return;
    }
-   Font font = getFont("andy");
-   Popup &popup = popups.back();
 
-   drawTexture("popup_frame", rect, TOP_LEFT);
-   drawTextResponsive(font, headerPosition, popup.header.c_str(), headerFontSize, CENTER, WHITE, rect);
-   drawTextResponsive(font, bodyPosition, popup.body.c_str(), bodyFontSize, TOP_CENTER, WHITE, rect);
+   const Popup &popup = popups.back();
+   drawTexture(popupFrameTexture, rect, TOP_LEFT);
+   drawTextResponsive(font, HEADER_POSITION, popup.header.c_str(), HEADER_FONT_SIZE, CENTER, WHITE, rect);
+   drawTextResponsive(font, BODY_POSITION, popup.body.c_str(), BODY_FONT_SIZE, TOP_CENTER, WHITE, rect);
 
    if (popup.type == PopupType::confirmation) {
       confirmationButton.render();

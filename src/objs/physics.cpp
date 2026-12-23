@@ -1,9 +1,13 @@
 #include "objs/physics.hpp"
 #include <SRU/random.hpp>
 
+// Constructor
+
 PhysicsHandler::PhysicsHandler() {
    liquidCounters.resize(Liquids.count);
 }
+
+// Update
 
 void PhysicsHandler::fixedUpdate(Map &map, Rectangle physicsBounds) {
    counter = (counter + 1) % (ticks <= 0 ? 1 : ticks);
@@ -12,7 +16,7 @@ void PhysicsHandler::fixedUpdate(Map &map, Rectangle physicsBounds) {
    }
    sweepLeftToRight = !sweepLeftToRight;
 
-   // update liquid counters
+   // Update liquid counters
    for (liquidid_t i = 1; i < liquidCounters.size(); ++i) {
       if (liquidCounters[i] >= Liquids.get(i).updateSpeed) {
          liquidCounters[i] = 0;
@@ -50,7 +54,7 @@ void PhysicsHandler::fixedUpdate(Map &map, Rectangle physicsBounds) {
 // Handle liquids
 
 static constexpr liquidlayer_t calculateFlowDown(liquidlayer_t flow1, liquidlayer_t flow2) {
-   liquidlayer_t availableSpace = maxLiquidLayers - flow2;
+   liquidlayer_t availableSpace = MAX_LIQUID_LAYERS - flow2;
    return std::min(availableSpace, flow1);
 }
 
@@ -78,7 +82,7 @@ bool PhysicsHandler::handleLiquidToBlock(Map &map, int x, int y, liquidid_t id) 
       const int neighbor = ny * map.sizeX + nx;
       liquidlayer_t sourceHeight = map.liquidHeights[source];
       liquidlayer_t neighborHeight = map.liquidHeights[neighbor];
-      if (sourceHeight < liquidToBlockThreshold && neighborHeight < liquidToBlockThreshold) {
+      if (sourceHeight < LIQUID_TO_BLOCK_THRESHOLD && neighborHeight < LIQUID_TO_BLOCK_THRESHOLD) {
          continue;
       }
 
@@ -124,7 +128,7 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
    if ((map.getBlock(x, y + 1).tile == TileType::ghost || map.is(x, y + 1, BlockType::flowable)) && !map.isAnyLiquid(x, y + 1)) {
       map.swapLiquids(x, y, x, y + 1);
       return;
-   } else if (map.isAnyLiquid(x, y + 1) && map.isLiquidOfType(x, y + 1, id) && map.getLiquidHeight(x, y + 1) < maxLiquidLayers) {
+   } else if (map.isAnyLiquid(x, y + 1) && map.isLiquidOfType(x, y + 1, id) && map.getLiquidHeight(x, y + 1) < MAX_LIQUID_LAYERS) {
       applyFlowDown(map.liquidHeights[y * map.sizeX + x], map.liquidHeights[(y + 1) * map.sizeX + x]);
    }
 
@@ -143,7 +147,7 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
    for (int k = 0; k < 2; ++k) {
       int nx = x + directions[k];
       if (map.isPositionValid(nx, y) && (((map.getBlock(nx, y).tile == TileType::ghost || map.is(nx, y, BlockType::flowable)) && !map.isAnyLiquid(nx, y))
-       || (map.isAnyLiquid(nx, y) && map.isLiquidOfType(nx, y, id) && map.getLiquidHeight(nx, y) < height && map.getLiquidHeight(nx, y) < maxLiquidLayers))) {
+       || (map.isAnyLiquid(nx, y) && map.isLiquidOfType(nx, y, id) && map.getLiquidHeight(nx, y) < height && map.getLiquidHeight(nx, y) < MAX_LIQUID_LAYERS))) {
          amounts[k] = std::max<liquidlayer_t>(1, calculateFlowDown(height, map.getLiquidHeight(nx, y)) / 3);
       }
    }
@@ -210,7 +214,7 @@ void PhysicsHandler::updateTorchPhysics(Map &map, int x, int y) {
    Block &block = map.blocks[y * map.sizeX + x];
    block.value = (block.value + 1) % 5;
 
-   if (map.getLiquidHeight(x, y) > liquidToBlockThreshold) {
+   if (map.getLiquidHeight(x, y) > LIQUID_TO_BLOCK_THRESHOLD) {
       map.deleteBlockWithoutDeletingLiquids(x, y);
       return;
    }

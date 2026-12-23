@@ -2,9 +2,13 @@
 #include <raylib.h>
 #include <string>
 
-constexpr inline Vector2 buttonSize = {0.194f, 0.065f};
-constexpr inline Vector2 rawButtonPadding = {0.019f, 0.019f};
-constexpr inline Vector2 buttonPadding = {buttonSize.x + rawButtonPadding.x, buttonSize.y + rawButtonPadding.y};
+// Constants
+
+constexpr inline Vector2 BUTTON_SIZE = {0.194f, 0.065f};
+constexpr inline Vector2 RAW_BUTTON_PADDING = {0.019f, 0.019f};
+constexpr inline Vector2 BUTTON_PADDING = {BUTTON_SIZE.x + RAW_BUTTON_PADDING.x, BUTTON_SIZE.y + RAW_BUTTON_PADDING.y};
+
+// Button
 
 struct Button {
    void init(Font font, Texture texture, Vector2 origin, const std::string &text, const std::string &keybind = "");

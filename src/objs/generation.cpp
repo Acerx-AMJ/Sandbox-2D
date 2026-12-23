@@ -8,14 +8,16 @@
 
 // Constants
 
-constexpr float startY         = 0.5f;
-constexpr float seaLevel       = 0.475f;
-constexpr float tier2OreStartY = 0.55f;
+constexpr static float START_Y = 0.5f;
+constexpr static float SEA_LEVEL = 0.475f;
+constexpr static float TIER_2_ORE_START = 0.55f;
 
-constexpr int rockOffsetStart = 12;
-constexpr int rockOffsetMin   = 5;
-constexpr int rockOffsetMax   = 25;
-constexpr int maxWaterLength  = 60;
+constexpr static int ROCK_OFFSET_START = 12;
+constexpr static int ROCK_OFFSET_MIN = 5;
+constexpr static int ROCK_OFFSET_MAX = 25;
+constexpr static int MAX_WATER_LENGTH = 60;
+
+// Biome data
 
 struct BiomeData {
    int hmin[5];
@@ -28,9 +30,7 @@ struct BiomeData {
    MapGenerator::BiomeWarmth wamth;
 };
 
-constexpr int biomeCount = 7;
-
-static inline const std::array<BiomeData, biomeCount> biomeData {{
+static const std::array<BiomeData, (size_t)MapGenerator::Biome::count> BIOME_DATA {{
    {{-2, -1, 0, 0, 0},   {0, 0, 0, 1, 2}, 20, .3f,  .45f, 2,  "grass",        "dirt",  MapGenerator::BiomeWarmth::warm}, // Plains
    {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  90, "grass",        "dirt",  MapGenerator::BiomeWarmth::warm}, // Forest
    {{-7, -5, -3, -2, 0}, {0, 2, 3, 5, 7}, 80, .05f, .45f, 1,  "stone",        "stone", MapGenerator::BiomeWarmth::cold}, // Mountains
@@ -76,8 +76,8 @@ void MapGenerator::generateTerrain() {
    setInfo("Generating Terrain...", 0.1f);
 
    Biome current = Biome::plains, last = Biome::plains;
-   int y = startY * map.sizeY;
-   int rockOffset = rockOffsetStart, waterLength = 0;
+   int y = START_Y * map.sizeY;
+   int rockOffset = ROCK_OFFSET_START, waterLength = 0;
 
    for (int x = 0; x < map.sizeX; ++x) {
       float value = Noise::contrast(heightNoise.fbm(4, 0.01f, x, y), 1.8f);
@@ -87,8 +87,8 @@ void MapGenerator::generateTerrain() {
       // Get different height increase/decrease based on the noise and the biome,
       // normal 2D perlin noise is better for top-down generation.
 
-      const BiomeData &data = biomeData.at((int)current);
-      const BiomeData &lastData = biomeData.at((int)last);
+      const BiomeData &data = BIOME_DATA.at((int)current);
+      const BiomeData &lastData = BIOME_DATA.at((int)last);
 
       int height = std::floor(value * 5.f);
       y += randomInt(data.hmin[height], data.hmax[height]);
@@ -98,7 +98,7 @@ void MapGenerator::generateTerrain() {
          y += randomInt(-1, 1);
       }
 
-      if (y > map.sizeY * seaLevel) {
+      if (y > map.sizeY * SEA_LEVEL) {
          waterLength += 1;
       } else {
          waterLength = 0;
@@ -108,12 +108,12 @@ void MapGenerator::generateTerrain() {
          y += data.hmax[4];
       }
 
-      if (y > map.sizeY * data.lowestPoint || waterLength >= maxWaterLength) {
+      if (y > map.sizeY * data.lowestPoint || waterLength >= MAX_WATER_LENGTH) {
          y += data.hmin[randomInt(0, 2)];
       }
 
       y = std::clamp(y, 0, map.sizeY - 1);
-      rockOffset = std::clamp(rockOffset, rockOffsetMin, rockOffsetMax);
+      rockOffset = std::clamp(rockOffset, ROCK_OFFSET_MIN, ROCK_OFFSET_MAX);
 
       // Generate grass, dirt and stone
 
@@ -138,16 +138,16 @@ void MapGenerator::generateTerrain() {
 void MapGenerator::generateWater() {
    setInfo("Filling Water...", 0.75f);
 
-   int seaY = map.sizeY * seaLevel;
+   int seaY = map.sizeY * SEA_LEVEL;
    blockid_t iceid = Blocks.getID("ice");
    liquidid_t waterid = Liquids.getID("water");
 
    for (int x = 0; x < map.sizeX; ++x) {
       for (int y = seaY; y < map.sizeY && map.isEmpty(x, y); ++y) {
-         if (y == seaY && biomeData[(int)getBiome(x)].wamth == BiomeWarmth::cold) {
+         if (y == seaY && BIOME_DATA[(int)getBiome(x)].wamth == BiomeWarmth::cold) {
             map.setBlock(x, y, iceid);
          } else {
-            map.setLiquid(x, y, waterid, maxLiquidLayers);
+            map.setLiquid(x, y, waterid, MAX_LIQUID_LAYERS);
          }
       }
    }
@@ -165,7 +165,7 @@ void MapGenerator::generateDebri() {
    blockid_t goldid = Blocks.getID("gold_ore");
    blockid_t mythid = Blocks.getID("mythril_ore");
 
-   int tier2OreY = tier2OreStartY * map.sizeY;
+   int tier2OreY = TIER_2_ORE_START * map.sizeY;
 
    for (int x = 0; x < map.sizeX; ++x) {
       for (int y = rockStartHeights[x]; y < map.sizeY; ++y) {
@@ -214,14 +214,14 @@ void MapGenerator::generateDebri() {
 void MapGenerator::generateTrees() {
    setInfo("Growing Trees...", 0.85f);
 
-   float y = startY * map.sizeY + 1;
+   float y = START_Y * map.sizeY + 1;
    int counter = 0, counterThreshold = 0;
    
    for (int x = 0; x < map.sizeX; ++x) {
       while (y < map.sizeY - 1 && (map.isEmpty(x, y + 1) || map.isFurniture(x, y + 1))) { y++; }
       while (y > 0 && !map.isEmpty(x, y)) { y--; }
 
-      if (counter < counterThreshold || !chance(biomeData[(int)getBiome(x)].treeRate)) {
+      if (counter < counterThreshold || !chance(BIOME_DATA[(int)getBiome(x)].treeRate)) {
          counter++;
          continue;
       }
@@ -241,7 +241,7 @@ void MapGenerator::generateTrees() {
 
 Vector2 MapGenerator::findPlayerSpawnLocation() {
    setInfo("Finding Player Spawn Location...", 0.9f);
-   float y = startY * map.sizeY + 1;
+   float y = START_Y * map.sizeY + 1;
    int offset = 0;
 
    for (int x = map.sizeX / 2; x < map.sizeX && x >= 0; x = map.sizeX / 2 + offset) {
@@ -271,7 +271,7 @@ Vector2 MapGenerator::findPlayerSpawnLocation() {
    return {map.sizeX / 2.0f, 0.0f}; // Just drop the player down from the sky if no spawn points were found
 }
 
-// Getter functions
+// Other functions
 
 MapGenerator::Biome MapGenerator::getBiome(int x) {
    float temperature = Noise::contrast(biomeTemperatureNoise.fbm(4, 0.004f, x), 1.8f);
@@ -303,33 +303,32 @@ MapGenerator::Biome MapGenerator::getBiome(int x) {
    }
 }
 
-// Other functions
-
 void MapGenerator::setInfo(const std::string &text, float progress) {
    std::lock_guard<std::mutex> lock(infoTextMutex);
    infoText = text;
    this->progress = progress;
 }
 
-// generate flat world
+// Generate flat world
+
 void generateFlatWorld(const std::string &name, int sizeX, int sizeY) {
    Map map;
    map.sizeX = sizeX;
    map.sizeY = sizeY;
    map.init();
    
-   int startingPointY = startY * sizeY;
-   int dirtEndY = (startingPointY + rockOffsetStart + 1) * sizeX;
+   int startingPointY = START_Y * sizeY;
+   int dirtEndY = (startingPointY + ROCK_OFFSET_START + 1) * sizeX;
 
    blockid_t grass = Blocks.getID("grass");
    blockid_t dirt = Blocks.getID("dirt");
    blockid_t stone = Blocks.getID("stone");
 
    map.fill(startingPointY * sizeX, sizeX, grass);
-   map.fill((startingPointY + 1) * sizeX, sizeX * rockOffsetStart, dirt);
+   map.fill((startingPointY + 1) * sizeX, sizeX * ROCK_OFFSET_START, dirt);
    map.fill(dirtEndY, (sizeX * sizeY) - dirtEndY, stone);
 
-   map.fillWalls((startingPointY + 1) * sizeX, sizeX * rockOffsetStart, dirt);
+   map.fillWalls((startingPointY + 1) * sizeX, sizeX * ROCK_OFFSET_START, dirt);
    map.fillWalls(dirtEndY, (sizeX * sizeY) - dirtEndY, stone);
 
    Vector2 spawnLocation = {sizeX / 2.0f, startingPointY - 3.0f};

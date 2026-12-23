@@ -3,6 +3,8 @@
 #include <unordered_map>
 #include <vector>
 
+// Variables
+
 enum class VariableType: unsigned char {
    none, boolean, integer, floating, string
 };
@@ -21,6 +23,8 @@ Variable createVariable(bool *value);
 Variable createVariable(int *value);
 Variable createVariable(float *value);
 Variable createVariable(std::string *value);
+
+// Console
 
 struct Console {
    void init(struct GameState &state);

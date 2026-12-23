@@ -8,10 +8,10 @@
 
 // Constants
 
-constexpr static int droppedItemLifetime = 60.0f * 15.0f;
-constexpr static float droppedItemFloatSpeed = 1.5f;
-constexpr static float droppedItemFloatHeight = 0.25f;
-constexpr static Vector2 droppedItemSize = {0.8f, 0.8f};
+constexpr static int DROPPED_ITEM_LIFETIME = 60.0f * 15.0f;
+constexpr static float DROPPED_ITEM_FLOAT_SPEED = 1.5f;
+constexpr static float DROPPED_ITEM_FLOAT_HEIGHT = 0.25f;
+constexpr static Vector2 DROPPED_ITEM_SIZE = {0.8f, 0.8f};
 
 // do not add 'tool' to this map. That is an automatically assigned action
 const std::unordered_map<std::string, ItemActionType> ItemActionTypes {{
@@ -57,7 +57,7 @@ void DroppedItem::update(const Rectangle &cameraBounds, float dt) {
    lifetime += dt;
    inBounds = (tileX >= cameraBounds.x && tileX <= cameraBounds.width && tileY >= cameraBounds.y && tileY <= cameraBounds.height);
 
-   if (lifetime >= droppedItemLifetime) {
+   if (lifetime >= DROPPED_ITEM_LIFETIME) {
       flagForDeletion = true;
    }
 }
@@ -68,10 +68,10 @@ void DroppedItem::render() const {
    }
 
    const ItemData &data = Items.get(id);
-   float offsetY = std::sin(lifetime * droppedItemFloatSpeed) * droppedItemFloatHeight;
+   float offsetY = std::sin(lifetime * DROPPED_ITEM_FLOAT_SPEED) * DROPPED_ITEM_FLOAT_HEIGHT;
    Vector2 position = V2(tileX, tileY - offsetY);
-   Vector2 size = getItemSize(id, droppedItemSize);
-   Color tint = (data.action == ItemActionType::placeWall && data.wall != 0 ? wallTint : WHITE);
+   Vector2 size = getItemSize(id, DROPPED_ITEM_SIZE);
+   Color tint = (data.action == ItemActionType::placeWall && data.wall != 0 ? WALL_TINT : WHITE);
    drawTexture(data.texture, position, size, TOP_LEFT, tint);
 
    if (count > 1) {

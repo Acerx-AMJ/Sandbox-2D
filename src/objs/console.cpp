@@ -12,8 +12,8 @@
 
 // Constants
 
-constexpr int maxLines = 7;
-constexpr int consoleFontSize = 35;
+constexpr static int MAX_LINES = 7;
+constexpr static int CONSOLE_FONT_SIZE = 35;
 
 // Variables
 
@@ -35,7 +35,7 @@ Variable createVariable(std::string *value) {
 
 // Commands
 
-bool c_help(Console &console, std::vector<std::string> &args, GameState&) {
+static bool c_help(Console &console, std::vector<std::string> &args, GameState&) {
    console.output("Controls:", GRAY);
    console.output("UP - previous command from history.");
    console.output("DOWN - next command from history.");
@@ -72,14 +72,14 @@ bool c_help(Console &console, std::vector<std::string> &args, GameState&) {
    return true;
 }
 
-bool c_echo(Console &console, std::vector<std::string> &args, GameState&) {
+static bool c_echo(Console &console, std::vector<std::string> &args, GameState&) {
    args.erase(args.begin());
    std::string message = join(args);
    console.output(message);
    return true;
 }
 
-bool c_tp(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_tp(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 3) {
       console.output("tp: expected exactly 2 arguments.", RED);
       return false;
@@ -105,7 +105,7 @@ bool c_tp(Console &console, std::vector<std::string> &args, GameState &state) {
    return true;
 }
 
-bool c_spawnpoint(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_spawnpoint(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 1 && args.size() != 3) {
       console.output("spawnpoint: expected 2 or no arguments.", RED);
       return false;
@@ -136,12 +136,12 @@ bool c_spawnpoint(Console &console, std::vector<std::string> &args, GameState &s
    return true;
 }
 
-bool c_pos(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_pos(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output(TextFormat("pos: your position is (X %d; Y %d).", (int)state.player.position.x, (int)state.player.position.y));
    return true;
 }
 
-bool c_clear(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_clear(Console &console, std::vector<std::string> &args, GameState &state) {
    console.text.clear();
    console.text.shrink_to_fit(); // Clear memory too
 
@@ -151,12 +151,12 @@ bool c_clear(Console &console, std::vector<std::string> &args, GameState &state)
    return true;
 }
 
-bool c_exit(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_exit(Console &console, std::vector<std::string> &args, GameState &state) {
    console.input.typing = false;
    return true;
 }
 
-bool c_hp(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_hp(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 2) {
       console.output("hp: expected 1 argument.", RED);
       return false;
@@ -175,7 +175,7 @@ bool c_hp(Console &console, std::vector<std::string> &args, GameState &state) {
    return true;
 }
 
-bool c_maxhp(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_maxhp(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 2) {
       console.output("maxhp: expected 1 argument.", RED);
       return false;
@@ -195,13 +195,13 @@ bool c_maxhp(Console &console, std::vector<std::string> &args, GameState &state)
    return true;
 }
 
-bool c_kill(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_kill(Console &console, std::vector<std::string> &args, GameState &state) {
    state.player.hearts = 0;
    console.output("kill: killed player.");
    return true;
 }
 
-bool c_time(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_time(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 2) {
       console.output("time: expected 1 argument.", RED);
       return false;
@@ -219,7 +219,7 @@ bool c_time(Console &console, std::vector<std::string> &args, GameState &state) 
    return true;
 }
 
-bool c_hist(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_hist(Console &console, std::vector<std::string> &args, GameState &state) {
    // Don't show the current 'hist' command in history
    for (size_t i = 0; i < console.history.size() - 1; ++i) {
       console.output(TextFormat("%5lu: %s", i + 1, console.history[i].c_str()));
@@ -227,14 +227,14 @@ bool c_hist(Console &console, std::vector<std::string> &args, GameState &state) 
    return true;
 }
 
-bool c_chist(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_chist(Console &console, std::vector<std::string> &args, GameState &state) {
    console.history.clear();
    console.history.shrink_to_fit();
    console.output("chist: history cleared.");
    return true;
 }
 
-bool c_place(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_place(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 4) {
       console.output("place: expected 3 arguments.", RED);
       return false;
@@ -267,7 +267,7 @@ bool c_place(Console &console, std::vector<std::string> &args, GameState &state)
    return true;
 }
 
-bool c_fill(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_fill(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 6) {
       console.output("fill: expected 5 arguments.", RED);
       return false;
@@ -310,7 +310,7 @@ bool c_fill(Console &console, std::vector<std::string> &args, GameState &state) 
    return true;
 }
 
-bool c_placew(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_placew(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 4) {
       console.output("placew: expected 3 arguments.", RED);
       return false;
@@ -343,7 +343,7 @@ bool c_placew(Console &console, std::vector<std::string> &args, GameState &state
    return true;
 }
 
-bool c_fillw(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_fillw(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 6) {
       console.output("fillw: expected 5 arguments.", RED);
       return false;
@@ -382,7 +382,7 @@ bool c_fillw(Console &console, std::vector<std::string> &args, GameState &state)
    return true;
 }
 
-bool c_placeq(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_placeq(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 4) {
       console.output("placeq: expected 3 arguments.", RED);
       return false;
@@ -411,12 +411,12 @@ bool c_placeq(Console &console, std::vector<std::string> &args, GameState &state
    }
 
    state.map.deleteBlock(x, y);
-   state.map.setLiquid(x, y, id, (id == 0 ? 0 : maxLiquidLayers));
+   state.map.setLiquid(x, y, id, (id == 0 ? 0 : MAX_LIQUID_LAYERS));
    console.output(TextFormat("placeq: set block at coordinates (X %d; Y %d) to '%s'.", x, y, Liquids.getName(id).c_str()));
    return true;
 }
 
-bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 6) {
       console.output("fillq: expected 5 arguments.", RED);
       return false;
@@ -456,7 +456,7 @@ bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state)
          state.map.fillLiquidHeights(i, n, 0);
       }
       else {
-         state.map.fillLiquidHeights(i, n, maxLiquidLayers);
+         state.map.fillLiquidHeights(i, n, MAX_LIQUID_LAYERS);
          state.map.fill(i, n, 0); // delete all blocks
       }
    }
@@ -464,7 +464,7 @@ bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state)
    return true;
 }
 
-bool c_placef(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_placef(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 4) {
       console.output("placef: expected 3 arguments.", RED);
       return false;
@@ -497,7 +497,7 @@ bool c_placef(Console &console, std::vector<std::string> &args, GameState &state
    return true;
 }
 
-bool c_give(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_give(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 3 && args.size() != 2) {
       console.output("give: expected 1 or 2 arguments.", RED);
       return false;
@@ -536,13 +536,13 @@ bool c_give(Console &console, std::vector<std::string> &args, GameState &state) 
    return true;
 }
 
-bool c_cinv(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_cinv(Console &console, std::vector<std::string> &args, GameState &state) {
    state.inventory.selection = {};
-   std::fill_n(state.inventory.items, inventorySlots, Item{});
+   std::fill_n(state.inventory.items, INVENTORY_SLOTS, Item{});
    return true;
 }
 
-bool c_set(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_set(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 3) {
       console.output("set: expected 2 arguments.", RED);
       return false;
@@ -580,7 +580,7 @@ bool c_set(Console &console, std::vector<std::string> &args, GameState &state) {
    return true;
 }
 
-bool c_list(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_list(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Variables:", GRAY);
    for (auto &[key, value] : console.vars) {
       std::string msg = key + ": ";
@@ -606,7 +606,7 @@ bool c_list(Console &console, std::vector<std::string> &args, GameState &state) 
    return true;
 }
 
-bool c_listitems(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_listitems(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Items:", GRAY);
    for (size_t i = 1; i < Items.count; ++i) {
       const ItemData &item = Items.get(i);
@@ -637,7 +637,7 @@ bool c_listitems(Console &console, std::vector<std::string> &args, GameState &st
    return true;
 }
 
-bool c_listblocks(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_listblocks(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Blocks:", GRAY);
    for (size_t i = 0; i < Blocks.count; ++i) {
       const BlockData &block = Blocks.get(i);
@@ -654,7 +654,7 @@ bool c_listblocks(Console &console, std::vector<std::string> &args, GameState &s
    return true;
 }
 
-bool c_listfurniture(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_listfurniture(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Furniture:", GRAY);
    for (size_t i = 1; i < Furnit.count; ++i) {
       const FurnitureData &furniture = Furnit.get(i);
@@ -672,7 +672,7 @@ bool c_listfurniture(Console &console, std::vector<std::string> &args, GameState
    return true;
 }
 
-bool c_listliquids(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_listliquids(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Liquids:", GRAY);
    for (size_t i = 0; i < Liquids.count; ++i) {
       console.output(TextFormat("%3zu: %s", i, Liquids.getName(i).c_str()), WHITE);
@@ -681,12 +681,12 @@ bool c_listliquids(Console &console, std::vector<std::string> &args, GameState &
    return true;
 }
 
-bool c_furniturecount(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_furniturecount(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output(TextFormat("There are %zu pieces of furniture in the world.", state.map.furniture.size()));
    return true;
 }
 
-bool c_craft(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_craft(Console &console, std::vector<std::string> &args, GameState &state) {
    if (args.size() != 2 && args.size() != 3) {
       console.output("craft: expected 1 or 2 arguments.", RED);
       return false;
@@ -725,7 +725,7 @@ bool c_craft(Console &console, std::vector<std::string> &args, GameState &state)
    return true;
 }
 
-bool c_listcraftable(Console &console, std::vector<std::string> &args, GameState &state) {
+static bool c_listcraftable(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("With the current materials it is possible to craft:", GRAY);
    if (!state.inventory.open) state.inventory.constructCraftableRecipes(state.player.craftingStationsInRange);
 
@@ -738,9 +738,9 @@ bool c_listcraftable(Console &console, std::vector<std::string> &args, GameState
    return true;
 }
 
-// command map
+// Command map
 
-static inline const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::string>&, GameState&)> commands {
+static const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::string>&, GameState&)> COMMANDS {
    {"help", c_help}, {"echo", c_echo}, {"tp", c_tp}, {"spawnpoint", c_spawnpoint}, {"pos", c_pos}, {"clear", c_clear},
    {"cinv", c_cinv}, {"exit", c_exit}, {"hp", c_hp}, {"maxhp", c_maxhp}, {"kill", c_kill}, {"time", c_time}, {"hist", c_hist},
    {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew}, {"fillw", c_fillw}, {"placeq", c_placeq},
@@ -749,7 +749,7 @@ static inline const std::unordered_map<std::string, bool(*)(Console&, std::vecto
    {"craft", c_craft}, {"listcraftable", c_listcraftable}
 };
 
-// init
+// Init
 
 void Console::init(GameState &state) {
    font = getFont("andy");
@@ -858,7 +858,7 @@ void Console::init(GameState &state) {
 
 void Console::output(const std::string &string, Color color) {
    size_t last = text.size();
-   divideTextInPlace(text, string, font, input.rect.width - mapRatioToX(0.01f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(consoleFontSize));
+   divideTextInPlace(text, string, font, input.rect.width - mapRatioToX(0.01f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(CONSOLE_FONT_SIZE));
 
    for (size_t i = last; i < text.size(); ++i) {
       textColors.push_back(color);
@@ -880,7 +880,7 @@ void Console::update(float dt, GameState &state) {
       input.typing = true;
       lex(state);
       input.text.clear();
-      scrollback = std::max(0, (int)text.size() - maxLines);
+      scrollback = std::max(0, (int)text.size() - MAX_LINES);
       historyIndex = 0;
    }
 
@@ -901,7 +901,7 @@ void Console::update(float dt, GameState &state) {
       if (wheel >= 1.0f) {
          scrollback = std::max(0, scrollback - 1);
       } else if (wheel <= -1.0f) {
-         scrollback = std::min(std::max(0, (int)text.size() - maxLines), scrollback + 1);
+         scrollback = std::min(std::max(0, (int)text.size() - MAX_LINES), scrollback + 1);
       }
    }
 }
@@ -919,14 +919,14 @@ void Console::render() {
 
    float constX = area.x + mapRatioToX(0.005f, WINDOW_AREA, CUBIC_RATIO);
    float constY = area.y + mapRatioToY(0.005f, WINDOW_AREA, CUBIC_RATIO);
-   float paddingY = mapRatioToHeight((1.0f - 0.005f) / maxLines, outputArea, CUBIC_RATIO);
+   float paddingY = mapRatioToHeight((1.0f - 0.005f) / MAX_LINES, outputArea, CUBIC_RATIO);
 
    drawRect(input.rect, TOP_LEFT, Fade(BLACK, 0.9f));
    drawRect(area, TOP_LEFT, Fade(BLACK, 0.75f));
    input.render();
 
-   for (int i = scrollback; i < scrollback + maxLines && (size_t)i < text.size(); ++i) {
-      drawText(font, {constX, constY + (i - scrollback) * paddingY}, text[i].c_str(), getFontSizeScaled(consoleFontSize), TOP_LEFT, textColors[i]);
+   for (int i = scrollback; i < scrollback + MAX_LINES && (size_t)i < text.size(); ++i) {
+      drawText(font, {constX, constY + (i - scrollback) * paddingY}, text[i].c_str(), getFontSizeScaled(CONSOLE_FONT_SIZE), TOP_LEFT, textColors[i]);
    }
 }
 
@@ -1040,7 +1040,7 @@ bool Console::handleCommand(std::vector<std::string> &args, GameState &state) {
       return false;
    }
    
-   if (auto it = commands.find(args[0]); it != commands.end()) {
+   if (auto it = COMMANDS.find(args[0]); it != COMMANDS.end()) {
       return it->second(*this, args, state);
    } else {
       output("Invalid command. See 'help' for a list of commands.", RED);

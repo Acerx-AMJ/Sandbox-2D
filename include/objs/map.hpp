@@ -4,11 +4,11 @@
 
 // Constants
 
-constexpr inline Color wallTint = {120, 120, 120, 255};
-constexpr inline liquidlayer_t maxLiquidLayers = 32;
-constexpr inline liquidlayer_t minLiquidLayers = maxLiquidLayers / 8;
-constexpr inline liquidlayer_t liquidToBlockThreshold = maxLiquidLayers / 4;
-constexpr inline liquidlayer_t playerLiquidThreshold = maxLiquidLayers / 2;
+constexpr inline Color WALL_TINT = {120, 120, 120, 255};
+constexpr inline liquidlayer_t MAX_LIQUID_LAYERS = 32;
+constexpr inline liquidlayer_t MIN_LIQUID_LAYERS = MAX_LIQUID_LAYERS / 8;
+constexpr inline liquidlayer_t LIQUID_TO_BLOCK_THRESHOLD = MAX_LIQUID_LAYERS / 4;
+constexpr inline liquidlayer_t PLAYER_LIQUID_TRESHOLD = MAX_LIQUID_LAYERS / 2;
 
 // Block data
 

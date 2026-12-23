@@ -7,8 +7,8 @@
 
 // Constants
 
-constexpr float maxDT    = 0.25f;
-constexpr float fadeTime = 0.4f;
+constexpr static float MAX_DT = 0.25f;
+constexpr static float FADE_TIME = 0.4f;
 
 // Update functions
 
@@ -20,8 +20,8 @@ void State::updateStateLogic() {
       ToggleBorderlessWindowed();
    }
 
-   int width = GetScreenWidth();
-   int height = GetScreenHeight();
+   const int width = GetScreenWidth();
+   const int height = GetScreenHeight();
 
    if (width != lastWidth || height != lastHeight) {
       lastWidth = width;
@@ -30,13 +30,13 @@ void State::updateStateLogic() {
       updateResponsiveness();
    }
 
+   realDt = GetFrameTime();
+   dt = std::min(MAX_DT, realDt);
+   alwaysUpdate();
+
    if (anyPopups()) {
       return;
    }
-
-   realDt = GetFrameTime();
-   dt = std::min(maxDT, realDt);
-   alwaysUpdate();
 
    if (fadingIn) {
       updateFadingIn();
@@ -47,9 +47,9 @@ void State::updateStateLogic() {
    }
 
    accumulator += dt;
-   while (accumulator >= fixedUpdateDT) {
+   while (accumulator >= FIXED_UPDATE_DT) {
       fixedUpdate();
-      accumulator -= fixedUpdateDT;
+      accumulator -= FIXED_UPDATE_DT;
    }
    updateParticles(dt);
    update();
@@ -66,21 +66,21 @@ void State::renderStateLogic() {
 
 void State::updateFadingIn() {
    fadeTimer += realDt;
-   alpha = 1.f - fadeTimer / fadeTime;
+   alpha = 1.0f - fadeTimer / FADE_TIME;
 
-   if (fadeTimer >= fadeTime) {
-      fadeTimer = 0.f;
-      alpha = 0.f;
+   if (fadeTimer >= FADE_TIME) {
+      fadeTimer = 0.0f;
+      alpha = 0.0f;
       fadingIn = false;
    }
 }
 
 void State::updateFadingOut() {
    fadeTimer += realDt;
-   alpha = fadeTimer / fadeTime;
+   alpha = fadeTimer / FADE_TIME;
 
-   if (fadeTimer >= fadeTime) {
-      alpha = 1.f;
+   if (fadeTimer >= FADE_TIME) {
+      alpha = 1.0f;
       fadingOut = false;
       quitState = true;
    }

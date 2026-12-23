@@ -274,7 +274,7 @@ bool Map::blockNear(int x, int y) const {
 
 bool Map::isLiquid(int x, int y) const {
    int i = y * sizeX + x;
-   return isPositionValid(x, y) && liquidTypes[i] != 0 && liquidHeights[i] > minLiquidLayers;
+   return isPositionValid(x, y) && liquidTypes[i] != 0 && liquidHeights[i] > MIN_LIQUID_LAYERS;
 }
 
 bool Map::isAnyLiquid(int x, int y) const {
@@ -321,7 +321,7 @@ void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &pla
 
          Texture texture = Blocks.get(wall.id).texture;
          Rectangle source = R4(0, 0, texture.width * (x - oldX), texture.height);
-         drawTexture(texture, V2(oldX, y), V2(x - oldX, 1), TOP_LEFT, wallTint, source, 0.0f);
+         drawTexture(texture, V2(oldX, y), V2(x - oldX, 1), TOP_LEFT, WALL_TINT, source, 0.0f);
          x -= 1;
       }
    }
@@ -389,7 +389,7 @@ void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &pla
             continue;
          }
 
-         float height = (float)getLiquidHeight(x, y) / (float)maxLiquidLayers;
+         float height = (float)getLiquidHeight(x, y) / (float)MAX_LIQUID_LAYERS;
          Color liquidFlags = WHITE;
          if (liquidShaderEnabled) {
             liquidFlags.r = (isStable(x, y - 1) ? 255 : 0);

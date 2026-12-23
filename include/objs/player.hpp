@@ -2,35 +2,40 @@
 #include "objs/map.hpp"
 #include <limits>
 
-constexpr int maxBreath = 100;
+// Constants
+
+constexpr inline int MAX_BREATH = 100;
+constexpr inline int STARTING_HEALTH = 100;
+
+// Player
 
 struct Player {
    void init();
    void respawn();
 
-   // update
+   // Update
 
    void updatePlayer(Map &map);
    void updateMovement();
    void updateCollisions(Map &map);
    void updateAnimation();
 
-   // interaction
+   // Interaction
 
    void takeDamage(int damage, int critChance = 0, float critDamage = 0.0f);
    void handleRegeneration();
    void placeBlock();
 
-   // render
+   // Render
 
    void render(float accumulator) const;
 
-   // getters functions
+   // Getters
 
    Vector2 getCenter() const;
    Rectangle getBounds() const;
 
-   // Mmembers
+   // Members
 
    std::vector<int> liquidCounts;
    std::vector<char> craftingStationsInRange;
@@ -44,16 +49,16 @@ struct Player {
 
    bool onGround = false;
    bool shouldBounce = false;
-   float coyoteTimer = 0.f;
-   float foxTimer = 0.f;
+   float coyoteTimer = 0.0f;
+   float foxTimer = 0.0f;
    float maximumY = std::numeric_limits<float>::max();
 
-   float waterMultiplier = 1.f;
-   float iceMultiplier = 1.f;
+   float waterMultiplier = 1.0f;
+   float iceMultiplier = 1.0f;
 
-   float fallTimer = 0.f;
-   float walkTimer = 0.f;
-   float jumpTimer = 0.f;
+   float fallTimer = 0.0f;
+   float walkTimer = 0.0f;
+   float jumpTimer = 0.0f;
 
    int walkFrame = 6;
    int frameX = 0;
@@ -61,12 +66,12 @@ struct Player {
    bool ignoreCollision = false;
 
    int breathFrameCounter = 0;
-   int breath = maxBreath;
-   int maxHearts = 100;
-   float displayBreath = maxBreath;
-   float displayHearts = maxHearts;
-   int lastHearts = maxHearts;
-   int hearts = maxHearts;
+   int breath = MAX_BREATH;
+   int maxHearts = STARTING_HEALTH;
+   float displayBreath = MAX_BREATH;
+   float displayHearts = STARTING_HEALTH;
+   int lastHearts = STARTING_HEALTH;
+   int hearts = STARTING_HEALTH;
 
    int regenerationFrameCounter = 0;
    float immunityFrame = 0.0f;

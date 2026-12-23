@@ -12,42 +12,41 @@
 
 // Constants
 
-constexpr Vector2 playerSize    = {1.8f, 2.7f};
-constexpr float playerFrameSizeX = 16;
-constexpr float playerFrameSizeY = 24;
+constexpr static Vector2 PLAYER_SIZE = {1.8f, 2.7f};
+constexpr static float PLAYER_FRAME_SIZE_X = 16;
+constexpr static float PLAYER_FRAME_SIZE_Y = 24;
 
-constexpr float playerSpeed   = 0.364f;
-constexpr float flySpeed      = 0.6f;
-constexpr float fastFlySpeed  = 1.2f;
-constexpr float airMultiplier = 0.600f;
-constexpr float jumpSpeed     = 0.740f;
-constexpr float gravity       = 0.028f;
-constexpr float maxGravity    = 1.333f;
-constexpr float acceleration  = 0.083f;
-constexpr float deceleration  = 0.167f;
+constexpr static float PLAYER_SPEED = 0.364f;
+constexpr static float FLY_SPEED = 0.6f;
+constexpr static float FAST_FLY_SPEED = 1.2f;
+constexpr static float AIR_SPEED_MULTIPLIER = 0.600f;
+constexpr static float JUMP_POWER = 0.740f;
+constexpr static float GRAVITY = 0.028f;
+constexpr static float MAX_GRAVITY = 1.333f;
+constexpr static float ACCELERATION = 0.083f;
+constexpr static float DECELERATION = 0.167f;
 
-constexpr float coyoteTime   = 0.1f;
-constexpr float foxTime      = 0.1f;
-constexpr float jumpTime     = 0.25f;
+constexpr static float COYOTE_TIME = 0.1f;
+constexpr static float FOX_TIME = 0.1f;
+constexpr static float JUMP_TIME = 0.25f;
 
-constexpr float immunityTime             = 0.4f;
-constexpr float timeToStartRegenerating  = 15.0f;
-constexpr float timeToRampUpRegeneration = 10.0f;
-// constexpr float regenSpeedInHoney        = 1.8f;
-constexpr int   framesToRegenerateOnce   = 20;
-constexpr int   framesToUpdateBreath     = 10;
+constexpr static float IMMUNITY_TIME = 0.4f;
+constexpr static float TIME_TO_START_REGENERATING = 15.0f;
+constexpr static float TIME_TO_RAMP_UP_REGENERATION = 10.0f;
+constexpr static int FRAMES_TO_REGENERATE_ONCE = 20;
+constexpr static int FRAMES_TO_UPDATE_BREATH = 10;
 
-constexpr float minimumFallHeight = 35.0f;
-constexpr float maximumFallHeight = 110.0f;
-constexpr float maximumFallDamage = 500.0f;
+constexpr static float MINIMUM_FALL_HEIGHT = 35.0f;
+constexpr static float MAXIMUM_FALL_HEIGHT = 110.0f;
+constexpr static float MAXIMUM_FALL_DAMAGE = 500.0f;
 
 // Constructors
 
 void Player::init() {
    lastHearts = displayHearts = hearts = maxHearts;
-   displayBreath = breath = maxBreath;
+   displayBreath = breath = MAX_BREATH;
 
-   timeSinceLastDamage = immunityTime; // Prevent player from spawning in red
+   timeSinceLastDamage = IMMUNITY_TIME; // Prevent player from spawning in red
    delta = velocity = {0, 0};
    previousPosition = position;
 
@@ -80,10 +79,10 @@ void Player::updatePlayer(Map &map) {
    delta = {position.x - previousPosition.x, position.y - previousPosition.y};
    previousPosition = position;
 
-   immunityFrame -= fixedUpdateDT;
-   timeSinceLastDamage += fixedUpdateDT * regenSpeedMultiplier;
+   immunityFrame -= FIXED_UPDATE_DT;
+   timeSinceLastDamage += FIXED_UPDATE_DT * regenSpeedMultiplier;
 
-   blockPlacementTimer -= fixedUpdateDT;
+   blockPlacementTimer -= FIXED_UPDATE_DT;
    canPlaceBlock = (blockPlacementTimer <= 0.0f);
 
    displayHearts = Lerp(displayHearts, float(hearts), 0.3f);
@@ -96,20 +95,20 @@ void Player::updateMovement() {
 
       float dirx = (!blockInput && IsKeyDown(KEY_D)) - (!blockInput && IsKeyDown(KEY_A));
       float diry = (!blockInput && IsKeyDown(KEY_S)) - (!blockInput && IsKeyDown(KEY_W));
-      float speed = (IsKeyDown(KEY_LEFT_SHIFT) ? fastFlySpeed : flySpeed);
+      float speed = (IsKeyDown(KEY_LEFT_SHIFT) ? FAST_FLY_SPEED : FLY_SPEED);
       Vector2 normalized = Vector2Normalize({dirx, diry});
 
       // Do not give a fuck about ice while flying
       if (dirx != 0) {
-         velocity.x = Lerp(velocity.x, normalized.x * speed, acceleration);
+         velocity.x = Lerp(velocity.x, normalized.x * speed, ACCELERATION);
       } else {
-         velocity.x = Lerp(velocity.x, 0.0f, deceleration);
+         velocity.x = Lerp(velocity.x, 0.0f, DECELERATION);
       }
 
       if (diry != 0) {
-         velocity.y = Lerp(velocity.y, normalized.y * speed, acceleration);
+         velocity.y = Lerp(velocity.y, normalized.y * speed, ACCELERATION);
       } else {
-         velocity.y = Lerp(velocity.y, 0.0f, deceleration);
+         velocity.y = Lerp(velocity.y, 0.0f, DECELERATION);
       }
 
       // Do everything else
@@ -127,10 +126,10 @@ void Player::updateMovement() {
    // Handle gravity
    if (!onGround) {
       float maxWaterMultiplier = (waterMultiplier != 1.0f ? waterMultiplier * 0.2f : waterMultiplier);
-      velocity.y += gravity;
+      velocity.y += GRAVITY;
 
-      if (velocity.y >= maxGravity * maxWaterMultiplier) {
-         velocity.y = maxGravity * maxWaterMultiplier;
+      if (velocity.y >= MAX_GRAVITY * maxWaterMultiplier) {
+         velocity.y = MAX_GRAVITY * maxWaterMultiplier;
       }
    } else if (!shouldBounce) {
       velocity.y = 0.001f; // Needed. Why?
@@ -138,35 +137,35 @@ void Player::updateMovement() {
 
    // Handle movement
    if (directionX != 0) {
-      float speedX = (onGround ? playerSpeed : playerSpeed * airMultiplier);
-      velocity.x = Lerp(velocity.x, directionX * speedX, acceleration * iceMultiplier);
+      float speedX = (onGround ? PLAYER_SPEED : PLAYER_SPEED * AIR_SPEED_MULTIPLIER);
+      velocity.x = Lerp(velocity.x, directionX * speedX, ACCELERATION * iceMultiplier);
    } else {
-      velocity.x = Lerp(velocity.x, 0.f, deceleration * iceMultiplier);
+      velocity.x = Lerp(velocity.x, 0.f, DECELERATION * iceMultiplier);
    }
 
    // Handle jumping
    if (!onGround && (!blockInput && IsKeyDown(KEY_SPACE))) {
-      foxTimer = foxTime;
+      foxTimer = FOX_TIME;
    } else {
-      foxTimer -= fixedUpdateDT;
+      foxTimer -= FIXED_UPDATE_DT;
    }
 
    if (onGround) {
-      coyoteTimer = coyoteTime;
+      coyoteTimer = COYOTE_TIME;
    } else {
-      coyoteTimer -= fixedUpdateDT;
+      coyoteTimer -= FIXED_UPDATE_DT;
    }
 
-   jumpTimer -= fixedUpdateDT;
+   jumpTimer -= FIXED_UPDATE_DT;
    if ((((!blockInput && IsKeyDown(KEY_SPACE)) && coyoteTimer > 0) || (onGround && foxTimer > 0)) && jumpTimer <= 0) {
       playSound("jump");
       coyoteTimer = 0.f;
-      jumpTimer = jumpTime;
+      jumpTimer = JUMP_TIME;
 
       if (shouldBounce) {
-         velocity.y += jumpSpeed * 0.5f;
+         velocity.y += JUMP_POWER * 0.5f;
       } else {
-         velocity.y = -jumpSpeed;
+         velocity.y = -JUMP_POWER;
       }
    }
 
@@ -208,17 +207,17 @@ void Player::updateCollisions(Map &map) {
       position.y = 0;
       canGoUpSlopes = onGround = false;
       collisionY = true;
-   } else if (position.y > map.sizeY - playerSize.y) {
-      position.y = map.sizeY - playerSize.y;
+   } else if (position.y > map.sizeY - PLAYER_SIZE.y) {
+      position.y = map.sizeY - PLAYER_SIZE.y;
       onGround = collisionY = true;
    }
 
-   int maxX = std::min(map.sizeX, int(position.x + playerSize.x) + 1);
-   int maxY = std::min(map.sizeY, int(position.y + playerSize.y) + 1);
+   int maxX = std::min(map.sizeX, int(position.x + PLAYER_SIZE.x) + 1);
+   int maxY = std::min(map.sizeY, int(position.y + PLAYER_SIZE.y) + 1);
 
    for (int y = std::max(0, (int)position.y); y < maxY; ++y) {
       for (int x = std::max(0, (int)position.x); x < maxX; ++x) {
-         if (map.isAnyLiquid(x, y) && map.getLiquidHeight(x, y) > playerLiquidThreshold) {
+         if (map.isAnyLiquid(x, y) && map.getLiquidHeight(x, y) > PLAYER_LIQUID_TRESHOLD) {
             liquidCounts[map.getLiquidId(x, y)] += 1;
             liquidsAboveHead += (y <= position.y + 1.0f);
          }
@@ -231,11 +230,11 @@ void Player::updateCollisions(Map &map) {
 
          // Not necessary in both loops
          if (!isPlatform && y <= position.y + 1.0f) {
-            blocksInHeadX1 += (x >= position.x + playerSize.x / 2.0f);
-            blocksInHeadX2 += (x <  position.x + playerSize.x / 2.0f);
+            blocksInHeadX1 += (x >= position.x + PLAYER_SIZE.x / 2.0f);
+            blocksInHeadX2 += (x <  position.x + PLAYER_SIZE.x / 2.0f);
          }
 
-         if (!CheckCollisionRecs({position.x, position.y, playerSize.x, playerSize.y}, {(float)x, (float)y, 1.f, 1.f})) {
+         if (!CheckCollisionRecs({position.x, position.y, PLAYER_SIZE.x, PLAYER_SIZE.y}, {(float)x, (float)y, 1.f, 1.f})) {
             continue;
          }
 
@@ -246,11 +245,11 @@ void Player::updateCollisions(Map &map) {
             onGround = false;
          }
 
-         if (previousPosition.y + playerSize.y <= y) {
+         if (previousPosition.y + PLAYER_SIZE.y <= y) {
             shouldBounce = (!onGround && map.is(x, y, BlockType::bouncy) && std::abs(velocity.y) > 0.5f);
             iceTileCount += map.is(x, y, BlockType::ice);
 
-            position.y = y - playerSize.y;
+            position.y = y - PLAYER_SIZE.y;
             onGround = true;
             collisionY = true;
          }
@@ -258,24 +257,24 @@ void Player::updateCollisions(Map &map) {
    }
 
    if (!torsoCollision && feetCollision && !(!blockInput && IsKeyDown(KEY_S))) {
-      position.y = feetCollisionY - playerSize.y;
+      position.y = feetCollisionY - PLAYER_SIZE.y;
    }
 
    position.x += velocity.x;
 
-   Rectangle torso {position.x, position.y - 1.f, playerSize.x, playerSize.y};
-   Rectangle feet {position.x, position.y + (playerSize.y - 1.f), playerSize.x, 1.f};
+   Rectangle torso {position.x, position.y - 1.f, PLAYER_SIZE.x, PLAYER_SIZE.y};
+   Rectangle feet {position.x, position.y + (PLAYER_SIZE.y - 1.f), PLAYER_SIZE.x, 1.f};
    torsoCollision = feetCollision = false;
    feetCollisionY = 0;
 
-   position.x = Clamp(position.x, 0.f, map.sizeX - playerSize.x);
-   maxX = std::min(map.sizeX, int(position.x + playerSize.x) + 1);
-   maxY = std::min(map.sizeY, int(position.y + playerSize.y) + 1);
+   position.x = Clamp(position.x, 0.f, map.sizeX - PLAYER_SIZE.x);
+   maxX = std::min(map.sizeX, int(position.x + PLAYER_SIZE.x) + 1);
+   maxY = std::min(map.sizeY, int(position.y + PLAYER_SIZE.y) + 1);
 
    for (int y = std::max(0, (int)position.y - 1); y < maxY; ++y) {
       for (int x = std::max(0, (int)position.x); x < maxX; ++x) {
          // Necessary to count in both loops for making the player stick to sticky walls
-         if (map.isAnyLiquid(x, y) && map.getLiquidHeight(x, y) > playerLiquidThreshold) {
+         if (map.isAnyLiquid(x, y) && map.getLiquidHeight(x, y) > PLAYER_LIQUID_TRESHOLD) {
             liquidCounts[map.getLiquidId(x, y)] += 1;
             liquidsAboveHead += (y <= position.y + 1.0f);
          }
@@ -294,7 +293,7 @@ void Player::updateCollisions(Map &map) {
             torsoCollision = true;
          }
 
-         if (!CheckCollisionRecs({position.x, position.y, playerSize.x, playerSize.y}, {(float)x, (float)y, 1.f, 1.f})) {
+         if (!CheckCollisionRecs({position.x, position.y, PLAYER_SIZE.x, PLAYER_SIZE.y}, {(float)x, (float)y, 1.f, 1.f})) {
             continue;
          }
 
@@ -302,14 +301,14 @@ void Player::updateCollisions(Map &map) {
             position.x = x + 1.f;
          }
 
-         if (previousPosition.x + playerSize.x <= x) {
-            position.x = x - playerSize.x;
+         if (previousPosition.x + PLAYER_SIZE.x <= x) {
+            position.x = x - PLAYER_SIZE.x;
          }
       }
    }
 
-   position.x = Clamp(position.x, 0.f, map.sizeX - playerSize.x);
-   position.y = Clamp(position.y, 0.f, map.sizeY - playerSize.y);
+   position.x = Clamp(position.x, 0.f, map.sizeX - PLAYER_SIZE.x);
+   position.y = Clamp(position.y, 0.f, map.sizeY - PLAYER_SIZE.y);
 
    // Apply damage to the player
 
@@ -338,16 +337,16 @@ void Player::updateCollisions(Map &map) {
 
    // Ignore fall damage if player is touching liquids or didn't fall
    // from that great of a height
-   if (!creative && !wasOnGround && onGround && !shouldBounce && !inAnyLiquid && position.y - maximumY >= minimumFallHeight) {
-      takeDamage(std::min(1.0f, ((position.y - maximumY) - minimumFallHeight) / (maximumFallHeight - minimumFallHeight)) * maximumFallDamage, 0, 0.0f);
+   if (!creative && !wasOnGround && onGround && !shouldBounce && !inAnyLiquid && position.y - maximumY >= MINIMUM_FALL_HEIGHT) {
+      takeDamage(std::min(1.0f, ((position.y - maximumY) - MINIMUM_FALL_HEIGHT) / (MAXIMUM_FALL_HEIGHT - MINIMUM_FALL_HEIGHT)) * MAXIMUM_FALL_DAMAGE, 0, 0.0f);
    }
 
-   breathFrameCounter = (breathFrameCounter + 1) % framesToUpdateBreath;
+   breathFrameCounter = (breathFrameCounter + 1) % FRAMES_TO_UPDATE_BREATH;
    if (!creative && breathFrameCounter == 0) {
       if (liquidsAboveHead || (blocksInHeadX1 && blocksInHeadX2)) {
          breath = std::max(0, breath - 2);
       } else {
-         breath = std::min(maxBreath, breath + 1);
+         breath = std::min(MAX_BREATH, breath + 1);
       }
 
       if (breath == 0) {
@@ -356,8 +355,6 @@ void Player::updateCollisions(Map &map) {
    }
 
    // Get other things right
-
-   // regenSpeedMultiplier = (honeyTileCount > 0 ? regenSpeedInHoney : 1.0f);
    if (!collisionY) {
       onGround = false;
    }
@@ -373,7 +370,7 @@ void Player::updateCollisions(Map &map) {
 
 void Player::updateAnimation() {
    if (breakingBlock || placedBlockAnimation) {
-      breakAnimationTimer += fixedUpdateDT;
+      breakAnimationTimer += FIXED_UPDATE_DT;
       if (breakAnimationTimer >= 0.1f) {
          breakAnimationTimer -= 0.1f;
          breakAnimation = (breakAnimation + 1) % 3;
@@ -389,7 +386,7 @@ void Player::updateAnimation() {
    }
 
    if (!onGround) {
-      fallTimer += fixedUpdateDT;
+      fallTimer += FIXED_UPDATE_DT;
       if (fallTimer >= .05f) {
          frameX = 1;
       }
@@ -402,7 +399,7 @@ void Player::updateAnimation() {
       return;
    }
 
-   walkTimer += Clamp(abs(velocity.x) / playerSpeed, 0.1f, 1.5f) * fixedUpdateDT;
+   walkTimer += Clamp(abs(velocity.x) / PLAYER_SPEED, 0.1f, 1.5f) * FIXED_UPDATE_DT;
    if (walkTimer >= .04f) {
       int lastFrameX = frameX;
       frameX = (frameX + 1) % 13;
@@ -419,7 +416,7 @@ void Player::updateAnimation() {
    }
 }
 
-// interaction
+// Interaction
 
 void Player::takeDamage(int damage, int critChance, float critDamage) {
    if (immunityFrame > 0.0f) {
@@ -430,7 +427,7 @@ void Player::takeDamage(int damage, int critChance, float critDamage) {
    int damageApplied = damage * (critical ? critDamage : 1.0f);
 
    hearts = std::max(0, hearts - damageApplied);
-   immunityFrame = immunityTime;
+   immunityFrame = IMMUNITY_TIME;
    timeSinceLastDamage = timeSpentRegenerating = 0.0f;
 }
 
@@ -439,17 +436,17 @@ void Player::handleRegeneration() {
       return;
    }
 
-   if (timeSinceLastDamage < timeToStartRegenerating) {
+   if (timeSinceLastDamage < TIME_TO_START_REGENERATING) {
       return;
    }
 
-   timeSpentRegenerating += fixedUpdateDT * regenSpeedMultiplier;
-   regenerationFrameCounter = (regenerationFrameCounter + 1) % framesToRegenerateOnce;
+   timeSpentRegenerating += FIXED_UPDATE_DT * regenSpeedMultiplier;
+   regenerationFrameCounter = (regenerationFrameCounter + 1) % FRAMES_TO_REGENERATE_ONCE;
    if (regenerationFrameCounter != 0) {
       return;
    }
 
-   hearts = std::min<int>(maxHearts, hearts + regeneration * std::min(1.0f, timeSpentRegenerating / timeToRampUpRegeneration));
+   hearts = std::min<int>(maxHearts, hearts + regeneration * std::min(1.0f, timeSpentRegenerating / TIME_TO_RAMP_UP_REGENERATION));
 }
 
 void Player::placeBlock() {
@@ -460,16 +457,16 @@ void Player::placeBlock() {
    }
 }
 
-// render functions
+// Render
 
 void Player::render(float accumulator) const {
-   const Vector2 drawPos = Vector2Lerp(previousPosition, position, accumulator / fixedUpdateDT);
+   const Vector2 drawPos = Vector2Lerp(previousPosition, position, accumulator / FIXED_UPDATE_DT);
    const Color drawColor = (timeSinceLastDamage <= 0.3f ? RED : WHITE);
-   const float flippedFrameX = (flipX ? -playerFrameSizeX : playerFrameSizeX);
+   const float flippedFrameX = (flipX ? -PLAYER_FRAME_SIZE_X : PLAYER_FRAME_SIZE_X);
 
    // render the player
-   drawTexture(texture, drawPos, playerSize, TOP_LEFT, drawColor, {frameX * playerFrameSizeX, 0.f, flippedFrameX, playerFrameSizeY});
-   drawTexture(texture, drawPos, playerSize, TOP_LEFT, drawColor, {playerFrameSizeX * (breakingBlock || placedBlockAnimation ? 16 + breakAnimation : frameX), playerFrameSizeY, flippedFrameX, playerFrameSizeY});
+   drawTexture(texture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {frameX * PLAYER_FRAME_SIZE_X, 0.f, flippedFrameX, PLAYER_FRAME_SIZE_Y});
+   drawTexture(texture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {PLAYER_FRAME_SIZE_X * (breakingBlock || placedBlockAnimation ? 16 + breakAnimation : frameX), PLAYER_FRAME_SIZE_Y, flippedFrameX, PLAYER_FRAME_SIZE_Y});
 
    // offset X, offset Y, rotation
    constexpr static Vector3 toolData[] = {
@@ -483,17 +480,17 @@ void Player::render(float accumulator) const {
       const float flip = (flipX ? -1.0f : 1.0f);
       const Vector2 toolSize = getItemSize(itemTexture, V2(item.actionSizeMultiplier));
       const Vector3 tool = toolData[breakAnimation];
-      const Vector2 toolPos = {drawPos.x + playerSize.x * 0.5f + tool.x * flip, drawPos.y + tool.y};
+      const Vector2 toolPos = {drawPos.x + PLAYER_SIZE.x * 0.5f + tool.x * flip, drawPos.y + tool.y};
       drawTexture(item.texture, toolPos, toolSize, V2(!flipX, 1.0f), WHITE, R4(0, 0, flip * item.texture.width, item.texture.height), flip * tool.z);
    }
 }
 
-// Getter functions
+// Getters
 
 Vector2 Player::getCenter() const {
-   return {position.x + playerSize.x / 2.f, position.y + playerSize.y / 2.f};
+   return {position.x + PLAYER_SIZE.x / 2.f, position.y + PLAYER_SIZE.y / 2.f};
 }
 
 Rectangle Player::getBounds() const {
-   return {position.x, position.y, playerSize.x, playerSize.y};
+   return {position.x, position.y, PLAYER_SIZE.x, PLAYER_SIZE.y};
 }

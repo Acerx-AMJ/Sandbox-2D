@@ -1,5 +1,6 @@
 #pragma once
-constexpr float fixedUpdateDT = 1.0f / 60.f;
+
+constexpr inline float FIXED_UPDATE_DT = 1.0f / 60.f;
 
 struct State {
    State() = default;
@@ -15,7 +16,7 @@ struct State {
    virtual void render() = 0;
    virtual State* change() = 0;
 
-   // built-in functions
+   // Built-in functions
 
    void updateStateLogic();
    void renderStateLogic();

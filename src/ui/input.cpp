@@ -6,10 +6,14 @@
 #include "SRU/util.hpp"
 #include <algorithm>
 
-constexpr float textWrapPadding = 0.0015f;
-constexpr float fadeSpeed = 0.3f / 0.016f;
-constexpr int fadeMin = 200;
-constexpr int fadeRange = 255 - fadeMin;
+// Constants
+
+constexpr static float TEXT_WRAP_PADDING = 0.0015f;
+constexpr static float FADE_SPEED = 0.3f / 0.016f;
+constexpr static int FADE_MIN = 200;
+constexpr static int FADE_RANGE = 255 - FADE_MIN;
+
+// Helpers
 
 static bool consumeBackspace(std::string &text, size_t &cursor) {
    if (cursor == 0) {
@@ -27,6 +31,8 @@ static bool consumeBackspace(std::string &text, size_t &cursor) {
    }
    return true;
 }
+
+// Input
 
 void Input::init(Font font, Texture texture, Vector2 origin, int maxChars, const std::string &fallback) {
    this->font = font;
@@ -121,7 +127,7 @@ void Input::render() {
    unsigned char value = 255;
 
    if (typing) {
-      value = std::sin(counter * fadeSpeed) * fadeRange + fadeMin - (fadeRange * text.empty());
+      value = std::sin(counter * FADE_SPEED) * FADE_RANGE + FADE_MIN - (FADE_RANGE * text.empty());
    }
 
    if (texture.id != 0) {
@@ -129,7 +135,7 @@ void Input::render() {
    }
 
    if (wrapinput) {
-      wrapInPlace(selected, font, rect.width - mapRatioToWidth(textWrapPadding, WINDOW_AREA, CUBIC_RATIO), fontsize);
+      wrapInPlace(selected, font, rect.width - mapRatioToWidth(TEXT_WRAP_PADDING, WINDOW_AREA, CUBIC_RATIO), fontsize);
    }
 
    if (typing && rendercursor && !text.empty()) {

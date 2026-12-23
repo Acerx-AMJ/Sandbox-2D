@@ -5,7 +5,7 @@
 #include <fstream>
 
 // Please increment after any breaking changes to warn players about corrupted worlds
-constexpr int fileVersion = 13;
+constexpr static int FILE_VERSION = 13;
 
 // Save and load functions must follow the same data arrangement. save here takes in optional arguments since world generator
 // does not have them
@@ -24,7 +24,7 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
    float timeOfDay = (state ? state->background.currentTime : 0);
    int moonPhase = (state ? state->background.moonPhase : 0);
 
-   file.write(reinterpret_cast<const char*>(&fileVersion), sizeof(fileVersion));
+   file.write(reinterpret_cast<const char*>(&FILE_VERSION), sizeof(FILE_VERSION));
    file.write(reinterpret_cast<const char*>(&playerSpawnPosition.x), sizeof(playerSpawnPosition.x));
    file.write(reinterpret_cast<const char*>(&playerSpawnPosition.y), sizeof(playerSpawnPosition.y));
    file.write(reinterpret_cast<const char*>(&position.x), sizeof(position.x));
@@ -41,10 +41,10 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
 
    // Write inventory
    if (state) {
-      file.write(reinterpret_cast<const char*>(state->inventory.items), realInventorySlots * sizeof(Item));
+      file.write(reinterpret_cast<const char*>(state->inventory.items), REAL_INVENTORY_SLOTS * sizeof(Item));
    } else {
-      Item item [realInventorySlots];
-      file.write(reinterpret_cast<const char*>(item), realInventorySlots * sizeof(Item));
+      Item item [REAL_INVENTORY_SLOTS];
+      file.write(reinterpret_cast<const char*>(item), REAL_INVENTORY_SLOTS * sizeof(Item));
    }
 
    // Write console history
@@ -232,7 +232,7 @@ void loadWorldData(const std::string &name, GameState &state) {
    state.map.init();
 
    // Read inventory
-   file.read(reinterpret_cast<char*>(&state.inventory.items), realInventorySlots * sizeof(Item));
+   file.read(reinterpret_cast<char*>(&state.inventory.items), REAL_INVENTORY_SLOTS * sizeof(Item));
 
    // Read console
    size_t historySize = 0;
@@ -346,7 +346,7 @@ void loadWorldData(const std::string &name, GameState &state) {
    log(INFO, "Successfully read %zuB (%zuKB) from '%s'. Took %ldms.\n", writeSize, writeSize / 1000, filename.c_str(), std::chrono::duration_cast<std::chrono::milliseconds>(end - begin).count());
 }
 
-// delete a world
+// Delete a world
 bool deleteWorld(const std::string &name) {
    std::string filename = "data/worlds/" + name + ".bin";
    size_t size = std::filesystem::file_size(filename);
@@ -372,6 +372,6 @@ int getFileVersion(const std::string &name) {
    return versionOfFile;
 }
 
-int getLatestVersion() {
-   return fileVersion;
+int getLatestFileVersion() {
+   return FILE_VERSION;
 }

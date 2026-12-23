@@ -8,10 +8,12 @@
 #include "ui/button.hpp"
 
 struct GameState: public State {
-   enum class Phase {playing, paused, died};
-
    GameState(const std::string &worldName);
    ~GameState();
+
+   // Game state phases
+
+   enum class Phase: unsigned char {playing, paused, died};
 
    // Update
 

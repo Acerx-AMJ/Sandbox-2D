@@ -4,10 +4,14 @@
 #include <string>
 
 struct LoadingState: public State {
-   enum class Load { fonts, textures, shaders, sounds, music, data, count };
-
    LoadingState();
    ~LoadingState() = default;
+
+   // Load phases
+
+   enum class Phase: unsigned char {
+      fonts, textures, shaders, sounds, music, data, count
+   };
 
    // Functions
 
@@ -19,13 +23,10 @@ struct LoadingState: public State {
 
    std::string splashText;
    std::string loadingText = "Loading Fonts... ";
-   Load loadPhase = Load::fonts;
-
-   float finalWaitTimer = 0.f;
-   float iconRotation = 0.f;
-
-   // Assets
-
    Font font;
    Texture loadingTexture;
+   Phase loadPhase = Phase::fonts;
+
+   float finalWaitTimer = 0.0f;
+   float iconRotation = 0.0f;
 };

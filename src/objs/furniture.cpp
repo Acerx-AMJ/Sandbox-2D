@@ -8,8 +8,8 @@
 
 // Registries
 
-constexpr static int treeWidth = 3;
-constexpr static int furnitureInteractionRange = 8.0f;
+constexpr static int TREE_WIDTH = 3;
+constexpr static int FURNITURE_INTERACTION_RANGE = 8.0f;
 
 const std::unordered_map<std::string, FurnitureType> FurnitureTypes {{
    {"none", FurnitureType::none}, {"tree", FurnitureType::tree}, {"sapling", FurnitureType::sapling}, {"walkable", FurnitureType::walkable},
@@ -181,7 +181,7 @@ void Furniture::update(Map &map, Player &player, const Vector2 &mousePos, float 
          ivalue1 = true; // Open the door
       }
 
-      if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && CheckCollisionPointRec(mousePos, doorRect) && Vector2Distance({(float)x, (float)y}, player.getCenter()) < furnitureInteractionRange) {
+      if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && CheckCollisionPointRec(mousePos, doorRect) && Vector2Distance(V2(x, y), player.getCenter()) < FURNITURE_INTERACTION_RANGE) {
          player.placeBlock();
          ivalue1 = !ivalue1;
          ivalue2 = false;
@@ -200,7 +200,7 @@ void Furniture::update(Map &map, Player &player, const Vector2 &mousePos, float 
 bool Furniture::isValid(FurnitureData &data, const Map &map) const {
    switch (data.type) {
    case FurnitureType::tree:
-      return isTreeSoilCompatible(map.getRootBlockId(x + treeWidth / 2, y + height), id);
+      return isTreeSoilCompatible(map.getRootBlockId(x + TREE_WIDTH / 2, y + height), id);
    case FurnitureType::sapling:
       return isSuitableForPlant(map, data, false);
    case FurnitureType::walkable: case FurnitureType::nonWalkable: case FurnitureType::door:
@@ -224,7 +224,7 @@ void Furniture::preview(const Map &map) const {
          if (piece.nil) {
             continue;
          }
-         Color color = Fade((map.isNotSolid(dx, dy) && valid ? WHITE : RED), furniturePreviewAlpha);
+         Color color = Fade((map.isNotSolid(dx, dy) && valid ? WHITE : RED), FURNITURE_PREVIEW_ALPHA);
          DrawTexturePro(data.texture, R4(piece.tx, piece.ty, data.textureSize * face, data.textureSize), R4(dx, dy, 1, 1), {0, 0}, 0, color);
       }
    }
@@ -241,7 +241,7 @@ void Furniture::render(const Rectangle &cameraBounds) const {
          if (dy < cameraBounds.y || dx < cameraBounds.x || piece.nil) {
             continue;
          }
-         Color color = (data.type == FurnitureType::door && ivalue1 ? wallTint : WHITE);
+         Color color = (data.type == FurnitureType::door && ivalue1 ? WALL_TINT : WHITE);
          DrawTexturePro(data.texture, R4(piece.tx, piece.ty, data.textureSize * face, data.textureSize), R4(dx, dy, 1, 1), {0, 0}, 0, color);
       }
    }
@@ -257,12 +257,12 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
       // trees are not placed by top-left but from center-bottom.
       bool isPalm = (data.treeRootChance == 0 && data.treeBranchChance == 0 && !data.treeIsCactus);
       int topHeight = (data.treeIsCactus ? 0 : (isPalm ? 3 : 2));
-      int middle = treeWidth / 2;
+      int middle = TREE_WIDTH / 2;
 
       auto fits = [&](int height) {
          for (int dy = 0; dy < height; ++dy) {
             bool inTop = (dy >= height - topHeight);
-            for (int tx = (inTop ? -middle : 0); tx < (inTop ? treeWidth - middle : 1); ++tx) {
+            for (int tx = (inTop ? -middle : 0); tx < (inTop ? TREE_WIDTH - middle : 1); ++tx) {
                if (!map.isNotSolid(x + tx, y - dy)) {
                   return false;
                }
@@ -280,14 +280,14 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
          return {};
       }
       Furniture tree;
-      tree.init(id, x - middle, y - treeHeight + 1, treeWidth, treeHeight);
+      tree.init(id, x - middle, y - treeHeight + 1, TREE_WIDTH, treeHeight);
 
       // place the tree top
       if (!data.treeIsCactus) {
-         int topOffset = chance(50) * treeWidth * data.textureSize;
+         int topOffset = chance(50) * TREE_WIDTH * data.textureSize;
          for (int dy = 0; dy < topHeight; ++dy) {
-            for (int dx = 0; dx < treeWidth; ++dx) {
-               int i = dy * treeWidth + dx;
+            for (int dx = 0; dx < TREE_WIDTH; ++dx) {
+               int i = dy * TREE_WIDTH + dx;
                tree.pieces[i].tx = dx * data.textureSize + topOffset;
                tree.pieces[i].ty = dy * data.textureSize;
             }
@@ -296,7 +296,7 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
       // initial cactus stub setup
       else {
          for (int dy = 0; dy < treeHeight; ++dy) {
-            int middleI = dy * treeWidth + middle;
+            int middleI = dy * TREE_WIDTH + middle;
             int worldY = y - treeHeight + 1 + dy;
             tree.pieces[middleI-1].nil = (dy + 1 == treeHeight || dy == 0 || !map.isNotSolid(x - 1, worldY) || chance(100 - data.treeBranchChance));
             tree.pieces[middleI+1].nil = (dy + 1 == treeHeight || dy == 0 || !map.isNotSolid(x + 1, worldY) || chance(100 - data.treeBranchChance));
@@ -306,7 +306,7 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
       // place the trunk, branches and roots
       int trunkHeight = treeHeight - topHeight;
       for (int dy = 0; dy < trunkHeight; ++dy) {
-         int middleI = (dy + topHeight) * treeWidth + middle;
+         int middleI = (dy + topHeight) * TREE_WIDTH + middle;
          int worldY = y - (trunkHeight - 1 - dy);
 
          if (isPalm) {
@@ -318,8 +318,8 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
             tree.pieces[middleI+1].nil = true;
          }
          else if (data.treeIsCactus) {
-            bool rightStub = (!tree.pieces[middleI+1].nil && tree.pieces[middleI + treeWidth + 1].nil);
-            bool leftStub = (!tree.pieces[middleI-1].nil && tree.pieces[middleI + treeWidth - 1].nil);
+            bool rightStub = (!tree.pieces[middleI+1].nil && tree.pieces[middleI + TREE_WIDTH + 1].nil);
+            bool leftStub = (!tree.pieces[middleI-1].nil && tree.pieces[middleI + TREE_WIDTH - 1].nil);
             bool anyStub = (rightStub || leftStub);
 
             // a lot of clever bool logic incoming. it just works and saves long if chains. I don't recommend tinkering too much
@@ -331,12 +331,12 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
             tree.pieces[middleI].ty = topOffset * data.textureSize;
 
             int offsetXLeft = 2 * data.textureSize;
-            int topOffsetLeft = (dy == 0 || tree.pieces[middleI - treeWidth - 1].nil) + (dy + 1 == trunkHeight || tree.pieces[middleI + treeWidth - 1].nil) * 2;
+            int topOffsetLeft = (dy == 0 || tree.pieces[middleI - TREE_WIDTH - 1].nil) + (dy + 1 == trunkHeight || tree.pieces[middleI + TREE_WIDTH - 1].nil) * 2;
             tree.pieces[middleI-1].tx = offsetXLeft;
             tree.pieces[middleI-1].ty = topOffsetLeft * data.textureSize;
 
             int offsetXRight = 3 * data.textureSize;
-            int topOffsetRight = (dy == 0 || tree.pieces[middleI - treeWidth + 1].nil) + (dy + 1 == trunkHeight || tree.pieces[middleI + treeWidth + 1].nil) * 2;
+            int topOffsetRight = (dy == 0 || tree.pieces[middleI - TREE_WIDTH + 1].nil) + (dy + 1 == trunkHeight || tree.pieces[middleI + TREE_WIDTH + 1].nil) * 2;
             tree.pieces[middleI+1].tx = offsetXRight;
             tree.pieces[middleI+1].ty = topOffsetRight * data.textureSize;
          }

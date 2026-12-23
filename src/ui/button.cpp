@@ -6,9 +6,13 @@
 #include "SRU/util.hpp"
 #include <raymath.h>
 
-constexpr float buttonScaleMin = 0.98f;
-constexpr float buttonScaleMax = 1.02f;
-constexpr Color buttonDisabledTint = {170, 170, 150, 255};
+// Constants
+
+constexpr static float BUTTON_SCALE_MIN = 0.98f;
+constexpr static float BUTTON_SCALE_MAX = 1.02f;
+constexpr static Color BUTTON_DISABLED_TINT = {170, 170, 150, 255};
+
+// Button
 
 void Button::init(Font font, Texture texture, Vector2 origin, const std::string &text, const std::string &keybind) {
    this->font = font;
@@ -34,9 +38,9 @@ void Button::update(float dt) {
    }
 
    if (down) {
-      scale = std::max(scale - dt, buttonScaleMin);
+      scale = std::max(scale - dt, BUTTON_SCALE_MIN);
    } else if (hovering) {
-      scale = std::min(scale + dt, buttonScaleMax);
+      scale = std::min(scale + dt, BUTTON_SCALE_MAX);
    } else if (scale < 1.0f) {
       scale = std::min(scale + dt, 1.0f);
    } else if (scale > 1.0f) {
@@ -53,7 +57,7 @@ void Button::update(float dt) {
 }
 
 void Button::render() {
-   Color tint = (disabled ? buttonDisabledTint : WHITE);
+   Color tint = (disabled ? BUTTON_DISABLED_TINT : WHITE);
    Vector2 size = R4size(rect) * scale;
 
    if (texture.id != 0) {
