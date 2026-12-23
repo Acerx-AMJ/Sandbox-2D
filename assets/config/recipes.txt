@@ -1,12 +1,14 @@
 # Lines starting with '#' are ignored. white space is trimmed automatically
 # All underscores will be replaced with spaces and the name will be capitalized
+# Recipes will show up in the same order that they are defined here
+
 # [RECIPE_NAME]
 # input=ITEM_NAME1;COUNT1,ITEM_NAME2;COUNT2 # name of item and the count required to craft
 # output=ITEM_NAME # name of the result
 # count=NUMBER # number of result items, by default 1
 # crafting_station=none/workbench/furnace/anvil/sawmill # the crafting station to use
 
-[dirt]
+[dirt_(wall)]
 input=dirt_wall;4
 output=dirt
 
@@ -15,7 +17,7 @@ input=dirt
 output=dirt_wall
 count=4
 
-[clay]
+[clay_(wall)]
 input=clay_wall;4
 output=clay
 
@@ -24,7 +26,7 @@ input=clay
 output=clay_wall
 count=4
 
-[stone]
+[stone_(wall)]
 input=stone_wall;4
 output=stone
 
@@ -33,7 +35,7 @@ input=stone
 output=stone_wall
 count=4
 
-[rock]
+[rock_(wall)]
 input=rock_wall;4
 output=rock
 
@@ -43,6 +45,12 @@ output=rock_wall
 count=4
 
 [sandstone]
+input=sand;8,coal
+output=sandstone
+count=8
+crafting_station=furnace
+
+[sandstone_(wall)]
 input=sandstone_wall;4
 output=sandstone
 
@@ -52,6 +60,12 @@ output=sandstone_wall
 count=4
 
 [bricks]
+input=clay;8,coal
+output=bricks
+count=8
+crafting_station=furnace
+
+[bricks_(wall)]
 input=brick_wall;4
 output=bricks
 
@@ -61,6 +75,12 @@ output=brick_wall
 count=4
 
 [glass]
+input=sand;8,coal
+output=glass
+count=8
+crafting_station=furnace
+
+[glass_(wall)]
 input=glass_wall;4
 output=glass
 
@@ -69,7 +89,7 @@ input=glass
 output=glass_wall
 count=4
 
-[planks]
+[planks_(wall)]
 input=plank_wall;4
 output=planks
 
@@ -88,6 +108,12 @@ output=plank_wall
 count=4
 
 [stone_bricks]
+input=stone;8,coal
+output=stone_bricks
+count=8
+crafting_station=furnace
+
+[stone_bricks_(wall)]
 input=stone_brick_wall;4
 output=stone_bricks
 
@@ -97,6 +123,12 @@ output=stone_brick_wall
 count=4
 
 [tiles]
+input=clay;4,stone;4,coal
+output=tiles
+count=8
+crafting_station=furnace
+
+[tiles_(wall)]
 input=tile_wall;4
 output=tiles
 
@@ -106,6 +138,10 @@ output=tile_wall
 count=4
 
 [ice]
+input=ice_cactus_block;2
+output=ice
+
+[ice_(wall)]
 input=ice_wall;4
 output=ice
 
@@ -114,7 +150,7 @@ input=ice
 output=ice_wall
 count=4
 
-[mud]
+[mud_(wall)]
 input=mud_wall;4
 output=mud
 
@@ -143,6 +179,10 @@ input=jungle_planks,coal
 output=torch
 count=4
 
+[lamp]
+input=torch;4,planks
+output=lamp
+
 [slime_block_(platform)]
 input=slime_platform;2
 output=slime_block
@@ -152,7 +192,7 @@ input=slime_block
 output=slime_platform
 count=2
 
-[cactus_block]
+[cactus_block_(wall)]
 input=cactus_wall;4
 output=cactus_block
 
@@ -194,15 +234,15 @@ crafting_station=sawmill
 input=planks;3
 output=door
 
-[palm_planks]
+[palm_planks_(wall)]
 input=palm_plank_wall;4
 output=palm_planks
 
-[pine_planks]
+[pine_planks_(wall)]
 input=pine_plank_wall;4
 output=pine_planks
 
-[jungle_planks]
+[jungle_planks_(wall)]
 input=jungle_plank_wall;4
 output=jungle_planks
 
@@ -309,7 +349,7 @@ crafting_station=anvil
 input=mythril_bar;6,handle
 output=mythril_hammer
 
-[ice_cactus_block]
+[ice_cactus_block_(wall)]
 input=ice_cactus_wall;4
 output=ice_cactus_block
 

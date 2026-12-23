@@ -11,14 +11,12 @@ Sandbox-2D is an open-source 2D sandbox survival game where you can build, destr
 
 ## Features
 The game is a WIP, so stay tuned for new features! Currently it includes;
-- Building and destroying.
+- Building, destroying and crafting.
 - Water, lava and sand physics.
-- Player controller.
+- Player controller and survival mode.
 - World generation with multiple biomes.
-- Lighting system.
-- Survival mode.
 
-![Game Screenshot](assets/screenshots/2026-03-11_13-54.png)
+![Game Screenshot](assets/screenshots/Screenshot_20261222_211924.png)
 
 ## Controls
 - A, D - move left/right
