@@ -39,47 +39,156 @@ inline static void registerNames(Registry<T, ID> &reg, std::vector<Header> &head
    headers.erase(std::remove_if(headers.begin(), headers.end(), [](Header &h) { return h.lines.empty(); }), headers.end());
 }
 
+inline static bool isOk(bool ok, const Header &header, const std::string &value, const char *label, const char *object) {
+   if (!ok) log(WARNING, "[%s] '%s': '%s' is not a valid %s.\n", header.name.c_str(), label, value.c_str(), object);
+   return ok;
+}
+
 template<class T, typename ID>
-inline static bool readID(ID &id, const Registry<T, ID> &reg, const std::string &value, const Header &header, const std::string &label) {
-   if (!reg.isNameValid(value)) {
-      log(WARNING, "[%s] '%s': '%s' is not a valid object.\n", header.name.c_str(), label.c_str(), value.c_str());
-      return false;
-   }
+inline static bool readID(ID &id, const Registry<T, ID> &reg, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label || !isOk(reg.isNameValid(value), header, value, label, "object")) return false;
    id = reg.getID(value);
    return true;
 }
 
 template<class Value>
-inline static bool readEnum(Value &set, const Value *(*get)(const std::string&), const std::string &value, const Header &header, const std::string &label) {
+inline static bool readEnum(Value &set, const Value *(*get)(const std::string&), const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
    const Value *type = get(value);
-   if (type == nullptr) {
-      log(WARNING, "[%s] '%s': '%s' is not a valid type.\n", header.name.c_str(), label.c_str(), value.c_str());
-      return false;
-   }
+   if (!isOk(type != nullptr, header, value, label, "type")) return false;
    set = *type;
    return true;
 }
 
 template<typename T>
-inline static T readValue(const char *name, T(*f)(const std::string&, bool*), const std::string &value, const Header &header, const std::string &field) {
+inline static bool readValue(const char *name, T(*f)(const std::string&, bool*), T &set, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
    bool ok = true;
    T result = f(value, &ok);
-   if (!ok) log(WARNING, "[%s] '%s': '%s' is not a valid %s.\n", header.name.c_str(), field.c_str(), value.c_str(), name);
-   return result;
+   if (!isOk(ok, header, value, label, name)) return false;
+   set = result;
+   return true;
 }
 
 template<typename T>
-inline static T readValueSep(const char *name, T(*f)(const std::string&, char, bool*), const std::string &value, const Header &header, const std::string &field) {
+inline static bool readValueSep(const char *name, T(*f)(const std::string&, char, bool*), T &set, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
    bool ok = true;
    T result = f(value, ',', &ok);
-   if (!ok) log(WARNING, "[%s] '%s': '%s' is not a valid %s.\n", header.name.c_str(), field.c_str(), value.c_str(), name);
-   return result;
+   if (!isOk(ok, header, value, label, name)) return false;
+   set = result;
+   return true;
 }
 
-inline static float readFloat(const std::string &value, const Header &header, const std::string &field) { return readValue("number", getFloatValue, value, header, field); }
-inline static int readInt(const std::string &value, const Header &header, const std::string &field) { return readValue("integer", getIntValue, value, header, field); }
-inline static bool readBool(const std::string &value, const Header &header, const std::string &field) { return readValue("boolean", getBoolValue, value, header, field); }
-inline static Vector2 readV2(const std::string &value, const Header &header, const std::string &field) { return readValueSep("vector2", getV2Value, value, header, field); }
+inline static bool readFloat(float &set, const std::string &value, const std::string &field, const Header &header, const char *label) { return readValue("number", getFloatValue, set, value, field, header, label); }
+inline static bool readInt(int &set, const std::string &value, const std::string &field, const Header &header, const char *label) { return readValue("integer", getIntValue, set, value, field, header, label); }
+inline static bool readBool(bool &set, const std::string &value, const std::string &field, const Header &header, const char *label) { return readValue("boolean", getBoolValue, set, value, field, header, label); }
+inline static bool readV2(Vector2 &set, const std::string &value, const std::string &field, const Header &header, const char *label) { return readValueSep("vector2", getV2Value, set, value, field, header, label); }
+
+inline static bool readTexture(bool &noTexture, Texture &texture, const std::string &value, const std::string &field, const char *label) {
+   if (field != label) return false;
+   if (value.empty()) {
+      texture.id = 0;
+      noTexture = true;
+   }
+   else {
+      texture = getTexture(value);
+      noTexture = false;
+   }
+   return true;
+}
+
+inline static void defaultTexture(bool noTexture, Texture &texture, const Header &header) {
+   if (!noTexture && texture.id == 0) {
+      texture = getTexture(header.name);
+   }
+}
+
+inline static bool invalidField(const Header &header, const std::string &field) {
+   log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
+   return false;
+}
+
+inline static bool readBlockAttributes(BlockType &blockType, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
+   std::vector<std::string> attributes = clean(split(value, ','));
+   for (std::string &attribute: attributes) {
+      const BlockType *get = getBlockTypeFromString(attribute);
+      if (get == nullptr) {
+         log(WARNING, "[%s] '%s': '%s' is not a valid block attribute.\n", header.name.c_str(), label, value.c_str());
+         continue;
+      }
+      blockType = blockType | *get;
+   }
+   return true;
+}
+
+inline static bool readLiquidConversionTable(std::unordered_map<liquidid_t, blockid_t> &table, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
+   std::vector<Line> dictionary = getDictionaryValue(value, ',', '=');
+   for (auto &[field, value]: dictionary) {
+      if (!Blocks.isNameValid(value)) {
+         log(WARNING, "[%s] '%s': Block '%s' does not exist.\n", header.name.c_str(), label, value.c_str());
+         continue;
+      }
+
+      if (!Liquids.isNameValid(field)) {
+         log(WARNING, "[%s] '%s': Liquid '%s' does not exist.\n", header.name.c_str(), label, field.c_str());
+         continue;
+      }
+      table[Liquids.getID(field)] = Blocks.getID(value);
+   }
+   return true;
+}
+
+inline static bool readSoilData(std::vector<blockid_t> &soils, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
+   std::vector<std::string> array = clean(split(value, ','));
+   for (std::string &soil: array) {
+      if (!Blocks.isNameValid(soil)) {
+         log(WARNING, "[%s] '%s': '%s' is not a valid block.\n", header.name.c_str(), label, value.c_str());
+         continue;
+      }
+      soils.push_back(Blocks.getID(soil));
+   }
+   return true;
+}
+
+inline static bool readRecipeInputs(std::vector<RecipeInput> &inputs, std::unordered_set<itemid_t> &usedItems, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
+   std::vector<std::string> values = clean(split(value, ','));
+   inputs.reserve(inputs.size() + values.size());
+
+   for (const std::string &value: values) {
+      std::vector<std::string> input = clean(split(value, ';'));
+      if (input.empty() || input.size() > 2) {
+         log(WARNING, "[%s]: Invalid input, expected item name and count, got %zu element object instead.\n", header.name.c_str(), input.size());
+         continue;
+      }
+
+      if (!Items.isNameValid(input[0])) {
+         log(WARNING, "[%s]: Invalid input, expected first element to be an item name.\n", header.name.c_str());
+         continue;
+      }
+
+      itemid_t id = Items.getID(input[0]);
+      if (!usedItems.insert(id).second) {
+         log(WARNING, "[%s]: Invalid input, do not define the same item '%s' multiple times.", header.name.c_str(), input[0].c_str());
+         continue;
+      }
+
+      RecipeInput recipeInput;
+      recipeInput.item = id;
+      recipeInput.count = (input.size() == 1 ? 1 : getIntValue(input[1]));
+      inputs.push_back(recipeInput);
+
+      if (!Items.get(id).isMaterial) {
+         MaterialCount += 1; // For first appears only
+      }
+      Items.get(id).isMaterial = true; // Item is material
+   }
+   return true;
+}
 
 // data functions
 
@@ -127,65 +236,22 @@ void loadBlockData(const std::vector<Header> &headers) {
       bool noTexture = false;
 
       for (auto &[field, value]: header.lines) {
-         if (field == "texture") {
-            if (value.empty()) {
-               data.texture.id = 0;
-               noTexture = true;
-            }
-            else {
-               data.texture = getTexture(value);
-            }
-         }
-         else if (field == "drop_table") {
-            readID(data.tool.drop, DropTables, value, header, field);
-         }
-         else if (field == "break_speed") {
-            data.tool.breakMultiplier = readFloat(value, header, field);
-         }
-         else if (field == "tool_power") {
-            data.tool.power = readInt(value, header, field);
-         }
-         else if (field == "tool_power_required") {
-            data.tool.powerRequired = readBool(value, header, field);
-         }
-         else if (field == "tool_type") {
-            readEnum(data.tool.type, getToolTypeFromString, value, header, field);
-         }
-         else if (field == "drop_table_wall") {
-            readID(data.wallTool.drop, DropTables, value, header, field);
-         }
-         else if (field == "break_speed_wall") {
-            data.wallTool.breakMultiplier = readFloat(value, header, field);
-         }
-         else if (field == "tool_power_wall") {
-            data.wallTool.power = readInt(value, header, field);
-         }
-         else if (field == "tool_power_required_wall") {
-            data.wallTool.powerRequired = readBool(value, header, field);
-         }
-         else if (field == "tool_type_wall") {
-            readEnum(data.wallTool.type, getToolTypeFromString, value, header, field);
-         }
-         else if (field == "attributes") {
-            std::vector<std::string> attributes = clean(split(value, ','));
-            for (std::string &attribute: attributes) {
-               BlockType type;
-               if (readEnum(type, getBlockTypeFromString, attribute, header, field)) {
-                  data.attributes = data.attributes | type;
-               }
-            }
-         }
-         else if (field == "dirt_grass_opposite") {
-            readID(data.dirtGrassOpposite, Blocks, value, header, field);
-         }
-         else {
-            log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
-         }
+         readTexture(noTexture, data.texture, value, field, "texture")
+            || readID(data.tool.drop, DropTables, value, field, header, "drop_table")
+            || readFloat(data.tool.breakMultiplier, value, field, header, "break_speed")
+            || readInt(data.tool.power, value, field, header, "tool_power")
+            || readBool(data.tool.powerRequired, value, field, header, "tool_power_required")
+            || readEnum(data.tool.type, getToolTypeFromString, value, field, header, "tool_type")
+            || readID(data.wallTool.drop, DropTables, value, field, header, "drop_table_wall")
+            || readFloat(data.wallTool.breakMultiplier, value, field, header, "break_speed_wall")
+            || readInt(data.wallTool.power, value, field, header, "tool_power_wall")
+            || readBool(data.wallTool.powerRequired, value, field, header, "tool_power_required_wall")
+            || readEnum(data.wallTool.type, getToolTypeFromString, value, field, header, "tool_type_wall")
+            || readID(data.dirtGrassOpposite, Blocks, value, field, header, "dirt_grass_opposite")
+            || readBlockAttributes(data.attributes, value, field, header, "attributes")
+            || invalidField(header, field);
       }
-
-      if (!noTexture && data.texture.id == 0) {
-         data.texture = getTexture(header.name);
-      }
+      defaultTexture(noTexture, data.texture, header);
       Blocks.set(header.name, data);
    }
 }
@@ -196,165 +262,55 @@ void loadLiquidData(const std::vector<Header> &headers) {
       bool noTexture = false;
 
       for (auto &[field, value]: header.lines) {
-         if (field == "texture") {
-            if (value.empty()) {
-               data.texture.id = 0;
-               noTexture = true;
-            }
-            else {
-               data.texture = getTexture(value);
-            }
-         }
-         else if (field == "update_speed") {
-            data.updateSpeed = readInt(value, header, field);
-         }
-         else if (field == "move_speed_multiplier") {
-            data.moveSpeedMultiplier = readFloat(value, header, field);
-         }
-         else if (field == "natural_light") {
-            data.naturalLight = readBool(value, header, field);
-         }
-         else if (field == "glow") {
-            data.glow = readBool(value, header, field);
-         }
-         else if (field == "damage_player") {
-            data.damagePlayer = readBool(value, header, field);
-         }
-         else if (field == "damage_min") {
-            data.damageMin = readInt(value, header, field);
-         }
-         else if (field == "damage_max") {
-            data.damageMax = readInt(value, header, field);
-         }
-         else if (field == "conversion") {
-            std::vector<Line> dictionary = getDictionaryValue(value, ',', '=');
-            for (auto &[field, value]: dictionary) {
-               if (!Blocks.isNameValid(value)) {
-                  log(WARNING, "[%s] 'conversion': Block '%s' does not exist.\n", header.name.c_str(), value.c_str());
-                  continue;
-               }
-
-               if (!Liquids.isNameValid(field)) {
-                  log(WARNING, "[%s] 'conversion': Liquid '%s' does not exist.\n", header.name.c_str(), field.c_str());
-                  continue;
-               }
-               data.conversionTable[Liquids.getID(field)] = Blocks.getID(value);
-            }
-         }
-         else {
-            log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
-         }
+         readTexture(noTexture, data.texture, value, field, "texture")
+            || readInt(data.updateSpeed, value, field, header, "update_speed")
+            || readFloat(data.moveSpeedMultiplier, value, field, header, "move_speed_multiplier")
+            || readBool(data.naturalLight, value, field, header, "natural_light")
+            || readBool(data.glow, value, field, header, "glow")
+            || readBool(data.damagePlayer, value, field, header, "damage_player")
+            || readInt(data.damageMin, value, field, header, "damage_min")
+            || readInt(data.damageMax, value, field, header, "damage_max")
+            || readLiquidConversionTable(data.conversionTable, value, field, header, "conversion")
+            || invalidField(header, field);
       }
-
-      if (!noTexture && data.texture.id == 0) {
-         data.texture = getTexture(header.name);
-      }
+      defaultTexture(noTexture, data.texture, header);
       Liquids.set(header.name, data);
    }
 }
 
 void loadFurnitureData(const std::vector<Header> &headers) {
    for (const Header &header: headers) {
+      std::vector<blockid_t> saplingSoils, treeSoils;
       FurnitureData data;
       bool noTexture = false;
-      std::vector<blockid_t> saplingSoils, treeSoils;
 
       for (auto &[field, value]: header.lines) {
-         if (field == "texture") {
-            if (value.empty()) {
-               data.texture.id = 0;
-               noTexture = true;
-            }
-            else {
-               data.texture = getTexture(value);
-            }
-         }
-         else if (field == "type") {
-            readEnum(data.type, getFurnitureTypeFromString, value, header, field);
-         }
-         else if (field == "texture_size") {
-            data.textureSize = readInt(value, header, field);
-         }
-         else if (field == "tree_size_min") {
-            data.treeSizeMin = readInt(value, header, field);
-         }
-         else if (field == "tree_size_max") {
-            data.treeSizeMax = readInt(value, header, field);
-         }
-         else if (field == "tree_root_chance") {
-            data.treeRootChance = readInt(value, header, field);
-         }
-         else if (field == "tree_branch_chance") {
-            data.treeBranchChance = readInt(value, header, field);
-         }
-         else if (field == "tree_is_cactus") {
-            data.treeIsCactus = readBool(value, header, field);
-         }
-         else if (field == "tree_cactus_flower_chance") {
-            data.treeCactusFlowerChance = readInt(value, header, field);
-         }
-         else if (field == "sapling_grows_into") {
-            readID(data.saplingGrowsInto, Furnit, value, header, field);
-         }
-         else if (field == "sapling_grow_speed_min") {
-            data.saplingGrowSpeedMin = readFloat(value, header, field);
-         }
-         else if (field == "sapling_grow_speed_max") {
-            data.saplingGrowSpeedMax = readFloat(value, header, field);
-         }
-         else if (field == "crafting_range") {
-            data.craftingRange = readFloat(value, header, field);
-         }
-         else if (field == "crafting_station_type") {
-            readEnum(data.craftingStationType, getCraftingStationTypeFromString, value, header, field);
-         }
-         else if (field == "size") {
-            data.furnitureSize = readV2(value, header, field);
-         }
-         else if (field == "face_player") {
-            data.shouldFacePlayer = readBool(value, header, field);
-         }
-         else if (field == "sapling_soil") {
-            std::vector<std::string> array = clean(split(value, ','));
-            for (std::string &soil: array) {
-               blockid_t id;
-               if (readID(id, Blocks, soil, header, field)) {
-                  saplingSoils.push_back(id);
-               }
-            }
-         }
-         else if (field == "tree_soil") {
-            std::vector<std::string> array = clean(split(value, ','));
-            for (std::string &soil: array) {
-               blockid_t id;
-               if (readID(id, Blocks, soil, header, field)) {
-                  treeSoils.push_back(id);
-               }
-            }
-         }
-         else if (field == "drop_table") {
-            readID(data.tool.drop, DropTables, value, header, field);
-         }
-         else if (field == "break_speed") {
-            data.tool.breakMultiplier = readFloat(value, header, field);
-         }
-         else if (field == "tool_power") {
-            data.tool.power = readInt(value, header, field);
-         }
-         else if (field == "tool_power_required") {
-            data.tool.powerRequired = readBool(value, header, field);
-         }
-         else if (field == "tool_type") {
-            readEnum(data.tool.type, getToolTypeFromString, value, header, field);
-         }
-         else {
-            log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
-         }
+         readTexture(noTexture, data.texture, value, field, "texture")
+            || readEnum(data.type, getFurnitureTypeFromString, value, field, header, "type")
+            || readInt(data.textureSize, value, field, header, "texture_size")
+            || readInt(data.treeSizeMin, value, field, header, "tree_size_min")
+            || readInt(data.treeSizeMax, value, field, header, "tree_size_max")
+            || readInt(data.treeRootChance, value, field, header, "tree_root_chance")
+            || readInt(data.treeBranchChance, value, field, header, "tree_branch_chance")
+            || readBool(data.treeIsCactus, value, field, header, "tree_is_cactus")
+            || readInt(data.treeCactusFlowerChance, value, field, header, "tree_cactus_flower_chance")
+            || readID(data.saplingGrowsInto, Furnit, value, field, header, "sapling_grows_into")
+            || readFloat(data.saplingGrowSpeedMin, value, field, header, "sapling_grow_speed_min")
+            || readFloat(data.saplingGrowSpeedMax, value, field, header, "sapling_grow_speed_max")
+            || readEnum(data.craftingStationType, getCraftingStationTypeFromString, value, field, header, "crafting_station_type")
+            || readFloat(data.craftingRange, value, field, header, "crafting_range")
+            || readV2(data.furnitureSize, value, field, header, "size")
+            || readBool(data.shouldFacePlayer, value, field, header, "face_player")
+            || readSoilData(saplingSoils, value, field, header, "sapling_soil")
+            || readSoilData(treeSoils, value, field, header, "tree_soil")
+            || readID(data.tool.drop, DropTables, value, field, header, "drop_table")
+            || readFloat(data.tool.breakMultiplier, value, field, header, "break_speed")
+            || readInt(data.tool.power, value, field, header, "tool_power")
+            || readBool(data.tool.powerRequired, value, field, header, "tool_power_required")
+            || readEnum(data.tool.type, getToolTypeFromString, value, field, header, "tool_type")
+            || invalidField(header, field);
       }
-
-      if (!noTexture && data.texture.id == 0) {
-         data.texture = getTexture(header.name);
-      }
+      defaultTexture(noTexture, data.texture, header);
       setFurniture(header.name, data, saplingSoils, treeSoils);
    }
 }
@@ -365,59 +321,21 @@ void loadItemData(const std::vector<Header> &headers) {
       bool noTexture = false;
 
       for (auto &[field, value]: header.lines) {
-         if (field == "texture") {
-            if (value.empty()) {
-               data.texture.id = 0;
-               noTexture = true;
-            }
-            else {
-               data.texture = getTexture(value);
-            }
-         }
-         else if (field == "block") {
-            readID(data.block, Blocks, value, header, field);
-         }
-         else if (field == "wall") {
-            readID(data.wall, Blocks, value, header, field);
-         }
-         else if (field == "furniture") {
-            readID(data.furniture, Furnit, value, header, field);
-         }
-         else if (field == "liquid") {
-            readID(data.liquid, Liquids, value, header, field);
-         }
-         else if (field == "stack_size") {
-            data.stackSize = readInt(value, header, field);
-         }
-         else if (field == "action") {
-            readEnum(data.action, getItemActionTypeFromString, value, header, field);
-         }
-         else if (field == "tool_type") {
-            readEnum(data.tool.type, getToolTypeFromString, value, header, field);
-            data.action = ItemActionType::tool;
-         }
-         else if (field == "tool_power") {
-            data.tool.power = readInt(value, header, field);
-         }
-         else if (field == "tool_break_multiplier") {
-            data.tool.breakMultiplier = readFloat(value, header, field);
-         }
-         else if (field == "action_size_multiplier") {
-            data.actionSizeMultiplier = readFloat(value, header, field);
-         }
-         else {
-            log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
-         }
+         readTexture(noTexture, data.texture, value, field, "texture")
+            || readID(data.block, Blocks, value, field, header, "block")
+            || readID(data.wall, Blocks, value, field, header, "wall")
+            || readID(data.furniture, Furnit, value, field, header, "furniture")
+            || readID(data.liquid, Liquids, value, field, header, "liquid")
+            || readInt(data.stackSize, value, field, header, "stack_size")
+            || readEnum(data.action, getItemActionTypeFromString, value, field, header, "action")
+            || readFloat(data.actionSizeMultiplier, value, field, header, "action_size_multiplier")
+            || readEnum(data.tool.type, getToolTypeFromString, value, field, header, "tool_type")
+            || readInt(data.tool.power, value, field, header, "tool_power")
+            || readFloat(data.tool.breakMultiplier, value, field, header, "tool_break_multiplier")
+            || invalidField(header, field);
       }
-
-      if (data.action != ItemActionType::tool && data.tool.type != ToolType::none) {
-         log(WARNING, "[%s]: Cannot change the action of a tool.\n", header.name.c_str());
-         continue;
-      }
-
-      if (!noTexture && data.texture.id == 0) {
-         data.texture = getTexture(header.name);
-      }
+      if (data.tool.type != ToolType::none) data.action = ItemActionType::tool;
+      defaultTexture(noTexture, data.texture, header);
       Items.set(header.name, data);
    }
 }
@@ -427,29 +345,28 @@ void loadDropTableData(const std::vector<Header> &headers) {
       DropTable data;
 
       for (auto &[field, value]: header.lines) {
-         if (field == "table") {
-            std::vector<Line> dictionary = getDictionaryValue(value, ',', '=');
-            data.drops.reserve(data.drops.size() + dictionary.size()); // in case someone defines table multiple times
-            
-            for (auto &[item, values]: dictionary) {
-               std::vector<std::string> array = clean(split(values, ';'));
-               if (array.size() > 3) {
-                  log(WARNING, "loadDropTableData: Too many values for drop table '%s=%s'.\n", item.c_str(), values.c_str());
-                  continue;
-               }
-               if (!Items.isNameValid(item)) {
-                  log(WARNING, "loadDropTableData: Item '%s' does not exist.\n", item.c_str());
-                  continue;
-               }
-               itemid_t id = Items.getID(item);
-               float dropChance = (array.size() > 0 ? getFloatValue(array[0]) : 1.0f);
-               int dropMin = (array.size() > 1 ? getIntValue(array[1]) : 1);
-               int dropMax = (array.size() > 2 ? getIntValue(array[2]) : 1);
-               data.drops.emplace_back(id, dropChance, dropMin, dropMax);
-            }
+         if (field != "table") {
+            invalidField(header, field);
+            continue;
          }
-         else {
-            log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
+         std::vector<Line> dictionary = getDictionaryValue(value, ',', '=');
+         data.drops.reserve(data.drops.size() + dictionary.size()); // in case someone defines table multiple times
+         
+         for (auto &[item, values]: dictionary) {
+            std::vector<std::string> array = clean(split(values, ';'));
+            if (array.size() > 3) {
+               log(WARNING, "loadDropTableData: Too many values for drop table '%s=%s'.\n", item.c_str(), values.c_str());
+               continue;
+            }
+            if (!Items.isNameValid(item)) {
+               log(WARNING, "loadDropTableData: Item '%s' does not exist.\n", item.c_str());
+               continue;
+            }
+            itemid_t id = Items.getID(item);
+            float dropChance = (array.size() > 0 ? getFloatValue(array[0]) : 1.0f);
+            int dropMin = (array.size() > 1 ? getIntValue(array[1]) : 1);
+            int dropMax = (array.size() > 2 ? getIntValue(array[2]) : 1);
+            data.drops.emplace_back(id, dropChance, dropMin, dropMax);
          }
       }
       DropTables.set(header.name, data);
@@ -464,51 +381,11 @@ void loadRecipeData(const std::vector<Header> &headers) {
       usedItems.clear();
 
       for (auto &[field, value]: header.lines) {
-         if (field == "output") {
-            readID(data.result, Items, value, header, field);
-         }
-         else if (field == "count") {
-            data.count = readInt(value, header, field);
-         }
-         else if (field == "crafting_station") {
-            readEnum(data.station, getCraftingStationTypeFromString, value, header, field);
-         }
-         else if (field == "input") {
-            std::vector<std::string> values = clean(split(value, ','));
-            data.inputs.reserve(data.inputs.size() + values.size());
-
-            for (const std::string &value: values) {
-               std::vector<std::string> input = clean(split(value, ';'));
-               if (input.empty() || input.size() > 2) {
-                  log(WARNING, "[%s]: Invalid input, expected item name and count, got %zu element object instead.\n", header.name.c_str(), input.size());
-                  continue;
-               }
-
-               if (!Items.isNameValid(input[0])) {
-                  log(WARNING, "[%s]: Invalid input, expected first element to be an item name.\n", header.name.c_str());
-                  continue;
-               }
-
-               itemid_t id = Items.getID(input[0]);
-               if (!usedItems.insert(id).second) {
-                  log(WARNING, "[%s]: Invalid input, do not define the same item '%s' multiple times.", header.name.c_str(), input[0].c_str());
-                  continue;
-               }
-
-               RecipeInput recipeInput;
-               recipeInput.item = id;
-               recipeInput.count = (input.size() == 1 ? 1 : getIntValue(input[1]));
-               data.inputs.push_back(recipeInput);
-
-               if (!Items.get(id).isMaterial) {
-                  MaterialCount += 1; // For first appears only
-               }
-               Items.get(id).isMaterial = true; // Item is material
-            }
-         }
-         else {
-            log(WARNING, "[%s]: Invalid field '%s'.\n", header.name.c_str(), field.c_str());
-         }
+         readID(data.result, Items, value, field, header, "output")
+            || readInt(data.count, value, field, header, "count")
+            || readEnum(data.station, getCraftingStationTypeFromString, value, field, header, "crafting_station")
+            || readRecipeInputs(data.inputs, usedItems, value, field, header, "input")
+            || invalidField(header, field);
       }
       Recipes.set(header.name, data);
    }

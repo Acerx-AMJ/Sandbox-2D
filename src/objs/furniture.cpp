@@ -61,11 +61,11 @@ bool isTreeSoilCompatible(blockid_t soilId, furnitureid_t treeId) {
 }
 
 std::vector<furnitureid_t> &getSaplingsFromSoil(blockid_t id) {
-   return saplingSoils.at(id);;
+   return saplingSoils.at(id);
 }
 
 std::vector<furnitureid_t> &getTreesFromSoil(blockid_t id) {
-   return treeSoils.at(id);;
+   return treeSoils.at(id);
 }
 
 void setFurniture(const std::string &name, FurnitureData data, const std::vector<blockid_t> &saplingSoils, const std::vector<blockid_t> &treeSoils) {

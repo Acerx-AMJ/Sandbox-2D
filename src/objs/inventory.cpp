@@ -113,7 +113,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
          playSound(i == trashSlot ? "trash" : "click");
          changed = true;
 
-         if (i == selection.lastSelection && selection.swapable) {
+         if (i == selection.lastSelection) {
             discardSelection();
             break;
          }
@@ -132,10 +132,8 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
             items[trashSlot] = selection.item;
             selection = {};
          }
-         else if (selection.swapable && items[selection.lastSelection].id == 0) {
-            items[selection.lastSelection] = item;
-            items[i] = selection.item;
-            selection = {};
+         else {
+            std::swap(items[i], selection.item);
          }
       }
       // handle selection
@@ -207,8 +205,8 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
 
          if (!selection.selected && !IsKeyDown(KEY_LEFT_SHIFT)) {
             selection.selected = true;
-            selection.swapable = false;
             selection.item = item;
+            selection.lastSelection = -1;
          }
          else if (selection.selected && item.id == selection.item.id && !IsKeyDown(KEY_LEFT_SHIFT)) {
             if (addItemCount(selection.item, item) > 0) {
@@ -419,7 +417,7 @@ void Inventory::constructRecipeData() {
 // item functions
 
 void Inventory::discardSelection() {
-   if (!selection.selected) return;
+   if (!selection.selected || selection.lastSelection == -1) return;
    Item &target = items[selection.lastSelection];
 
    if (target.id == 0) {
