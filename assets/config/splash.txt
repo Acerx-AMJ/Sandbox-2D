@@ -19,7 +19,7 @@ Trash items in the inventory by holding down CTRL and clicking!
 Generating World 'Dizzy Canyons'... Wait... what?
 TODO: fix this.
 Code is open-source on Github!
-Over 300 commits on Github!
+Over 350 commits on Github!
 Make sure to star the repository on Github!
 Hold shift while deleting worlds to batch delete!
 Now includes a stone pickaxe!
@@ -32,3 +32,5 @@ You can open your inventory using a console command.
 You can craft items using a console command.
 Right click while crafting to craft 5 at a time!
 Hold shift while crafting to craft straight to the inventory!
+sandaxe get pwned!! 1337 all your base are belong to us!!!
+Can't wait for the 3D hammer!
