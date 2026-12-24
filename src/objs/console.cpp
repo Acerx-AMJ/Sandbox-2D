@@ -17,20 +17,59 @@ constexpr static int CONSOLE_FONT_SIZE = 35;
 
 // Variables
 
-Variable createVariable(bool *value) {
-   return Variable{.type = VariableType::boolean, .bvalue = value};
+static std::string variableToString(const Console::Variable &variable) {
+   return std::visit([](auto *value) -> std::string {
+      typedef std::decay_t<decltype(*value)> T;
+      if constexpr (std::is_same_v<T, bool>) return *value ? "true" : "false";
+      else if constexpr (std::is_same_v<T, std::string>) return *value;
+      else return std::to_string(*value);
+   }, variable);
 }
 
-Variable createVariable(int *value) {
-   return Variable{.type = VariableType::integer, .ivalue = value};
+static void assignVariable(const Console::Variable &variable, const std::string &text) {
+   std::visit([&](auto *value) {
+      typedef std::decay_t<decltype(*value)> T;
+      if constexpr (std::is_same_v<T, bool>) *value = getBoolValue(text);
+      else if constexpr (std::is_same_v<T, int>) *value = getIntValue(text);
+      else if constexpr (std::is_same_v<T, float>) *value = getFloatValue(text);
+      else *value = text;
+   }, variable);
 }
 
-Variable createVariable(float *value) {
-   return Variable{.type = VariableType::floating, .fvalue = value};
+// Helper functions
+
+static bool fail(Console &console, const std::vector<std::string> &args, const char *message) {
+   console.output(TextFormat("%s: %s", args[0].c_str(), message), RED);
+   return false;
 }
 
-Variable createVariable(std::string *value) {
-   return Variable{.type = VariableType::string, .svalue = value};
+static bool checkArgs(Console &console, const std::vector<std::string> &args, size_t min, size_t max) {
+   return (args.size() >= min && args.size() <= max) || fail(console, args, TextFormat("wrong number of arguments. Expected %s arguments.", min == max ? TextFormat("%zu", min - 1) : TextFormat("%zu-%zu", min - 1, max - 1)));
+}
+
+static bool parseInt(Console &console, const std::vector<std::string> &args, size_t i, int &out) {
+   bool ok;
+   out = getIntValue(args[i], &ok);
+   return ok || fail(console, args, TextFormat("expected a number, got '%s' instead.", args[i].c_str()));
+}
+
+static bool parsePosition(Console &console, const std::vector<std::string> &args, size_t start, const Map &map, int &x, int &y) {
+   if (!parseInt(console, args, start, x) || !parseInt(console, args, start + 1, y)) return false;
+   return map.isPositionValid(x, y) || fail(console, args, TextFormat("coordinates (%d, %d) are out of bounds", x, y));
+}
+
+
+template<class T, typename ID>
+static bool parseID(Console &console, const std::vector<std::string> &args, size_t i, const Registry<T, ID> &reg, ID &id) {
+   if (reg.isNameValid(args[i])) {
+      id = reg.getID(args[i]);
+      return true;
+   }
+   bool ok;
+   int value = getIntValue(args[i], &ok);
+   if (!ok || !reg.isIDValid(value)) return fail(console, args, TextFormat("invalid ID or name '%s'", args[i].c_str()));
+   id = value;
+   return true;
 }
 
 // Commands
@@ -80,23 +119,8 @@ static bool c_echo(Console &console, std::vector<std::string> &args, GameState&)
 }
 
 static bool c_tp(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 3) {
-      console.output("tp: expected exactly 2 arguments.", RED);
-      return false;
-   }
-
-   bool ok1, ok2;
-   int x = getIntValue(args[1], &ok1), y = getIntValue(args[2], &ok2);
-   if (!ok1 || !ok2) {
-      console.output("tp: expected both arguments to be numbers.", RED);
-      return false;
-   }
-
-   if (x < 0 || y < 0 || x >= state.map.sizeX || y >= state.map.sizeY) {
-      console.output("tp: coordinates are out of bounds.", RED);
-      return false;
-   }
-
+   int x, y;
+   if (!checkArgs(console, args, 3, 3) || !parsePosition(console, args, 1, state.map, x, y)) return false;
    state.player.maximumY = y; // Reset fall height for safety purposes
    state.player.ignoreCollision = true;
    state.player.position.x = x;
@@ -116,18 +140,7 @@ static bool c_spawnpoint(Console &console, std::vector<std::string> &args, GameS
       x = state.player.position.x;
       y = state.player.position.y;
    } else {
-      bool ok1, ok2;
-      x = getIntValue(args[1], &ok1);
-      y = getIntValue(args[2], &ok2);
-      if (!ok1 || !ok2) {
-         console.output("spawnpoint: expected both arguments to be numbers.", RED);
-         return false;
-      }
-   }
-
-   if (x < 0 || y < 0 || x >= state.map.sizeX || y >= state.map.sizeY) {
-      console.output("spawnpoint: coordinates are out of bounds.", RED);
-      return false;
+      parsePosition(console, args, 1, state.map, x, y);
    }
 
    state.player.spawnPos.x = x;
@@ -156,42 +169,14 @@ static bool c_exit(Console &console, std::vector<std::string> &args, GameState &
    return true;
 }
 
+// Accounts as both HP and MAXHP command
 static bool c_hp(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 2) {
-      console.output("hp: expected 1 argument.", RED);
-      return false;
-   }
-
-   bool ok;
-   int hp = getIntValue(args[1], &ok);
-   if (!ok) {
-      console.output("hp: expected first argument to be a number.", RED);
-      return false;
-   }
-
+   int hp;
+   if (!checkArgs(console, args, 2, 2) || !parseInt(console, args, 1, hp)) return false;
    state.player.timeSinceLastDamage = state.player.timeSpentRegenerating = 0.0f;
-   state.player.hearts = std::min(state.player.maxHearts, hp);
-   console.output(TextFormat("hp: set health to %d.", hp));
-   return true;
-}
-
-static bool c_maxhp(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 2) {
-      console.output("maxhp: expected 1 argument.", RED);
-      return false;
-   }
-
-   bool ok;
-   int hp = getIntValue(args[1], &ok);
-   if (!ok) {
-      console.output("maxhp: expected first argument to be a number.", RED);
-      return false;
-   }
-
-   state.player.timeSinceLastDamage = state.player.timeSpentRegenerating = 0.0f;
-   state.player.maxHearts = hp;
+   (args[0] == "maxhp" ? state.player.maxHearts : state.player.hearts) = hp;
    state.player.hearts = std::min(state.player.maxHearts, state.player.hearts);
-   console.output(TextFormat("maxhp: set maximum health to %d.", hp));
+   console.output(TextFormat("%s: set health to %d.", args[0].c_str(), hp));
    return true;
 }
 
@@ -202,11 +187,7 @@ static bool c_kill(Console &console, std::vector<std::string> &args, GameState &
 }
 
 static bool c_time(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 2) {
-      console.output("time: expected 1 argument.", RED);
-      return false;
-   }
-
+   if (!checkArgs(console, args, 2, 2)) return false;
    bool ok;
    float t = (getFloatValue(args[1], &ok) - 7.0f) * (360.0f / 24.0f);
    if (!ok) {
@@ -234,289 +215,72 @@ static bool c_chist(Console &console, std::vector<std::string> &args, GameState 
    return true;
 }
 
-static bool c_place(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 4) {
-      console.output("place: expected 3 arguments.", RED);
-      return false;
-   }
-
-   bool ok1, ok2, ok3;
-   int x = getIntValue(args[2], &ok1), y = getIntValue(args[3], &ok2);
-   blockid_t id = getIntValue(args[1], &ok3);
-
-   if (!ok1 || !ok2) {
-      console.output("place: expected second and third arguments to be numbers.", RED);
-      return false;
-   }
-
-   if (x < 0 || y < 0 || x >= state.map.sizeX || y >= state.map.sizeY) {
-      console.output("place: coordinates are out of bounds.", RED);
-      return false;
-   }
-
-   if (!ok3 || !Blocks.isIDValid(id)) {
-      if (!Blocks.isNameValid(args[1])) {
-         console.output("place: expected first argument to either be a valid block id or name.", RED);
-         return false;
-      }
-      id = Blocks.getID(args[1]);
-   }
-
-   state.map.setBlock(x, y, id);
-   console.output(TextFormat("place: set block at coordinates (X %d; Y %d) to '%s'.", x, y, Blocks.getName(id).c_str()));
+template<class T, typename ID, class F>
+static bool placeCommand(Console &console, std::vector<std::string> &args, GameState &state, const Registry<T, ID> &reg, F place) {
+   int x, y;
+   ID id;
+   if (!checkArgs(console, args, 4, 4) || !parsePosition(console, args, 2, state.map, x, y) || !parseID(console, args, 1, reg, id)) return false;
+   place(x, y, id);
+   console.output(TextFormat("%s: placed '%s' at (X %d; Y %d).", args[0].c_str(), reg.getName(id).c_str(), x, y));
    return true;
 }
 
-static bool c_fill(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 6) {
-      console.output("fill: expected 5 arguments.", RED);
-      return false;
-   }
-
-   bool ok1, ok2, ok3, ok4, ok5;
-   int sx = getIntValue(args[2], &ok1), sy = getIntValue(args[3], &ok2),
-       dx = getIntValue(args[4], &ok3), dy = getIntValue(args[5], &ok4);
-   blockid_t id = getIntValue(args[1], &ok5);
-
-   if (!ok1 || !ok2 || !ok3 || !ok4) {
-      console.output("fill: expected second, third, fourth and fifth arguments to be numbers.", RED);
-      return false;
-   }
-
-   if (sx < 0 || sy < 0 || sx >= state.map.sizeX || sy >= state.map.sizeY || dx < 0 || dy < 0 || dx >= state.map.sizeX || dy >= state.map.sizeY) {
-      console.output("fill: coordinates are out of bounds.", RED);
-      return false;
-   }
-
-   if (sy > dy) std::swap(sy, dy);
+template<class T, typename ID, class F>
+static bool fillCommand(Console &console, std::vector<std::string> &args, GameState &state, const Registry<T, ID> &reg, F fillRow) {
+   int sx, sy, dx, dy;
+   ID id;
+   if (!checkArgs(console, args, 6, 6) || !parsePosition(console, args, 2, state.map, sx, sy)
+    || !parsePosition(console, args, 4, state.map, dx, dy) || !parseID(console, args, 1, reg, id)) return false;
    if (sx > dx) std::swap(sx, dx);
-
-   if (!ok5 || !Blocks.isIDValid(id)) {
-      if (!Blocks.isNameValid(args[1])) {
-         console.output("fill: expected first argument to either be a valid block id or name.", RED);
-         return false;
-      }
-      id = Blocks.getID(args[1]);
-   }
-
-   for (int y = sy; y <= dy; ++y) {
-      int i = y * state.map.sizeX + sx;
-      int n = dx - sx + 1;
-      state.map.fill(i, n, id);
-      state.map.fillLiquids(i, n, 0);
-      state.map.fillLiquidHeights(i, n, 0);
-   }
-   console.output(TextFormat("fill: filled all blocks from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, Blocks.getName(id).c_str()));
+   if (sy > dy) std::swap(sy, dy);
+   for (int y = sy; y <= dy; ++y) fillRow(y * state.map.sizeX + sx, dx - sx + 1, id);
+   console.output(TextFormat("%s: filled (X %d; Y %d) to (X %d; Y %d) with '%s'.", args[0].c_str(), sx, sy, dx, dy, reg.getName(id).c_str()));
    return true;
+}
+
+static bool c_place(Console &console, std::vector<std::string> &args, GameState &state) {
+   return placeCommand(console, args, state, Blocks, [&](int x, int y, blockid_t id) { state.map.setBlock(x, y, id); });
 }
 
 static bool c_placew(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 4) {
-      console.output("placew: expected 3 arguments.", RED);
-      return false;
-   }
-
-   bool ok1, ok2, ok3;
-   int x = getIntValue(args[2], &ok1), y = getIntValue(args[3], &ok2);
-   blockid_t id = getIntValue(args[1], &ok3);
-
-   if (!ok1 || !ok2) {
-      console.output("placew: expected second and third arguments to be numbers.", RED);
-      return false;
-   }
-
-   if (x < 0 || y < 0 || x >= state.map.sizeX || y >= state.map.sizeY) {
-      console.output("placew: coordinates are out of bounds.", RED);
-      return false;
-   }
-
-   if (!ok3 || !Blocks.isIDValid(id)) {
-      if (!Blocks.isNameValid(args[1])) {
-         console.output("placew: expected first argument to either be a valid block id or name.", RED);
-         return false;
-      }
-      id = Blocks.getID(args[1]);
-   }
-
-   state.map.setWall(x, y, id);
-   console.output(TextFormat("placew: set wall at coordinates (X %d; Y %d) to '%s'.", x, y, Blocks.getName(id).c_str()));
-   return true;
-}
-
-static bool c_fillw(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 6) {
-      console.output("fillw: expected 5 arguments.", RED);
-      return false;
-   }
-
-   bool ok1, ok2, ok3, ok4, ok5;
-   int sx = getIntValue(args[2], &ok1), sy = getIntValue(args[3], &ok2),
-       dx = getIntValue(args[4], &ok3), dy = getIntValue(args[5], &ok4);
-   blockid_t id = getIntValue(args[1], &ok5);
-
-   if (!ok1 || !ok2 || !ok3 || !ok4) {
-      console.output("fillw: expected second, third, fourth and fifth arguments to be numbers.", RED);
-      return false;
-   }
-
-   if (sx < 0 || sy < 0 || sx >= state.map.sizeX || sy >= state.map.sizeY || dx < 0 || dy < 0 || dx >= state.map.sizeX || dy >= state.map.sizeY) {
-      console.output("fillw: coordinates are out of bounds.", RED);
-      return false;
-   }
-
-   if (sy > dy) std::swap(sy, dy);
-   if (sx > dx) std::swap(sx, dx);
-
-   if (!ok5 || !Blocks.isIDValid(id)) {
-      if (!Blocks.isNameValid(args[1])) {
-         console.output("fillw: expected first argument to either be a valid block id or name.", RED);
-         return false;
-      }
-      id = Blocks.getID(args[1]);
-   }
-
-   for (int y = sy; y <= dy; ++y) {
-      state.map.fillWalls(y * state.map.sizeX + sx, dx - sx + 1, id);
-   }
-   console.output(TextFormat("fillw: filled all walls from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, Blocks.getName(id).c_str()));
-   return true;
+   return placeCommand(console, args, state, Blocks, [&](int x, int y, blockid_t id) { state.map.setWall(x, y, id); });
 }
 
 static bool c_placeq(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 4) {
-      console.output("placeq: expected 3 arguments.", RED);
-      return false;
-   }
-
-   bool ok1, ok2, ok3;
-   int x = getIntValue(args[2], &ok1), y = getIntValue(args[3], &ok2);
-   liquidid_t id = getIntValue(args[1], &ok3);
-
-   if (!ok1 || !ok2) {
-      console.output("placeq: expected second and third arguments to be numbers.", RED);
-      return false;
-   }
-
-   if (x < 0 || y < 0 || x >= state.map.sizeX || y >= state.map.sizeY) {
-      console.output("placeq: coordinates are out of bounds.", RED);
-      return false;
-   }
-
-   if (!ok3 || !Liquids.isIDValid(id)) {
-      if (!Liquids.isNameValid(args[1])) {
-         console.output("placeq: expected first argument to either be a valid liquid id or name.", RED);
-         return false;
-      }
-      id = Liquids.getID(args[1]);
-   }
-
-   state.map.deleteBlock(x, y);
-   state.map.setLiquid(x, y, id, (id == 0 ? 0 : MAX_LIQUID_LAYERS));
-   console.output(TextFormat("placeq: set block at coordinates (X %d; Y %d) to '%s'.", x, y, Liquids.getName(id).c_str()));
-   return true;
-}
-
-static bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 6) {
-      console.output("fillq: expected 5 arguments.", RED);
-      return false;
-   }
-
-   bool ok1, ok2, ok3, ok4, ok5;
-   int sx = getIntValue(args[2], &ok1), sy = getIntValue(args[3], &ok2),
-       dx = getIntValue(args[4], &ok3), dy = getIntValue(args[5], &ok4);
-   liquidid_t id = getIntValue(args[1], &ok5);
-
-   if (!ok1 || !ok2 || !ok3 || !ok4) {
-      console.output("fillq: expected second, third, fourth and fifth arguments to be numbers.", RED);
-      return false;
-   }
-
-   if (sx < 0 || sy < 0 || sx >= state.map.sizeX || sy >= state.map.sizeY || dx < 0 || dy < 0 || dx >= state.map.sizeX || dy >= state.map.sizeY) {
-      console.output("fillq: coordinates are out of bounds.", RED);
-      return false;
-   }
-
-   if (sy > dy) std::swap(sy, dy);
-   if (sx > dx) std::swap(sx, dx);
-
-   if (!ok5 || !Liquids.isIDValid(id)) {
-      if (!Liquids.isNameValid(args[1])) {
-         console.output("fillq: expected first argument to either be a valid liquid id or name.", RED);
-         return false;
-      }
-      id = Liquids.getID(args[1]);
-   }
-
-   for (int y = sy; y <= dy; ++y) {
-      int i = y * state.map.sizeX + sx;
-      int n = dx - sx + 1;
-      state.map.fillLiquids(i, n, id);
-      if (id == 0) {
-         state.map.fillLiquidHeights(i, n, 0);
-      }
-      else {
-         state.map.fillLiquidHeights(i, n, MAX_LIQUID_LAYERS);
-         state.map.fill(i, n, 0); // delete all blocks
-      }
-   }
-   console.output(TextFormat("fillq: filled all blocks from coordinates (X %d; Y %d) to (X %d; Y %d) to %s.", sx, sy, dx, dy, Liquids.getName(id).c_str()));
-   return true;
+   return placeCommand(console, args, state, Liquids, [&](int x, int y, liquidid_t id) {
+      state.map.deleteBlock(x, y);
+      state.map.setLiquid(x, y, id, id == 0 ? 0 : MAX_LIQUID_LAYERS);
+   });
 }
 
 static bool c_placef(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 4) {
-      console.output("placef: expected 3 arguments.", RED);
-      return false;
-   }
+   return placeCommand(console, args, state, Furnit, [&](int x, int y, furnitureid_t id) { generateFurniture(x, y, state.map, id, state.player.flipX); });
+}
 
-   bool ok1, ok2, ok3;
-   int x = getIntValue(args[2], &ok1), y = getIntValue(args[3], &ok2);
-   furnitureid_t id = getIntValue(args[1], &ok3);
+static bool c_fill(Console &console, std::vector<std::string> &args, GameState &state) {
+   return fillCommand(console, args, state, Blocks, [&](int i, int n, blockid_t id) {
+      state.map.fill(i, n, id);
+      state.map.fillLiquids(i, n, 0);
+      state.map.fillLiquidHeights(i, n, 0);
+   });
+}
 
-   if (!ok1 || !ok2) {
-      console.output("placef: expected second and third arguments to be numbers.", RED);
-      return false;
-   }
+static bool c_fillw(Console &console, std::vector<std::string> &args, GameState &state) {
+   return fillCommand(console, args, state, Blocks, [&](int i, int n, blockid_t id) { state.map.fillWalls(i, n, id); });
+}
 
-   if (x < 0 || y < 0 || x >= state.map.sizeX || y >= state.map.sizeY) {
-      console.output("placef: coordinates are out of bounds.", RED);
-      return false;
-   }
-
-   if (!ok3 || !Furnit.isIDValid(id)) {
-      if (!Furnit.isNameValid(args[1])) {
-         console.output("placef: expected first argument to either be a valid furniture id or name.", RED);
-         return false;
-      }
-      id = Furnit.getID(args[1]);
-   }
-
-   generateFurniture(x, y, state.map, id, state.player.flipX);
-   console.output(TextFormat("placef: attempted to place furniture '%s' at coordinates (X %d; Y %d).", Furnit.getName(id).c_str(), x, y));
-   return true;
+static bool c_fillq(Console &console, std::vector<std::string> &args, GameState &state) {
+   return fillCommand(console, args, state, Liquids, [&](int i, int n, liquidid_t id) {
+      state.map.fillLiquids(i, n, id);
+      state.map.fillLiquidHeights(i, n, id == 0 ? 0 : MAX_LIQUID_LAYERS);
+      if (id != 0) state.map.fill(i, n, 0);
+   });
 }
 
 static bool c_give(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 3 && args.size() != 2) {
-      console.output("give: expected 1 or 2 arguments.", RED);
-      return false;
-   }
-
    Item item;
    item.count = 1;
-
-   if (Items.isNameValid(args[1])) {
-      item.id = Items.getID(args[1]);
-   }
-   else {
-      bool ok;
-      item.id = getIntValue(args[1], &ok);
-      if (!ok || !Items.isIDValid(item.id)) {
-         console.output("give: invalid first argument, expected valid item name or ID.", RED);
-         return false;
-      }
-   }
+   if (!checkArgs(console, args, 2, 3) || !parseID(console, args, 1, Items, item.id)) return false;
 
    if (args.size() == 3) {
       bool ok;
@@ -543,63 +307,21 @@ static bool c_cinv(Console &console, std::vector<std::string> &args, GameState &
 }
 
 static bool c_set(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 3) {
-      console.output("set: expected 2 arguments.", RED);
-      return false;
-   }
-   
+   if (!checkArgs(console, args, 3, 3)) return false;
    auto it = console.vars.find(args[1]);
    if (it == console.vars.end()) {
       console.output(TextFormat("set: unknown variable '%s'.", args[1].c_str()), RED);
       return false;
    }
-
-   // print the real value since we aren't sure if the conversion from string actually succeeded
-   switch (it->second.type) {
-   case VariableType::boolean: {
-      bool ok;
-      *it->second.bvalue = getBoolValue(args[2], &ok);
-      if (!ok) *it->second.bvalue = (getIntValue(args[2]) == 1); // allow 'set player.creative 1'
-      console.output(TextFormat("set: set variable '%s' to '%s'.", args[1].c_str(), (*it->second.bvalue ? "true" : "false")));
-      break;
-   }
-   case VariableType::integer:
-      *it->second.ivalue = getIntValue(args[2]);
-      console.output(TextFormat("set: set variable '%s' to '%d'.", args[1].c_str(), *it->second.ivalue));
-      break;
-   case VariableType::floating:
-      *it->second.fvalue = getFloatValue(args[2]);
-      console.output(TextFormat("set: set variable '%s' to '%.2f'.", args[1].c_str(), *it->second.fvalue));
-      break;
-   case VariableType::string:
-      *it->second.svalue = args[2];
-      console.output(TextFormat("set: set variable '%s' to '%s'.", args[1].c_str(), it->second.svalue->c_str()));
-      break;
-   default: break;
-   }
+   assignVariable(it->second, args[2]);
+   console.output(TextFormat("set: set variable '%s' to '%s'.", args[1].c_str(), variableToString(it->second).c_str()));
    return true;
 }
 
 static bool c_list(Console &console, std::vector<std::string> &args, GameState &state) {
    console.output("Variables:", GRAY);
    for (auto &[key, value] : console.vars) {
-      std::string msg = key + ": ";
-      switch (value.type) {
-      case VariableType::boolean:
-         msg += (*value.bvalue ? "true" : "false");
-         break;
-      case VariableType::integer:
-         msg += std::to_string(*value.ivalue);
-         break;
-      case VariableType::floating:
-         msg += std::to_string(*value.fvalue);
-         break;
-      case VariableType::string:
-         msg += *value.svalue;
-         break;
-      default: break;
-      }
-      console.output(msg);
+      console.output(TextFormat("%s: %s", key.c_str(), variableToString(value).c_str()));
    }
    console.output("Scroll back with the scroll wheel to see more variables.", GRAY);
    console.output("Changing some of these might result in crashes or unrecoverable worlds. Use at your own risk.", GRAY);
@@ -687,23 +409,12 @@ static bool c_furniturecount(Console &console, std::vector<std::string> &args, G
 }
 
 static bool c_craft(Console &console, std::vector<std::string> &args, GameState &state) {
-   if (args.size() != 2 && args.size() != 3) {
-      console.output("craft: expected 1 or 2 arguments.", RED);
-      return false;
-   }
-
-   bool ok;
-   recipeid_t id = getIntValue(args[1], &ok);
-   if (!ok || !Recipes.isIDValid(id)) {
-      if (!Recipes.isNameValid(args[1])) {
-         console.output("craft: expected first argument to either be a valid recipe id or name.", RED);
-         return false;
-      }
-      id = Recipes.getID(args[1]);
-   }
+   recipeid_t id;
+   if (!checkArgs(console, args, 2, 3) || !parseID(console, args, 1, Recipes, id)) return false;
 
    int craftCount = 1;
    if (args.size() == 3) {
+      bool ok;
       craftCount = getIntValue(args[2], &ok);
       if (!ok || craftCount <= 0) {
          console.output("craft: expected second argument to be a positive number.", RED);
@@ -715,7 +426,7 @@ static bool c_craft(Console &console, std::vector<std::string> &args, GameState 
    Item item = state.inventory.attemptToCraft(state.player.craftingStationsInRange, id, craftCount);
 
    if (item.id == 0) {
-      console.output("Insufficient items or no crafting station, cannot craft.", RED);
+      console.output("craft: insufficient items or no crafting station, cannot craft.", RED);
       return false;
    }
 
@@ -742,7 +453,7 @@ static bool c_listcraftable(Console &console, std::vector<std::string> &args, Ga
 
 static const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::string>&, GameState&)> COMMANDS {
    {"help", c_help}, {"echo", c_echo}, {"tp", c_tp}, {"spawnpoint", c_spawnpoint}, {"pos", c_pos}, {"clear", c_clear},
-   {"cinv", c_cinv}, {"exit", c_exit}, {"hp", c_hp}, {"maxhp", c_maxhp}, {"kill", c_kill}, {"time", c_time}, {"hist", c_hist},
+   {"cinv", c_cinv}, {"exit", c_exit}, {"hp", c_hp}, {"maxhp", c_hp}, {"kill", c_kill}, {"time", c_time}, {"hist", c_hist},
    {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew}, {"fillw", c_fillw}, {"placeq", c_placeq},
    {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list}, {"listitems", c_listitems},
    {"listblocks", c_listblocks}, {"listfurniture", c_listfurniture}, {"listliquids", c_listliquids}, {"furniturecount", c_furniturecount},
@@ -759,101 +470,25 @@ void Console::init(GameState &state) {
    input.init(font, {0}, TOP_LEFT, 512, "'help' for a list of commands.");
    updateResponsiveness();
 
-   // player
-   vars["player.position.x"] = createVariable(&state.player.position.x);
-   vars["player.position.y"] = createVariable(&state.player.position.y);
-   vars["player.deathTimer"] = createVariable(&state.deathTimer);
-   vars["player.timeToRespawn"] = createVariable(&state.timeToRespawn);
-   vars["player.maxPickupRange"] = createVariable(&state.maxPickupRange);
-   vars["player.maxToolRange"] = createVariable(&state.maxToolRange);
-   vars["player.spawnPos.x"] = createVariable(&state.player.spawnPos.x);
-   vars["player.spawnPos.y"] = createVariable(&state.player.spawnPos.y);
-   vars["player.velocity.x"] = createVariable(&state.player.velocity.x);
-   vars["player.velocity.y"] = createVariable(&state.player.velocity.y);
-   vars["player.previousPosition.x"] = createVariable(&state.player.previousPosition.x);
-   vars["player.previousPosition.y"] = createVariable(&state.player.previousPosition.y);
-   vars["player.delta.x"] = createVariable(&state.player.delta.x);
-   vars["player.delta.y"] = createVariable(&state.player.delta.y);
-   vars["player.feetCollision"] = createVariable(&state.player.feetCollision);
-   vars["player.torsoCollision"] = createVariable(&state.player.torsoCollision);
-   vars["player.feetCollisionY"] = createVariable(&state.player.feetCollisionY);
-   vars["player.onGround"] = createVariable(&state.player.onGround);
-   vars["player.shouldBounce"] = createVariable(&state.player.shouldBounce);
-   vars["player.coyoteTimer"] = createVariable(&state.player.coyoteTimer);
-   vars["player.foxTimer"] = createVariable(&state.player.foxTimer);
-   vars["player.maximumY"] = createVariable(&state.player.maximumY);
-   vars["player.waterMultiplier"] = createVariable(&state.player.waterMultiplier);
-   vars["player.iceMultiplier"] = createVariable(&state.player.iceMultiplier);
-   vars["player.fallTimer"] = createVariable(&state.player.fallTimer);
-   vars["player.walkTimer"] = createVariable(&state.player.walkTimer);
-   vars["player.jumpTimer"] = createVariable(&state.player.jumpTimer);
-   vars["player.walkFrame"] = createVariable(&state.player.walkFrame);
-   vars["player.frameX"] = createVariable(&state.player.frameX);
-   vars["player.flipX"] = createVariable(&state.player.flipX);
-   vars["player.ignoreCollision"] = createVariable(&state.player.ignoreCollision);
-   vars["player.breathFrameCounter"] = createVariable(&state.player.breathFrameCounter);
-   vars["player.breath"] = createVariable(&state.player.breath);
-   vars["player.lastHearts"] = createVariable(&state.player.lastHearts);
-   vars["player.hearts"] = createVariable(&state.player.hearts);
-   vars["player.maxHearts"] = createVariable(&state.player.maxHearts);
-   vars["player.regenerationFrameCounter"] = createVariable(&state.player.regenerationFrameCounter);
-   vars["player.immunityFrame"] = createVariable(&state.player.immunityFrame);
-   vars["player.timeSinceLastDamage"] = createVariable(&state.player.timeSinceLastDamage);
-   vars["player.timeSpentRegenerating"] = createVariable(&state.player.timeSpentRegenerating);
-   vars["player.regenSpeedMultiplier"] = createVariable(&state.player.regenSpeedMultiplier);
-   vars["player.regeneration"] = createVariable(&state.player.regeneration);
-   vars["player.displayHearts"] = createVariable(&state.player.displayHearts);
-   vars["player.displayBreath"] = createVariable(&state.player.displayBreath);
-   vars["player.placedBlockAnimation"] = createVariable(&state.player.placedBlockAnimation);
-   vars["player.canPlaceBlock"] = createVariable(&state.player.canPlaceBlock);
-   vars["player.blockPlacementSpeed"] = createVariable(&state.player.blockPlacementSpeed);
-   vars["player.blockPlacementTimer"] = createVariable(&state.player.blockPlacementTimer);
-   vars["player.breakingFurniture"] = createVariable(&state.player.breakingFurniture);
-   vars["player.breakingWall"] = createVariable(&state.player.breakingWall);
-   vars["player.breakAnimation"] = createVariable(&state.player.breakAnimation);
-   vars["player.lastBreaking.x"] = createVariable(&state.player.lastBreakingX);
-   vars["player.lastBreaking.y"] = createVariable(&state.player.lastBreakingY);
-   vars["player.breakingBlock"] = createVariable(&state.player.breakingBlock);
-   vars["player.breakTime"] = createVariable(&state.player.breakTime);
-   vars["player.breakSpeed"] = createVariable(&state.player.breakSpeed);
-   vars["player.breakAnimationTimer"] = createVariable(&state.player.breakAnimationTimer);
-   vars["player.creative"] = createVariable(&state.player.creative);
-
-   // inventory
-   vars["inventory.open"] = createVariable(&state.inventory.open);
-   vars["inventory.selected"] = createVariable(&state.inventory.selected);
-   vars["inventory.selection.item.count"] = createVariable(&state.inventory.selection.item.count);
-   vars["inventory.selection.item.favorite"] = createVariable(&state.inventory.selection.item.favorite);
-   vars["inventory.selection.lastSelection"] = createVariable(&state.inventory.selection.lastSelection);
-   vars["inventory.selection.selected"] = createVariable(&state.inventory.selection.selected);
-
-   // map
-   vars["map.sizeX"] = createVariable(&state.map.sizeX);
-   vars["map.sizeY"] = createVariable(&state.map.sizeY);
-   vars["map.name"] = createVariable(&state.worldName);
-   vars["map.lightingEnabled"] = createVariable(&state.map.lightingEnabled);
-   vars["map.liquidShaderEnabled"] = createVariable(&state.map.liquidShaderEnabled);
-
-   // physics
-   vars["physics.counter"] = createVariable(&state.physics.counter);
-   vars["physics.ticks"] = createVariable(&state.physics.ticks);
-   vars["physics.grassGrowSpeed.min"] = createVariable(&state.physics.grassGrowSpeedMin);
-   vars["physics.grassGrowSpeed.max"] = createVariable(&state.physics.grassGrowSpeedMax);
-
-   // camera
-   vars["camera.offset.x"] = createVariable(&state.camera.offset.x);
-   vars["camera.offset.y"] = createVariable(&state.camera.offset.y);
-   vars["camera.target.x"] = createVariable(&state.camera.target.x);
-   vars["camera.target.y"] = createVariable(&state.camera.target.y);
-   vars["camera.rotation"] = createVariable(&state.camera.rotation);
-   vars["camera.zoom"] = createVariable(&state.camera.zoom);
-   vars["camera.bounds.x"] = createVariable(&state.cameraBounds.x);
-   vars["camera.bounds.y"] = createVariable(&state.cameraBounds.y);
-   vars["camera.bounds.width"] = createVariable(&state.cameraBounds.width);
-   vars["camera.bounds.height"] = createVariable(&state.cameraBounds.height);
-   vars["camera.zoom.min"] = createVariable(&state.minCameraZoom);
-   vars["camera.zoom.max"] = createVariable(&state.maxCameraZoom);
-   vars["camera.followSpeed"] = createVariable(&state.cameraFollowSpeed);
+   vars = {
+      {"position.x", &state.player.position.x}, {"position.y", &state.player.position.y},
+      {"respawn_time", &state.timeToRespawn}, {"pickup_range", &state.maxPickupRange},
+      {"tool_range", &state.maxToolRange}, {"spawnpos.x", &state.player.spawnPos.x},
+      {"spawnpos.y", &state.player.spawnPos.y}, {"velocity.x", &state.player.velocity.x},
+      {"velocity.y", &state.player.velocity.y}, {"breath", &state.player.breath},
+      {"hp", &state.player.hearts}, {"maxhp", &state.player.maxHearts},
+      {"immunity_time", &state.player.immunityFrame}, {"block_placement_speed", &state.player.blockPlacementSpeed},
+      {"creative", &state.player.creative}, {"inventory.open", &state.inventory.open},
+      {"inventory.selected", &state.inventory.selected}, {"inventory.selected.count", &state.inventory.selection.item.count},
+      {"map.width", &state.map.sizeX}, {"map.height", &state.map.sizeY}, {"map.name", &state.worldName},
+      {"map.lighting_enabled", &state.map.lightingEnabled}, {"map.liquid_shader_enabled", &state.map.liquidShaderEnabled},
+      {"physics.counter", &state.physics.counter}, {"physics.ticks", &state.physics.ticks},
+      {"physics.grass_grow_speed.min", &state.physics.grassGrowSpeedMin}, {"physics.grass_grow_speed.max", &state.physics.grassGrowSpeedMax},
+      {"camera.offset.x", &state.camera.offset.x}, {"camera.offset.y", &state.camera.offset.y},
+      {"camera.target.x", &state.camera.target.x}, {"camera.target.y", &state.camera.target.y},
+      {"camera.rotation", &state.camera.rotation}, {"camera.zoom", &state.camera.zoom},
+      {"camera.zoom.min", &state.minCameraZoom}, {"camera.zoom.max", &state.maxCameraZoom}, {"camera.followSpeed", &state.cameraFollowSpeed},
+   };
 }
 
 void Console::output(const std::string &string, Color color) {
@@ -985,22 +620,7 @@ void Console::lex(GameState &state) {
             output(TextFormat("operator '$': no such variable '%s'.", var.c_str()), RED);
             return;
          }
-
-         switch(it->second.type) {
-         case VariableType::boolean:
-            args.push_back((*it->second.bvalue ? "true" : "false"));
-            break;
-         case VariableType::integer:
-            args.push_back(std::to_string(*it->second.ivalue));
-            break;
-         case VariableType::floating:
-            args.push_back(std::to_string(*it->second.fvalue));
-            break;
-         case VariableType::string:
-            args.push_back(*it->second.svalue);
-            break;
-         default: break;
-         }
+         args.push_back(variableToString(it->second));
          index -= 1;
       } else if (ch == '"') {
          std::string str;

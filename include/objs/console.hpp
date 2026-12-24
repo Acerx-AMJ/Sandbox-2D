@@ -1,32 +1,12 @@
 #pragma once
 #include "ui/input.hpp"
 #include <unordered_map>
+#include <variant>
 #include <vector>
 
-// Variables
-
-enum class VariableType: unsigned char {
-   none, boolean, integer, floating, string
-};
-
-struct Variable {
-   VariableType type = VariableType::none;
-   union {
-      bool *bvalue;
-      int *ivalue;
-      float *fvalue;
-      std::string *svalue;
-   };
-};
-
-Variable createVariable(bool *value);
-Variable createVariable(int *value);
-Variable createVariable(float *value);
-Variable createVariable(std::string *value);
-
-// Console
-
 struct Console {
+   typedef std::variant<bool*, int*, float*, std::string*> Variable;
+   
    void init(struct GameState &state);
    void update(float dt, struct GameState &state);
    void updateResponsiveness();
