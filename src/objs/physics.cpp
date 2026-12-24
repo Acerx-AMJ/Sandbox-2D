@@ -125,7 +125,7 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
    }
 
    // Handle liquid going down
-   if ((map.getBlock(x, y + 1).tile == TileType::ghost || map.is(x, y + 1, BlockType::flowable)) && !map.isAnyLiquid(x, y + 1)) {
+   if (((map.isPositionValid(x, y + 1) && map.getBlock(x, y + 1).tile == TileType::ghost) || map.is(x, y + 1, BlockType::flowable)) && !map.isAnyLiquid(x, y + 1)) {
       map.swapLiquids(x, y, x, y + 1);
       return;
    } else if (map.isAnyLiquid(x, y + 1) && map.isLiquidOfType(x, y + 1, id) && map.getLiquidHeight(x, y + 1) < MAX_LIQUID_LAYERS) {

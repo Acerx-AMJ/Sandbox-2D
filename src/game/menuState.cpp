@@ -250,7 +250,7 @@ void MenuState::updateLevelSelection() {
    favoriteButton.update(dt);
    playWorldButton.update(dt);
 
-   if (IsKeyDown(KEY_LEFT_SHIFT) && !worldButtons.empty()) {
+   if (IsKeyDown(KEY_LEFT_SHIFT) && !allWorlds.empty()) {
       deleteButton.text = "Delete All Worlds";
       deleteButton.disabled = false;
    } else {
@@ -260,7 +260,7 @@ void MenuState::updateLevelSelection() {
    if (deleteButton.clicked || (!deleteButton.disabled && handleKeyPressWithSound(KEY_D, "click"))) {
       // Delete all worlds instead
       if (IsKeyDown(KEY_LEFT_SHIFT)) {
-         int deletableWorldCount = worldButtons.size() - favoriteWorlds.size();
+         int deletableWorldCount = allWorlds.size() - favoriteWorlds.size();
          if (deletableWorldCount == 0) {
             return;
          }
@@ -282,8 +282,8 @@ void MenuState::updateLevelSelection() {
 
    if (megaDeleteClicked && isPopupConfirmed()) {
       int failedCount = 0;
-      for (const Button &button: worldButtons) {
-         if (!isWorldFavorite(button.text) && !deleteWorld(button.text)) {
+      for (const std::string &world: allWorlds) {
+         if (!isWorldFavorite(world) && !deleteWorld(world)) {
             failedCount += 1;
          }
       }
@@ -381,18 +381,12 @@ void MenuState::updateLevelCreation() {
    }
 
    if (createButtonCreation.clicked || (!worldName.typing && handleKeyPressWithSound(KEY_ENTER, "click"))) {
+      worldName.typing = false;
+   
       // Input characters are capped at MAX_WORLD_NAME_SIZE already
       if (worldName.text.size() < MIN_WORLD_NAME_SIZE) {
          insertPopup("Invalid World Name", TextFormat("World name must contain from %d to %d characters, but it has %d instead.", MIN_WORLD_NAME_SIZE, MAX_WORLD_NAME_SIZE, worldName.text.size()), PopupType::error);
          return;
-      }
-
-      // World with the same name already exists
-      for (const Button &button: worldButtons) {
-         if (button.text == worldName.text) {
-            insertPopup("World Exists", TextFormat("Cannot create world with the name '%s', as a world with the same name already exists.", worldName.text.c_str()), PopupType::error);
-            return;
-         }
       }
 
       std::error_code ec;
@@ -403,7 +397,12 @@ void MenuState::updateLevelCreation() {
          insertPopup("Stop right there!", "Don't go outside of 'data/worlds/' folder. That's forbidden!", PopupType::error);
          return;
       }
-      worldName.typing = false;
+
+      // World with the same name already exists
+      if (std::filesystem::exists(file, ec) || ec.value()) {
+         insertPopup("World Exists", TextFormat("Cannot create world with the name '%s', as a world with the same name already exists.", worldName.text.c_str()), PopupType::error);
+         return;
+      }
 
       // if flat world then avoid this whole song and dance and just generate it directly. it's only 5 fills and a file write.
       if (shouldWorldBeFlat.checked) {
@@ -453,9 +452,7 @@ void MenuState::updateLevelRenaming() {
          }
       }
 
-      std::string newName = TextFormat("data/worlds/%s.bin", renameInput.text.c_str());
       std::error_code ec;
-
       std::filesystem::path root = std::filesystem::absolute("data/worlds", ec);
       std::filesystem::path file = std::filesystem::absolute(root / (renameInput.text + ".bin"), ec);
 
@@ -464,14 +461,14 @@ void MenuState::updateLevelRenaming() {
          return;
       }
 
-      if ((std::filesystem::exists(newName, ec) && std::filesystem::is_regular_file(newName, ec)) || ec.value()) {
+      if (std::filesystem::exists(file, ec) || ec.value()) {
          insertPopup("Invalid World Name", TextFormat("World with the name '%s' already exists.", renameInput.text.c_str()), PopupType::error);
          return;
       }
 
-      std::filesystem::rename(TextFormat("data/worlds/%s.bin", selectedWorld.c_str()), newName, ec);
+      std::filesystem::rename(TextFormat("data/worlds/%s.bin", selectedWorld.c_str()), file, ec);
       if (ec.value()) {
-         insertPopup("Failed to Rename", TextFormat("Could not rename world '%s' to '%s'. Reason: %s", selectedWorld.c_str(), renameInput.text.c_str(), ec.value()), PopupType::error);
+         insertPopup("Failed to Rename", TextFormat("Could not rename world '%s' to '%s'. Reason: %s", selectedWorld.c_str(), renameInput.text.c_str(), ec.message().c_str()), PopupType::error);
          return;
       }
 
@@ -617,10 +614,13 @@ State* MenuState::change() {
 // World selection functions
 
 void MenuState::loadWorldButtons() {
+   worldButtons.clear();
+   allWorlds.clear();
+   favoriteWorlds.clear();
+
    getLinesFromFileInPlace(favoriteWorlds, "data/favorites.txt");
    std::filesystem::create_directories("data/worlds/");
 
-   worldButtons.clear();
    if (anySelected) {
       anySelected = false;
       selectedButton = nullptr;
@@ -632,6 +632,7 @@ void MenuState::loadWorldButtons() {
       button.favorite = isWorldFavorite(button.text);
 
       if (worldSearchBar.text.empty()) {
+         allWorlds.push_back(button.text);
          worldButtons.push_back(button);
          continue;
       }
@@ -642,6 +643,7 @@ void MenuState::loadWorldButtons() {
       if (copyA.find(copyB) != std::string::npos) {
          worldButtons.push_back(button);
       }
+      allWorlds.push_back(button.text);
    }
    sortWorldButtonsByFavorites();
    scrollIndex = fmin(scrollIndex, fmax(0, (int)worldButtons.size() - BUTTONS_IN_WORLD_FRAME));

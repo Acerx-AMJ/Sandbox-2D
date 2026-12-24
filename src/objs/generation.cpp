@@ -90,7 +90,7 @@ void MapGenerator::generateTerrain() {
       const BiomeData &data = BIOME_DATA.at((int)current);
       const BiomeData &lastData = BIOME_DATA.at((int)last);
 
-      int height = std::floor(value * 5.f);
+      int height = std::min(4, int(value * 5.0f));
       y += randomInt(data.hmin[height], data.hmax[height]);
 
       // 2 is the middle point in our data

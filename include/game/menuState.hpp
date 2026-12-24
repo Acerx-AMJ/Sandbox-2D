@@ -73,7 +73,7 @@ struct MenuState: public State {
    Input worldName, worldSearchBar, renameInput;
    Bar generationProgressBar;
 
-   std::vector<std::string> favoriteWorlds;
+   std::vector<std::string> favoriteWorlds, allWorlds;
    std::vector<Button> worldButtons;
    Rectangle worldFrame, worldFrameButtonRects[BUTTONS_IN_WORLD_FRAME];
    Background background;

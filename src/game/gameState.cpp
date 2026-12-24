@@ -309,13 +309,9 @@ void GameState::render() {
    map.render(droppedItems, player, accumulator, background.fade, cameraBounds, camera);
    drawParticles();
 
-   // Render effects
-   if (!player.creative && player.hearts != player.maxHearts) {
-      drawTexture(vignetteTexture, getWindowArea(), TOP_LEFT, Fade(WHITE, 1.0f - float(player.hearts) / player.maxHearts));
-   }
-
    if (phase == Phase::died) {
       EndMode2D();
+      drawTexture(vignetteTexture, getWindowArea(), TOP_LEFT);
       drawTextResponsive(font, V2(0.5f, 0.5f - 0.0278f), "YOU'VE DIED!", 120, CENTER, RED);
       drawTextResponsive(font, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWNING IN %d...", int(timeToRespawn - deathTimer)), 50, CENTER, RED);
       return;
@@ -389,6 +385,10 @@ void GameState::render() {
       }
    }
    EndMode2D();
+
+   if (!player.creative && player.hearts != player.maxHearts) {
+      drawTexture(vignetteTexture, getWindowArea(), TOP_LEFT, Fade(WHITE, 1.0f - float(player.hearts) / player.maxHearts));
+   }
 
    // Render all of the hearts dynamically
    if (!player.creative) {

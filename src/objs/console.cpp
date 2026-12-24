@@ -221,7 +221,7 @@ static bool c_time(Console &console, std::vector<std::string> &args, GameState &
 
 static bool c_hist(Console &console, std::vector<std::string> &args, GameState &state) {
    // Don't show the current 'hist' command in history
-   for (size_t i = 0; i < console.history.size() - 1; ++i) {
+   for (size_t i = 0; i + 1 < console.history.size(); ++i) {
       console.output(TextFormat("%5lu: %s", i + 1, console.history[i].c_str()));
    }
    return true;
