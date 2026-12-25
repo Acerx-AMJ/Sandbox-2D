@@ -5,8 +5,6 @@
 - fix bug where a block in front of wall does not allow use of hammer and so on
 - remove fixed update from state
 - update color palette to epik216
-- change FURNITURE_INTERACTION_RANGE to be loadable from config instead
-- make inventory slots a little bit larger so you don't accidentally drop your items
 - extract constants where possible
 
 ### Furniture
@@ -44,5 +42,4 @@
 ### Other
 - World generation.
 - Add more sounds for sitting, opening doors, swimming, drowning, stepping on sticky and bouncy blocks. And fix existing sounds.
-- make backgrounds fade
 - use that Raylib UI corner feature for dynamic UI elements

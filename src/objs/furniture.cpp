@@ -9,7 +9,6 @@
 // Registries
 
 constexpr static int TREE_WIDTH = 3;
-constexpr static int FURNITURE_INTERACTION_RANGE = 8.0f;
 
 const std::unordered_map<std::string, FurnitureType> FurnitureTypes {{
    {"none", FurnitureType::none}, {"tree", FurnitureType::tree}, {"sapling", FurnitureType::sapling}, {"walkable", FurnitureType::walkable},
@@ -146,7 +145,7 @@ void Furniture::destroy(Map &map) {
    map.removeFurniture(*this);
 }
 
-void Furniture::update(Map &map, Player &player, const Vector2 &mousePos, float dt) {
+void Furniture::update(Map &map, Player &player, Vector2 mousePos, float dt) {
    FurnitureData &data = Furnit.get(id);
    if (!isValid(data, map)) {
       destroy(map);
@@ -181,7 +180,7 @@ void Furniture::update(Map &map, Player &player, const Vector2 &mousePos, float 
          ivalue1 = true; // Open the door
       }
 
-      if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && CheckCollisionPointRec(mousePos, doorRect) && Vector2Distance(V2(x, y), player.getCenter()) < FURNITURE_INTERACTION_RANGE) {
+      if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && CheckCollisionPointRec(mousePos, doorRect) && Vector2Distance(V2(x + width / 2.0f, y + height / 2.0f), player.getCenter()) < data.interactionRange) {
          player.placeBlock();
          ivalue1 = !ivalue1;
          ivalue2 = false;

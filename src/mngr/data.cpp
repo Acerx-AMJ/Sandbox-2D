@@ -299,6 +299,7 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             || readFloat(data.saplingGrowSpeedMax, value, field, header, "sapling_grow_speed_max")
             || readEnum(data.craftingStationType, CraftingStationTypes, value, field, header, "crafting_station_type")
             || readFloat(data.craftingRange, value, field, header, "crafting_range")
+            || readFloat(data.interactionRange, value, field, header, "interaction_range")
             || readV2(data.furnitureSize, value, field, header, "size")
             || readBool(data.shouldFacePlayer, value, field, header, "face_player")
             || readSoilData(saplingSoils, value, field, header, "sapling_soil")

@@ -10,6 +10,7 @@
 # tool_power=NUMBER # tool power required for drop
 # tool_power_required=true/false # whether or not tool power is required for breaking the furniture at all
 # tool_type=pickaxe/axe/hammer # type of tool required to break furniture. furniure breakable with pickaxe are also breakable by hand
+# interaction_range=NUMBER # range in tiles in which the player can interact with the furniture (e.g. doors)
 
 # crafting_station_type=workbench/furnace/anvil/sawmill # type of crafting station
 # crafting_range=NUMBER # crafting range. if furniture is far off screen it will be ignored
@@ -157,6 +158,7 @@ face_player=true
 drop_table=door
 break_speed=0.5
 tool_type=pickaxe
+interaction_range=8
 
 [ice_cactus]
 type=tree

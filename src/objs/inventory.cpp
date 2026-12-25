@@ -67,7 +67,8 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
    int columns = INVENTORY_WIDTH;
    int rows = INVENTORY_HEIGHT + 1;
 
-   Vector2 slotSize = getGridCellSize(grid, columns, rows) * SLOT_SCALE;
+   Vector2 slotSize = getGridCellSize(grid, columns, rows);
+   Vector2 physicalSlotSize = getGridCellSize(grid, columns, rows) * SLOT_SCALE;
    Vector2 mousePos = GetMousePosition();
    int amount = (open ? INVENTORY_SLOTS : INVENTORY_WIDTH);
 
@@ -175,7 +176,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
    // Update crafting
    Rectangle craftingGrid = mapRatioToArea(R4(CRAFTING_GRID_POSITION, CRAFTING_GRID_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
    for (int i = 0; i < CRAFTING_SLOTS; ++i) {
-      Vector2 size = slotSize - slotSize * (std::abs(i - 2) * 0.075f);
+      Vector2 size = physicalSlotSize - physicalSlotSize * (std::abs(i - 2) * 0.075f);
       if (!CheckCollisionPointRec(mousePos, R4(gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 0, i) - size / 2.0f, size))) {
          continue;
       }

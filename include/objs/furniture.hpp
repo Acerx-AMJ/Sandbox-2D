@@ -32,6 +32,7 @@ struct FurnitureData {
    float saplingGrowSpeedMin = 0.0f;
    float saplingGrowSpeedMax = 0.0f;
    float craftingRange = 8.0f;
+   float interactionRange = 8.0f;
    Vector2 furnitureSize = {0, 0};
    bool shouldFacePlayer = false;
 };
@@ -68,7 +69,7 @@ struct Furniture {
    // Update functions
 
    void destroy(struct Map &map);
-   void update(struct Map &map, struct Player &player, const Vector2 &mousePos, float dt);
+   void update(struct Map &map, struct Player &player, Vector2 mousePos, float dt);
    bool isValid(FurnitureData &data, const struct Map &map) const;
 
    // Render functions
