@@ -15,8 +15,8 @@ struct MapGenerator {
 
    void generate();
    void generateTerrain();
-   void generateWater();
    void generateDebri();
+   void generateWater();
    void generateTrees();
 
    // Find a perfect spawn location for the player

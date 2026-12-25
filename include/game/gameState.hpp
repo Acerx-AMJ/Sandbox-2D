@@ -7,6 +7,22 @@
 #include "objs/player.hpp"
 #include "ui/button.hpp"
 
+// Constants
+
+constexpr inline float CAMERA_FOLLOW_SPEED = 0.416f;
+constexpr inline float CAMERA_MIN_ZOOM = 12.5f;
+constexpr inline float CAMERA_MAX_ZOOM = 200.0f;
+constexpr inline float CAMERA_ZOOM_FACTOR = 0.2f;
+
+constexpr inline float TIME_TO_RESPAWN = 10.0f;
+constexpr inline float DEFAULT_PICKUP_RANGE = 2.0f;
+constexpr inline float DEFAULT_TOOL_RANGE = 8.0f;
+constexpr inline float ITEM_DROP_RANGE = 3.0f;
+
+constexpr inline float PHYSICS_BOUNDS_SCALE = 1.5f;
+
+// Gamestate
+
 struct GameState: public State {
    GameState(const std::string &worldName);
    ~GameState();
@@ -43,9 +59,9 @@ struct GameState: public State {
 
    Camera2D camera;
    Rectangle cameraBounds, physicsBounds;
-   float cameraFollowSpeed = 0.416f;
-   float minCameraZoom = 12.5f;
-   float maxCameraZoom = 200.0f;
+   float cameraFollowSpeed = CAMERA_FOLLOW_SPEED;
+   float minCameraZoom = CAMERA_MIN_ZOOM;
+   float maxCameraZoom = CAMERA_MAX_ZOOM;
 
    Console console;
    Inventory inventory;
@@ -61,9 +77,9 @@ struct GameState: public State {
    bool flippedPreviewX = false;
 
    float deathTimer = 0.0f;
-   float timeToRespawn = 10.0f;
-   float maxPickupRange = 2.0f;
-   float maxToolRange = 10.0f;
+   float timeToRespawn = TIME_TO_RESPAWN;
+   float maxPickupRange = DEFAULT_PICKUP_RANGE;
+   float maxToolRange = DEFAULT_TOOL_RANGE;
 
    // Assets
 

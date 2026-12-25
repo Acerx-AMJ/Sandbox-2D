@@ -1,6 +1,13 @@
 #pragma once
 #include "objs/map.hpp"
 
+// Constants
+
+constexpr inline int DEFAULT_PHYSICS_TICKS = 8;
+constexpr inline int LIQUID_SPREAD_SHARES = 3;
+
+// Physics handler
+
 struct PhysicsHandler {
    PhysicsHandler();
    
@@ -19,8 +26,6 @@ struct PhysicsHandler {
 
    std::vector<int> liquidCounters;
    int counter = 0;
-   int ticks = 8;
-   int grassGrowSpeedMin = 100;
-   int grassGrowSpeedMax = 255;
+   int ticks = DEFAULT_PHYSICS_TICKS;
    bool sweepLeftToRight = false;
 };

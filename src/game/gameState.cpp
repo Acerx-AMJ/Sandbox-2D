@@ -113,8 +113,8 @@ void GameState::updateResponsiveness() {
 
 void GameState::updatePlaying() {
    const float zoomFactor = isKeyPressed(KEY_EQUAL) - isKeyPressed(KEY_MINUS);
-   if (zoomFactor != 0.f) {
-      camera.zoom = std::clamp(std::exp(std::log(camera.zoom) + zoomFactor * 0.2f), minCameraZoom, maxCameraZoom);
+   if (zoomFactor != 0.0f) {
+      camera.zoom = std::clamp(std::exp(std::log(camera.zoom) + zoomFactor * CAMERA_ZOOM_FACTOR), minCameraZoom, maxCameraZoom);
    }
 
    // Console
@@ -144,7 +144,7 @@ void GameState::updatePlaying() {
    int mouseX = mousePos.x;
    int mouseY = mousePos.y;
 
-   float furnitureDt = (physics.ticks <= 0.0f ? 1e30f : dt / (physics.ticks / 8.0f));
+   float furnitureDt = (physics.ticks <= 0 ? 1e30f : dt / physics.ticks / DEFAULT_PHYSICS_TICKS);
    map.updateFurniture(player, physicsBounds, mousePos, furnitureDt);
 
    // Place and destroy blocks
@@ -313,7 +313,7 @@ void GameState::render() {
       EndMode2D();
       drawTexture(vignetteTexture, getWindowArea(), TOP_LEFT);
       drawTextResponsive(font, V2(0.5f, 0.5f - 0.0278f), "YOU'VE DIED!", 120, CENTER, RED);
-      drawTextResponsive(font, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWNING IN %d...", int(timeToRespawn - deathTimer)), 50, CENTER, RED);
+      drawTextResponsive(font, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWNING IN %d...", int(timeToRespawn - deathTimer) + 1), 50, CENTER, RED);
       return;
    }
 
@@ -449,16 +449,16 @@ void GameState::calculateCameraBounds() {
    cameraBounds.height = std::min<int>(map.sizeY - 1, pos.y + size.y + 1);
 
    // physics bounds
-   physicsBounds.x = std::max<int>(0, pos.x - size.x * 0.5f);
-   physicsBounds.y = std::max<int>(0, pos.y - size.y * 0.5f);
-   physicsBounds.width  = std::min<int>(map.sizeX - 1, pos.x + size.x * 1.5f);
-   physicsBounds.height = std::min<int>(map.sizeY - 1, pos.y + size.y * 1.5f);
+   physicsBounds.x = std::max<int>(0, pos.x - size.x * (PHYSICS_BOUNDS_SCALE - 1.0f));
+   physicsBounds.y = std::max<int>(0, pos.y - size.y * (PHYSICS_BOUNDS_SCALE - 1.0f));
+   physicsBounds.width  = std::min<int>(map.sizeX - 1, pos.x + size.x * PHYSICS_BOUNDS_SCALE);
+   physicsBounds.height = std::min<int>(map.sizeY - 1, pos.y + size.y * PHYSICS_BOUNDS_SCALE);
 
 }
 
 void GameState::pushPendingDroppedItems() {
    Vector2 center = player.getCenter();
-   Vector2 dropPosition = {std::clamp<float>(center.x + (player.flipX ? 3 : -3), 0, map.sizeX - 1), center.y};
+   Vector2 dropPosition = {std::clamp<float>(center.x + (player.flipX ? ITEM_DROP_RANGE : -ITEM_DROP_RANGE), 0, map.sizeX - 1), center.y};
    for (Item &item: inventory.pendingDrops) {
       droppedItems.emplace_back(item, dropPosition.x, dropPosition.y);
    }

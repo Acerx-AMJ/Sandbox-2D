@@ -45,7 +45,7 @@ Map::~Map() {
 
 void Map::setRow(int y, const std::string &name) {
    blockid_t id = Blocks.getID(name);
-   Block block = {id, 0, TileType::root, Blocks.get(id).attributes};
+   Block block = {id, 0, Blocks.get(id).attributes, TileType::root};
    std::fill_n(&blocks[y * sizeX], sizeX, block);
 }
 
@@ -59,7 +59,7 @@ void Map::setColumnFromPoint(int x, int y, const std::string &name) {
    blockid_t id = Blocks.getID(name);
    BlockType type = Blocks.get(id).attributes;
 
-   Block block {id, 0, TileType::root, type};
+   Block block {id, 0, type, TileType::root};
    Wall wall {id, type};
 
    int start = y * sizeX + x;
@@ -72,7 +72,7 @@ void Map::setColumnFromPoint(int x, int y, const std::string &name) {
 }
 
 void Map::fill(int i, int n, blockid_t id) {
-   Block block = {id, 0, TileType::root, Blocks.get(id).attributes};
+   Block block = {id, 0, Blocks.get(id).attributes, TileType::root};
    std::fill_n(&blocks[i], n, block);
 }
 

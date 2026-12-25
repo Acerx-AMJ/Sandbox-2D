@@ -48,13 +48,13 @@ constexpr inline bool BlockTypeHas(BlockType lhs, BlockType rhs) {
 struct Block {
    blockid_t id = 0;
    furnitureid_t ghostId = 0;
-   TileType tile = TileType::root;
    BlockType type = BlockType::empty | BlockType::translucent | BlockType::flowable;
+   TileType tile = TileType::root;
+   bool platformOverride = false; // platformed furniture
 
    // Values used by physics updates, specific to the block type
    unsigned short value = 0;
    unsigned short value2 = 0;
-   bool platformOverride = false; // platformed furniture
 };
 
 struct Wall {
@@ -70,6 +70,8 @@ struct BlockData {
    ToolData tool {.type = ToolType::pickaxe};
    ToolData wallTool {.type = ToolType::hammer};
    blockid_t dirtGrassOpposite = 0;
+   int grassGrowSpeedMin = 100;
+   int grassGrowSpeedMax = 255;
 };
 
 struct LiquidData {

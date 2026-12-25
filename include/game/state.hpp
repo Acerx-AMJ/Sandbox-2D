@@ -1,6 +1,6 @@
 #pragma once
 
-constexpr inline float FIXED_UPDATE_DT = 1.0f / 60.f;
+constexpr inline float FIXED_UPDATE_DT = 1.0f / 60.0f;
 
 struct State {
    State() = default;

@@ -19,9 +19,12 @@ constexpr static Vector2 CRAFTING_GRID_SIZE = {0.07f, 0.07f * CRAFTING_SLOTS};
 constexpr static float SLOT_SCALE = 0.95f;
 constexpr static float ITEM_SCALE = 0.5f;
 constexpr static float ITEM_FONT_SIZE = 25.0f;
+constexpr static float CRAFTING_SLOT_SCALE_DECAY = 0.075f;
+
 constexpr static float INITIAL_MOUSE_INTERVAL = 0.4f;
 constexpr static float MOUSE_INTERVAL_MULTIPLIER = 0.8f;
 constexpr static float MIN_MOUSE_INTERVAL = 0.005f;
+constexpr static int SHIFT_CRAFT_AMOUNT = 5;
 
 // Constructor
 
@@ -176,7 +179,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
    // Update crafting
    Rectangle craftingGrid = mapRatioToArea(R4(CRAFTING_GRID_POSITION, CRAFTING_GRID_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
    for (int i = 0; i < CRAFTING_SLOTS; ++i) {
-      Vector2 size = physicalSlotSize - physicalSlotSize * (std::abs(i - 2) * 0.075f);
+      Vector2 size = physicalSlotSize - physicalSlotSize * (std::abs(i - 2) * CRAFTING_SLOT_SCALE_DECAY);
       if (!CheckCollisionPointRec(mousePos, R4(gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 0, i) - size / 2.0f, size))) {
          continue;
       }
@@ -201,7 +204,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
 
       // Craft if it is the selected frame
       else if ((mousePressed || rightPressed || mouseDown) && isSelected) {
-         int craftAmount = (rightPressed || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ? 5 : 1);
+         int craftAmount = (rightPressed || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ? SHIFT_CRAFT_AMOUNT : 1);
          Item item = attemptToCraft(nearStations, displayRecipes[selectedRecipe].recipe, craftAmount);
 
          if (!selection.selected && !IsKeyDown(KEY_LEFT_SHIFT)) {
@@ -602,7 +605,7 @@ void Inventory::render() {
 
          const DisplayRecipe &display = displayRecipes[r];
          const RecipeData &recipeData = Recipes.get(display.recipe);
-         drawTexture((i == 2 ? frameSelected : frame), position, size - size * (std::abs(i - 2) * 0.075f));
+         drawTexture((i == 2 ? frameSelected : frame), position, size - size * (std::abs(i - 2) * CRAFTING_SLOT_SCALE_DECAY));
          drawTexture(Items.get(recipeData.result).texture, position, getItemSize(recipeData.result, size * ITEM_SCALE), CENTER, getItemColor(recipeData.result));
 
          if (recipeData.count > 1) {

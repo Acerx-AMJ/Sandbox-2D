@@ -148,7 +148,7 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
       int nx = x + directions[k];
       if (map.isPositionValid(nx, y) && (((map.getBlock(nx, y).tile == TileType::ghost || map.is(nx, y, BlockType::flowable)) && !map.isAnyLiquid(nx, y))
        || (map.isAnyLiquid(nx, y) && map.isLiquidOfType(nx, y, id) && map.getLiquidHeight(nx, y) < height && map.getLiquidHeight(nx, y) < MAX_LIQUID_LAYERS))) {
-         amounts[k] = std::max<liquidlayer_t>(1, calculateFlowDown(height, map.getLiquidHeight(nx, y)) / 3);
+         amounts[k] = std::max<liquidlayer_t>(1, calculateFlowDown(height, map.getLiquidHeight(nx, y)) / LIQUID_SPREAD_SHARES);
       }
    }
 
@@ -199,7 +199,8 @@ void PhysicsHandler::updateGrassDirtPhysics(Map &map, int x, int y, bool isGrass
 
    Block &block = map.blocks[y * map.sizeX + x];
    if (block.value2 == 0) {
-      block.value2 = randomFloat(grassGrowSpeedMin, grassGrowSpeedMax);
+      const BlockData &data = Blocks.get(block.id);
+      block.value2 = randomFloat(data.grassGrowSpeedMin, data.grassGrowSpeedMax);
    }
 
    block.value += 1;

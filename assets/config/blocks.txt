@@ -12,6 +12,9 @@
 # tool_power_wall=NUMBER
 # tool_power_required_wall=true/false
 # tool_type_wall=pickaxe/axe/hammer
+
+# grass_grow_speed_min=NUMBER # amount of physics updates to grow/destroy the grass
+# grass_grow_speed_max=NUMBER # is used for both dirt and grass
 # dirt_grass_opposite=NAME # for dirt/grass only. The opposite block that it gets replaced with when turning into grass/dirt
 
 [grass]
@@ -19,6 +22,8 @@ attributes=solid,grass
 dirt_grass_opposite=dirt
 drop_table=dirt
 break_speed=0.5
+grass_grow_speed_min=100
+grass_grow_speed_max=300
 
 [dirt]
 attributes=solid,dirt
@@ -27,6 +32,8 @@ drop_table=dirt
 break_speed=0.5
 drop_table_wall=dirt_wall
 break_speed_wall=0.5
+grass_grow_speed_min=100
+grass_grow_speed_max=300
 
 [clay]
 attributes=solid
@@ -129,6 +136,8 @@ attributes=solid,grass
 dirt_grass_opposite=mud
 drop_table=mud
 break_speed=0.5
+grass_grow_speed_min=50
+grass_grow_speed_max=250
 
 [mud]
 attributes=solid,dirt
@@ -137,6 +146,8 @@ drop_table=mud
 break_speed=0.5
 drop_table_wall=mud_wall
 break_speed_wall=0.5
+grass_grow_speed_min=50
+grass_grow_speed_max=250
 
 [lamp]
 attributes=solid,lightsource

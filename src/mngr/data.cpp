@@ -249,6 +249,8 @@ void loadBlockData(const std::vector<Header> &headers) {
             || readEnum(data.wallTool.type, ToolTypes, value, field, header, "tool_type_wall")
             || readID(data.dirtGrassOpposite, Blocks, value, field, header, "dirt_grass_opposite")
             || readBlockAttributes(data.attributes, value, field, header, "attributes")
+            || readInt(data.grassGrowSpeedMin, value, field, header, "grass_grow_speed_min")
+            || readInt(data.grassGrowSpeedMax, value, field, header, "grass_grow_speed_max")
             || invalidField(header, field);
       }
       defaultTexture(noTexture, data.texture, header);

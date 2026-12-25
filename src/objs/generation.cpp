@@ -2,12 +2,19 @@
 #include "objs/generation.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/random.hpp"
+#include "objs/player.hpp"
 #include <array>
 #include <raymath.h>
 #include <thread>
 
 // Constants
 
+constexpr static int HIGH_OCTAVES = 4;
+constexpr static int LOW_OCTAVES = 3;
+constexpr static float CONTRAST = 1.8f;
+constexpr static float STARTING_ZOOM = 50.0f;
+
+// Positions/offsets
 constexpr static float START_Y = 0.5f;
 constexpr static float SEA_LEVEL = 0.475f;
 constexpr static float TIER_2_ORE_START = 0.55f;
@@ -16,6 +23,32 @@ constexpr static int ROCK_OFFSET_START = 12;
 constexpr static int ROCK_OFFSET_MIN = 5;
 constexpr static int ROCK_OFFSET_MAX = 25;
 constexpr static int MAX_WATER_LENGTH = 60;
+
+// Ore/debri generation
+constexpr static float DEBRI_SCALE_LOW = 0.4f;
+constexpr static float ORE_SCALE_HIGH = 1.75f;
+constexpr static float DEBRI_TIER1_FREQ = 0.05f;
+constexpr static float DEBRI_TIER2_FREQ = 0.05f;
+constexpr static float ORE_TIER1_FREQ = 0.1f;
+constexpr static float ORE_TIER2_FREQ = 0.125f;
+
+constexpr static float DIRT_CHANCE = 0.4f;
+constexpr static float CLAY_CHANCE = 0.3f;
+constexpr static float SAND_CHANCE = 0.3f;
+constexpr static float ROCK_CHANCE = 0.25f;
+constexpr static float COAL_CHANCE = 0.15f;
+constexpr static float IRON_CHANCE = 0.15f;
+constexpr static float GOLD_CHANCE = 0.1f;
+constexpr static float MYTHRIL_CHANCE = 0.1f;
+
+// Biomes
+constexpr static float BIOME_FREQ = 0.004f;
+constexpr static float COLD_TEMPERATURE = 0.35f;
+constexpr static float MEDIUM_TEMPERATURE = 0.65f;
+constexpr static float MOUNTAIN_MOISTURE = 0.5f;
+constexpr static float PLAINS_MOISTURE = 0.5f;
+constexpr static float DESERT_MOISTURE = 0.35f;
+constexpr static float OASIS_MOISTURE = 0.55f;
 
 // Biome data
 
@@ -64,7 +97,7 @@ void MapGenerator::generate() {
    const Vector2 spawnLocation = findPlayerSpawnLocation();
 
    setInfo("Saving to File...", 0.95f);
-   saveWorldData(name, spawnLocation, spawnLocation, false, 100, 100, 100, 50.f, map, nullptr);
+   saveWorldData(name, spawnLocation, spawnLocation, false, MAX_BREATH, STARTING_HEALTH, STARTING_HEALTH, STARTING_ZOOM, map, nullptr);
 
    setInfo("Generating Completed!", 1.0f);
    playSound("success");
@@ -80,12 +113,11 @@ void MapGenerator::generateTerrain() {
    int rockOffset = ROCK_OFFSET_START, waterLength = 0;
 
    for (int x = 0; x < map.sizeX; ++x) {
-      float value = Noise::contrast(heightNoise.fbm(4, 0.01f, x, y), 1.8f);
-      last = current;
-      current = getBiome(x);
-
       // Get different height increase/decrease based on the noise and the biome,
       // normal 2D perlin noise is better for top-down generation.
+      float value = Noise::contrast(heightNoise.fbm(HIGH_OCTAVES, 0.01f, x, y), CONTRAST);
+      last = current;
+      current = getBiome(x);
 
       const BiomeData &data = BIOME_DATA.at((int)current);
       const BiomeData &lastData = BIOME_DATA.at((int)last);
@@ -135,24 +167,6 @@ void MapGenerator::generateTerrain() {
    }
 }
 
-void MapGenerator::generateWater() {
-   setInfo("Filling Water...", 0.75f);
-
-   int seaY = map.sizeY * SEA_LEVEL;
-   blockid_t iceid = Blocks.getID("ice");
-   liquidid_t waterid = Liquids.getID("water");
-
-   for (int x = 0; x < map.sizeX; ++x) {
-      for (int y = seaY; y < map.sizeY && map.isEmpty(x, y); ++y) {
-         if (y == seaY && BIOME_DATA[(int)getBiome(x)].wamth == BiomeWarmth::cold) {
-            map.setBlock(x, y, iceid);
-         } else {
-            map.setLiquid(x, y, waterid, MAX_LIQUID_LAYERS);
-         }
-      }
-   }
-}
-
 void MapGenerator::generateDebri() {
    setInfo("Generating Debri and Ores...", 0.5f);
 
@@ -169,39 +183,39 @@ void MapGenerator::generateDebri() {
 
    for (int x = 0; x < map.sizeX; ++x) {
       for (int y = rockStartHeights[x]; y < map.sizeY; ++y) {
-         float value = Noise::contrast(dirtDebriNoise.fbm(3, 0.05f, x, y), 1.8f);
+         float value = Noise::contrast(dirtDebriNoise.fbm(LOW_OCTAVES, DEBRI_TIER1_FREQ, x, y), CONTRAST);
          float t = y / float(map.sizeY - 1);
-         float debrisScale = Lerp(1.0f, 0.4f, t);
-         float oreScale = Lerp(1.0f, 1.75f, t);
+         float debrisScale = Lerp(1.0f, DEBRI_SCALE_LOW, t);
+         float oreScale = Lerp(1.0f, ORE_SCALE_HIGH, t);
 
          // Debris
-         if (value >= 1.0f - 0.4f * debrisScale) {
+         if (value >= 1.0f - DIRT_CHANCE * debrisScale) {
             map.setBlock(x, y, dirtid);
-         } else if (value <= 0.3f * debrisScale) {
+         } else if (value <= CLAY_CHANCE * debrisScale) {
             map.setBlock(x, y, clayid);
          } else {
 
          // Sand and rock
-         float value = Noise::contrast(sandDebriNoise.fbm(3, 0.05f, x, y), 1.8f);
-         if (value >= 1.0f - 0.3f * debrisScale) {
+         float value = Noise::contrast(sandDebriNoise.fbm(LOW_OCTAVES, DEBRI_TIER2_FREQ, x, y), CONTRAST);
+         if (value >= 1.0f - SAND_CHANCE * debrisScale) {
             map.setBlock(x, y, sandid);
-         } else if (value <= 0.25f * oreScale) {
+         } else if (value <= ROCK_CHANCE * oreScale) {
             map.setBlock(x, y, rockid);
          } else {
 
          // Tier 1 ores (coal, iron)
-         float value = Noise::contrast(oreNoise1.fbm(3, 0.1f, x, y), 1.8f);
-         if (value >= 1.0f - 0.15f * oreScale) {
+         float value = Noise::contrast(oreNoise1.fbm(LOW_OCTAVES, ORE_TIER1_FREQ, x, y), CONTRAST);
+         if (value >= 1.0f - COAL_CHANCE * oreScale) {
             map.setBlock(x, y, coalid);
-         } else if (value <= 0.15f * oreScale) {
+         } else if (value <= IRON_CHANCE * oreScale) {
             map.setBlock(x, y, ironid);
          } else if (y >= tier2OreY) {
 
          // Tier 2 ores (gold, mythril)
-         float value = Noise::contrast(oreNoise2.fbm(3, 0.125f, x, y), 1.8f);
-         if (value >= 1.0f - 0.1f * oreScale) {
+         float value = Noise::contrast(oreNoise2.fbm(LOW_OCTAVES, ORE_TIER2_FREQ, x, y), CONTRAST);
+         if (value >= 1.0f - GOLD_CHANCE * oreScale) {
             map.setBlock(x, y, goldid);
-         } else if (value <= 0.1f * oreScale) {
+         } else if (value <= MYTHRIL_CHANCE * oreScale) {
             map.setBlock(x, y, mythid);
          }
 
@@ -209,6 +223,24 @@ void MapGenerator::generateDebri() {
       }
    }
    rockStartHeights.clear();
+}
+
+void MapGenerator::generateWater() {
+   setInfo("Filling Water...", 0.75f);
+
+   int seaY = map.sizeY * SEA_LEVEL;
+   blockid_t iceid = Blocks.getID("ice");
+   liquidid_t waterid = Liquids.getID("water");
+
+   for (int x = 0; x < map.sizeX; ++x) {
+      for (int y = seaY; y < map.sizeY && map.isEmpty(x, y); ++y) {
+         if (y == seaY && BIOME_DATA[(int)getBiome(x)].wamth == BiomeWarmth::cold) {
+            map.setBlock(x, y, iceid);
+         } else {
+            map.setLiquid(x, y, waterid, MAX_LIQUID_LAYERS);
+         }
+      }
+   }
 }
 
 void MapGenerator::generateTrees() {
@@ -253,11 +285,11 @@ Vector2 MapGenerator::findPlayerSpawnLocation() {
          for (int xx = 0; xx < 2; ++xx) {
             if (!map.isEmpty(x + xx, y - yy)) {
                valid = false;
-               goto breakOut;
+               goto BREAK_OUT;
             }
          }
       }
-   breakOut:
+   BREAK_OUT:
 
       if (map.isLiquid(x, y + 1) || map.isLiquid(x + 1, y + 1)) {
          valid = false;
@@ -274,28 +306,25 @@ Vector2 MapGenerator::findPlayerSpawnLocation() {
 // Other functions
 
 MapGenerator::Biome MapGenerator::getBiome(int x) {
-   float temperature = Noise::contrast(biomeTemperatureNoise.fbm(4, 0.004f, x), 1.8f);
-   float moisture = Noise::contrast(biomeMoistureNoise.fbm(4, 0.004f, x), 1.8f);
+   float temperature = Noise::contrast(biomeTemperatureNoise.fbm(HIGH_OCTAVES, BIOME_FREQ, x), CONTRAST);
+   float moisture = Noise::contrast(biomeMoistureNoise.fbm(HIGH_OCTAVES, BIOME_FREQ, x), CONTRAST);
 
-   if (temperature < .35f) {
-      // Cold biomes
-      if (moisture < .5f) {
+   if (temperature < COLD_TEMPERATURE) {
+      if (moisture < MOUNTAIN_MOISTURE) {
          return Biome::mountains;
       } else {
          return Biome::tundra;
       }
-   } else if (temperature < .55f) {
-      // Warm biomes
-      if (moisture < .5f) {
+   } else if (temperature < MEDIUM_TEMPERATURE) {
+      if (moisture < PLAINS_MOISTURE) {
          return Biome::plains;
       } else {
          return Biome::forest;
       }
    } else {
-      // Hot biomes
-      if (moisture < .35f) {
+      if (moisture < DESERT_MOISTURE) {
          return Biome::desert;
-      } else if (moisture < .55f) {
+      } else if (moisture < OASIS_MOISTURE) {
          return Biome::desert_oasis;
       } else {
          return Biome::jungle;
@@ -332,5 +361,5 @@ void generateFlatWorld(const std::string &name, int sizeX, int sizeY) {
    map.fillWalls(dirtEndY, (sizeX * sizeY) - dirtEndY, stone);
 
    Vector2 spawnLocation = {sizeX / 2.0f, startingPointY - 3.0f};
-   saveWorldData(name, spawnLocation, spawnLocation, false, 100, 100, 100, 50.f, map, nullptr);
+   saveWorldData(name, spawnLocation, spawnLocation, false, MAX_BREATH, STARTING_HEALTH, STARTING_HEALTH, STARTING_ZOOM, map, nullptr);
 }

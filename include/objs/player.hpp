@@ -6,6 +6,7 @@
 
 constexpr inline int MAX_BREATH = 100;
 constexpr inline int STARTING_HEALTH = 100;
+constexpr inline float DEFAULT_BLOCK_PLACEMENT_SPEED = 0.1f;
 
 // Player
 
@@ -82,7 +83,7 @@ struct Player {
 
    bool placedBlockAnimation = false;
    bool canPlaceBlock = true;
-   float blockPlacementSpeed = 0.1f;
+   float blockPlacementSpeed = DEFAULT_BLOCK_PLACEMENT_SPEED;
    float blockPlacementTimer = 0.0f;
 
    bool breakingFurniture = false;

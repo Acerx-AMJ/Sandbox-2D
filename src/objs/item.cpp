@@ -81,5 +81,5 @@ void DroppedItem::render() const {
 }
 
 Rectangle DroppedItem::getBounds() const {
-   return {(float)tileX, (float)tileY, 1.0f, 1.0f};
+   return R4(V2(tileX, tileY), getItemSize(id, DROPPED_ITEM_SIZE));
 }

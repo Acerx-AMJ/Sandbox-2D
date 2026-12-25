@@ -5,7 +5,7 @@
 - fix bug where a block in front of wall does not allow use of hammer and so on
 - remove fixed update from state
 - update color palette to epik216
-- extract constants where possible
+- validate data where min & max and stuff
 
 ### Furniture
 - Add furniture with chest logic.

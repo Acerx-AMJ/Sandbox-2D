@@ -14,6 +14,7 @@
 
 constexpr static int MAX_LINES = 7;
 constexpr static int CONSOLE_FONT_SIZE = 35;
+constexpr static int MAX_CONSOLE_CHARS = 512;
 
 // Variables
 
@@ -467,7 +468,7 @@ void Console::init(GameState &state) {
    input.wrapinput = false;
    input.cursor = true;
    input.textOrigin = CENTER_RIGHT;
-   input.init(font, {0}, TOP_LEFT, 512, "'help' for a list of commands.");
+   input.init(font, {0}, TOP_LEFT, MAX_CONSOLE_CHARS, "'help' for a list of commands.");
    updateResponsiveness();
 
    vars = {
@@ -483,7 +484,6 @@ void Console::init(GameState &state) {
       {"map.width", &state.map.sizeX}, {"map.height", &state.map.sizeY}, {"map.name", &state.worldName},
       {"map.lighting_enabled", &state.map.lightingEnabled}, {"map.liquid_shader_enabled", &state.map.liquidShaderEnabled},
       {"physics.counter", &state.physics.counter}, {"physics.ticks", &state.physics.ticks},
-      {"physics.grass_grow_speed.min", &state.physics.grassGrowSpeedMin}, {"physics.grass_grow_speed.max", &state.physics.grassGrowSpeedMax},
       {"camera.offset.x", &state.camera.offset.x}, {"camera.offset.y", &state.camera.offset.y},
       {"camera.target.x", &state.camera.target.x}, {"camera.target.y", &state.camera.target.y},
       {"camera.rotation", &state.camera.rotation}, {"camera.zoom", &state.camera.zoom},

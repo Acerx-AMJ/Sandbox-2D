@@ -1,8 +1,8 @@
 #include "game/loadingState.hpp"
 #include <raylib.h>
 
-constexpr inline int MIN_WINDOW_WIDTH = 800;
-constexpr inline int MIN_WINDOW_HEIGHT = 600;
+constexpr static int MIN_WINDOW_WIDTH = 800;
+constexpr static int MIN_WINDOW_HEIGHT = 600;
 
 int main() {
    SetTraceLogLevel(LOG_WARNING);
