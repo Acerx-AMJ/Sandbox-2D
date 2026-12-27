@@ -15,7 +15,7 @@ GameState::GameState(const std::string &worldName) {
    font = getFont("andy");
    buttonTexture = getTexture("button");
    vignetteTexture = getTexture("vignette");
-   breakingTexture = getTexture("breaking");
+   breakingTexture = getTexture("break_animation");
    bubbleTexture = getTexture("bubble_icon");
    heartTexture = getTexture("heart_icon");
    grayscaleShader = getShader("grayscale");
@@ -362,7 +362,8 @@ void GameState::render() {
    // Render block breaking preview
    if (player.breakTime != 0.0f) {
       int textureX = (player.breakTime / player.breakSpeed) * 5;
-      DrawTexturePro(breakingTexture, {textureX * 8.0f, 0, 8, 8}, {(float)player.lastBreakingX, (float)player.lastBreakingY, 1, 1}, {0, 0}, 0, (player.breakingWall ? WALL_TINT : WHITE));
+      int tsize = (breakingTexture.height);
+      DrawTexturePro(breakingTexture, R4(textureX * tsize, 0, tsize, tsize), R4(player.lastBreakingX, player.lastBreakingY, 1, 1), V2(), 0, (player.breakingWall ? WALL_TINT : WHITE));
    }
 
    // Render breath dynamically

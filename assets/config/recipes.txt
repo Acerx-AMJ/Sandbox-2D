@@ -183,15 +183,6 @@ count=4
 input=torch;4,planks
 output=lamp
 
-[slime_block_(platform)]
-input=slime_platform;2
-output=slime_block
-
-[slime_platform]
-input=slime_block
-output=slime_platform
-count=2
-
 [cactus_block_(wall)]
 input=cactus_wall;4
 output=cactus_block

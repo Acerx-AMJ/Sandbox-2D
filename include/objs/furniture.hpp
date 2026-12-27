@@ -21,7 +21,7 @@ struct FurnitureData {
    CraftingStationType craftingStationType = CraftingStationType::none;
    ToolData tool {.type = ToolType::pickaxe};
    Texture texture {0};
-   int textureSize = 8;
+   int textureSize = 16;
    int treeSizeMin = 0;
    int treeSizeMax = 0;
    int treeRootChance = 0;

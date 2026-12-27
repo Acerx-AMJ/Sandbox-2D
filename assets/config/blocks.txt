@@ -169,21 +169,6 @@ attributes=solid
 drop_table=crispy_honey_block
 break_speed=0.9
 
-[slime_block]
-attributes=solid,bouncy,translucent
-drop_table=slime_block
-break_speed=0.5
-
-[bubble_block]
-attributes=translucent
-drop_table=bubble_block
-break_speed=0.2
-
-[slime_platform]
-attributes=platform,translucent,solid,flowable,bouncy
-drop_table=slime_platform
-break_speed=0.5
-
 [cactus_block]
 attributes=solid
 drop_table=cactus_block

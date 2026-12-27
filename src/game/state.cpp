@@ -13,12 +13,8 @@ constexpr static float FADE_TIME = 0.4f;
 // Update functions
 
 void State::updateStateLogic() {
-   updateInput();
-   updatePopups(realDt);
-
-   if (IsKeyPressed(KEY_F11)) {
-      ToggleBorderlessWindowed();
-   }
+   realDt = GetFrameTime();
+   dt = std::min(MAX_DT, realDt);
 
    const int width = GetScreenWidth();
    const int height = GetScreenHeight();
@@ -30,10 +26,13 @@ void State::updateStateLogic() {
       updateResponsiveness();
    }
 
-   realDt = GetFrameTime();
-   dt = std::min(MAX_DT, realDt);
-   alwaysUpdate();
+   updatePopups(dt);
+   updateInput();
+   if (IsKeyPressed(KEY_F11)) {
+      ToggleBorderlessWindowed();
+   }
 
+   alwaysUpdate();
    if (anyPopups()) {
       return;
    }

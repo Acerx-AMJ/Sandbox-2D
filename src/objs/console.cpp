@@ -487,7 +487,7 @@ void Console::init(GameState &state) {
       {"camera.offset.x", &state.camera.offset.x}, {"camera.offset.y", &state.camera.offset.y},
       {"camera.target.x", &state.camera.target.x}, {"camera.target.y", &state.camera.target.y},
       {"camera.rotation", &state.camera.rotation}, {"camera.zoom", &state.camera.zoom},
-      {"camera.zoom.min", &state.minCameraZoom}, {"camera.zoom.max", &state.maxCameraZoom}, {"camera.followSpeed", &state.cameraFollowSpeed},
+      {"camera.zoom.min", &state.minCameraZoom}, {"camera.zoom.max", &state.maxCameraZoom}, {"camera.follow_speed", &state.cameraFollowSpeed},
    };
 }
 

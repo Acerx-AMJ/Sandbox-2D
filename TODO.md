@@ -6,6 +6,8 @@
 - remove fixed update from state
 - update color palette to epik216
 - validate data where min & max and stuff
+- add buckets and make it so block placing animations plays as fast as the action speed
+- end and home to inputs
 
 ### Furniture
 - Add furniture with chest logic.

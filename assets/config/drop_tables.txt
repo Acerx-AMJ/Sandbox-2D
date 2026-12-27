@@ -92,15 +92,6 @@ table=honey_block=1
 [crispy_honey_block]
 table=crispy_honey_block=1
 
-[slime_block]
-table=slime_block=1
-
-[bubble_block]
-table=bubble_block=1
-
-[slime_platform]
-table=slime_platform=1
-
 [cactus_block]
 table=cactus_block=1
 

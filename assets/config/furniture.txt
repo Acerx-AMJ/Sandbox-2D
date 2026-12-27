@@ -2,7 +2,7 @@
 # [FURNITURE_NAME]
 # type=TYPE # none,tree,sapling,walkable,nonwalkable,door
 # texture=TEXTURE_NAME # name of texture (assets/sprites/blocks/dirt.png -> dirt) or empty for none. defaults to furniture name
-# texture_size=NUMBER # texture size of a single block. default is 8
+# texture_size=NUMBER # texture size of a single block. default is 16
 # size=NUMBER,NUMBER # size of furniture
 # face_player=true/false # should furniture face player when placing (supported types: sapling,table,chair,door)
 # drop_table=DROP_TABLE_NAME # name of drop table (assets/config/drop_tables.txt). defaults to no drop
@@ -79,7 +79,7 @@ tree_size_max=9
 tree_root_chance=0
 tree_branch_chance=50
 tree_is_cactus=true
-tree_cactus_flower_chance=10
+tree_cactus_flower_chance=50
 tree_soil=sand
 drop_table=cactus
 break_speed=1.6
@@ -167,7 +167,7 @@ tree_size_max=8
 tree_root_chance=0
 tree_branch_chance=50
 tree_is_cactus=true
-tree_cactus_flower_chance=4
+tree_cactus_flower_chance=40
 tree_soil=snow
 drop_table=ice_cactus
 break_speed=2.8
