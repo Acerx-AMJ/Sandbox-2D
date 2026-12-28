@@ -90,6 +90,9 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       // Select frames while inventory is closed
       if (mousePressed && inventorySlot < INVENTORY_WIDTH) {
          if (!open) playSound("click");
+         if (!open && selection.selected) {
+            discardSelection();
+         }
          selected = inventorySlot;
       }
 
@@ -592,7 +595,9 @@ Texture Inventory::getFrameTexture(int i) {
    if (i == TRASH_SLOT) {
       return (items[TRASH_SLOT].id == 0 ? frameTrash : frame);
    }
-   return (i == selected && items[i].favorite ? frameFavoriteSelected : (i == selected ? frameSelected : (items[i].favorite ? frameFavorite : frame)));
+   bool isSelected = (!open && selection.selected ? i == selection.lastSelection : i == selected);
+   bool isFavorite = (!open && selection.selected && isSelected ? selection.item.favorite : items[i].favorite);
+   return (isSelected && isFavorite ? frameFavoriteSelected : (isSelected ? frameSelected : (isFavorite ? frameFavorite : frame)));
 }
 
 Color Inventory::getItemColor(itemid_t id) {
