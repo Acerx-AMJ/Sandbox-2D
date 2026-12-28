@@ -222,14 +222,17 @@ action_size_multiplier=3
 [water_bucket]
 action=place_liquid
 liquid=water
+give_on_use=bucket
 
 [lava_bucket]
 action=place_liquid
 liquid=lava
+give_on_use=bucket
 
 [honey_bucket]
 action=place_liquid
 liquid=honey
+give_on_use=bucket
 
 [palm_planks]
 action=place_block
@@ -449,3 +452,6 @@ seed_mix_saplings=sapling,palm_sapling,pine_sapling,jungle_sapling
 [cactus_seed_mix]
 action=seed_mix
 seed_mix_saplings=cactus_seed,ice_cactus_seed
+
+[bucket]
+action=bucket

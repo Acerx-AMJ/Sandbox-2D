@@ -4,7 +4,7 @@
 - fix bug where a block in front of wall does not allow use of hammer and so on
 - update color palette to epik216
 - validate data where min & max and stuff and fix old errors there
-- add buckets and make it so block placing animations plays as fast as the action speed
+- make it so block placing animations plays as fast as the action speed
 
 ### Later
 - backgrounds

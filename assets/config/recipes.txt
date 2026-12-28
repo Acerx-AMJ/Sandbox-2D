@@ -367,3 +367,9 @@ output=sawmill
 crafting_station=workbench
 input=iron_bar;16
 output=anvil
+
+[bucket]
+crafting_station=anvil
+input=iron_bar
+output=bucket
+count=2

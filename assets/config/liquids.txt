@@ -10,6 +10,10 @@
 # damage_min=NUMBER # minimum damage
 # damage_max=NUMBER # maximum damage 
 
+# Now to make liquids pickable up via a bucket, create an item called
+# "[LIQUID_NAME]_bucket" and it will magically work. If you don't want
+# your liquid to be pickable up then name it something else.
+
 [water]
 update_speed=1
 conversion=lava=obsidian,honey=honey_block

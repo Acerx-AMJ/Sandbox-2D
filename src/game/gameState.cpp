@@ -176,29 +176,26 @@ void GameState::updatePlaying() {
    else if (actionPossible && isMouseDownOutsideUI(MOUSE_BUTTON_RIGHT) && inventory.anyItemSelected() && player.canPlaceBlock) {
       const ItemData &data = inventory.getSelectedItem();
       player.itemTexture = inventory.getSelectedItemID();
+      player.placeBlock(); 
 
       if (data.action == ItemActionType::placeBlock && map.isNotSolid(mouseX, mouseY) && map.blockNear(mouseX, mouseY)) {
          map.setBlock(mouseX, mouseY, data.block);
          inventory.useSelectedItem();
-         player.placeBlock();
       }
       else if (data.action == ItemActionType::placeWall && map.isWall(mouseX, mouseY, BlockType::empty) && map.blockNear(mouseX, mouseY)) {
          map.setWall(mouseX, mouseY, data.wall);
          inventory.useSelectedItem();
-         player.placeBlock();
       }
       else if (data.action == ItemActionType::placeFurniture) {
          Furniture furniture = getFurniture(mouseX, mouseY, map, data.furniture, player.flipX);
          if (furniture.id != 0) {
             map.addFurniture(furniture);
             inventory.useSelectedItem();
-            player.placeBlock();
          }
       }
       else if (data.action == ItemActionType::placeLiquid && (map.getBlock(mouseX, mouseY).tile != TileType::root || map.isEmpty(mouseX, mouseY))) {
          map.setLiquid(mouseX, mouseY, data.liquid, MAX_LIQUID_LAYERS);
          inventory.useSelectedItem();
-         player.placeBlock();
       }
       else if (data.action == ItemActionType::seedMix) {
          findMatchingSaplings(matchingSaplings, map, data, mouseX, mouseY);
@@ -209,8 +206,20 @@ void GameState::updatePlaying() {
             if (furniture.id != 0) {
                map.addFurniture(furniture);
                inventory.useSelectedItem();
-               player.placeBlock();
             }
+         }
+      }
+      else if (data.action == ItemActionType::bucket && map.isAnyLiquid(mouseX, mouseY) && map.getLiquidHeight(mouseX, mouseY) >= PLAYER_LIQUID_TRESHOLD) {
+         liquidid_t liquid = map.getLiquidId(mouseX, mouseY);
+
+         // Don't feel like creating a whole map just for a single item. So we do this
+         // instead. Documented in liquids.txt
+         std::string name = Liquids.getName(liquid) + "_bucket";
+         if (Items.isNameValid(name)) {
+            map.setLiquid(mouseX, mouseY, 0, 0);
+            inventory.useSelectedItem();
+            Item item = {1, Items.getID(name)};
+            inventory.placeItemOrDrop(item);
          }
       }
    }
