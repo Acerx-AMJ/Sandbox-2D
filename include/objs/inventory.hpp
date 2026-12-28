@@ -6,6 +6,8 @@
 
 constexpr inline int INVENTORY_WIDTH = 10;
 constexpr inline int INVENTORY_HEIGHT = 4;
+constexpr inline int ITEM_MENU_WIDTH = 15;
+constexpr inline int ITEM_MENU_HEIGHT = 10;
 constexpr inline int CRAFTING_SLOTS = 5; // don't change
 constexpr inline int MAX_CRAFTING_INPUTS = 5;
 
@@ -79,8 +81,13 @@ struct Inventory {
    float mouseTimer = 0.0f;
    float mouseInterval = 0.0f;
 
+   bool isCreativeEnabled = false;
+   bool creativeMenuOpen = false;
+   bool craftingMenuOpen = false;
+
    // Assets
 
    Font font;
-   Texture frame, frameSelected, frameTrash, frameFavorite, frameFavoriteSelected;
+   Texture frame, frameSelected, frameTrash, frameFavorite, frameFavoriteSelected,
+           craftingMenuIcon, creativeModeIcon;
 };

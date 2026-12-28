@@ -131,6 +131,7 @@ void GameState::updatePlaying() {
    setInputBlocking(console.input.typing);
    player.blockInput = console.input.typing;
 
+   inventory.isCreativeEnabled = player.creative;
    inventory.update(dt, player.craftingStationsInRange, !console.input.typing);
    calculateCameraBounds();
 

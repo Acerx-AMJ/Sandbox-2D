@@ -1,13 +1,16 @@
 ### Right Now
-- backgrounds
 - lightmap, light color, range in liquid config
 - implement block replacing
 - fix bug where a block in front of wall does not allow use of hammer and so on
-- remove fixed update from state
 - update color palette to epik216
 - validate data where min & max and stuff
 - add buckets and make it so block placing animations plays as fast as the action speed
+
+### Later
+- backgrounds
+- remove fixed update from state
 - end and home to inputs
+- check the inventory slot based on the grid instead of loop through every single slot
 
 ### Furniture
 - Add furniture with chest logic.

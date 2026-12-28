@@ -15,11 +15,16 @@ constexpr static Vector2 INVENTORY_GRID_POSITION = {0.01f, 0.01f};
 constexpr static Vector2 INVENTORY_GRID_SIZE = {0.35f * (INVENTORY_WIDTH / float(INVENTORY_HEIGHT + 1)), 0.35f};
 constexpr static Vector2 CRAFTING_GRID_POSITION = {0.01f, 0.4f};
 constexpr static Vector2 CRAFTING_GRID_SIZE = {0.07f, 0.07f * CRAFTING_SLOTS};
+constexpr static Vector2 ITEM_GRID_POSITION = {0.5f, 0.6f};
+constexpr static Vector2 ITEM_GRID_SIZE = {0.6f * (ITEM_MENU_WIDTH / float(ITEM_MENU_HEIGHT + 1)), 0.6f};
 
 constexpr static float SLOT_SCALE = 0.95f;
 constexpr static float ITEM_SCALE = 0.5f;
 constexpr static float ITEM_FONT_SIZE = 25.0f;
 constexpr static float CRAFTING_SLOT_SCALE_DECAY = 0.075f;
+
+constexpr static float ICON_SCALE = 0.45f;
+constexpr static float ICON_PADDING = 1.3f;
 
 constexpr static float INITIAL_MOUSE_INTERVAL = 0.4f;
 constexpr static float MOUSE_INTERVAL_MULTIPLIER = 0.8f;
@@ -35,6 +40,8 @@ Inventory::Inventory() {
    frameTrash = getTexture("small_frame_trash");
    frameFavorite = getTexture("small_frame_favorite");
    frameFavoriteSelected = getTexture("small_frame_favorite_selected");
+   craftingMenuIcon = getTexture("craftingmenu_icon");
+   creativeModeIcon = getTexture("creativemode_icon");
    recipeData.reserve(MaterialCount);
 }
 
@@ -231,12 +238,85 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       }
    }
 
+   // Update item menu
+   size_t itemCount = (creativeMenuOpen ? Items.count - 1 : displayRecipes.size());
+   Vector2 iconStart = gridPosition(grid, columns, rows, 1, INVENTORY_HEIGHT);
+   Vector2 iconSize = getGridCellSize(grid, columns, rows) * ICON_SCALE;
+   Vector2 iconPadding = V2(iconSize.x * ICON_PADDING, 0.0f);
+
+   if (open && !displayRecipes.empty() && CheckCollisionPointRec(mousePos, R4(iconStart - iconSize * 0.5f, iconSize))) {
+      setMouseOnUI(true);
+      if (isMousePressedUI(MOUSE_BUTTON_LEFT)) {
+         playSound("click");
+         craftingMenuOpen = !craftingMenuOpen;
+         creativeMenuOpen = false;
+      }
+   }
+
+   if (open && isCreativeEnabled && CheckCollisionPointRec(mousePos, R4((iconStart + iconPadding) - iconSize * 0.5f, iconSize))) {
+      setMouseOnUI(true);
+      if (isMousePressedUI(MOUSE_BUTTON_LEFT)) {
+         playSound("click");
+         creativeMenuOpen = !creativeMenuOpen;
+         craftingMenuOpen = false;
+      }
+   }
+
+   if (isCreativeEnabled && isKeyPressed(KEY_C)) {
+      playSound("click");
+      creativeMenuOpen = !creativeMenuOpen;
+      craftingMenuOpen = false;
+      open = true;
+   }
+
+   if (open && itemCount > 0 && (creativeMenuOpen || craftingMenuOpen)) {
+      Rectangle itemGrid = mapRatioToArea(R4(ITEM_GRID_POSITION, ITEM_GRID_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
+      Vector2 gridSize = getGridCellSize(itemGrid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT);
+
+      for (size_t i = 0; i < itemCount; ++i) {
+         if (!CheckCollisionPointRec(mousePos, R4(gridPosition(itemGrid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT, i % ITEM_MENU_WIDTH, i / ITEM_MENU_WIDTH) - gridSize / 2.0f, gridSize))) {
+            continue;
+         }
+
+         setMouseOnUI(true);
+         if (creativeMenuOpen && (isMousePressedUI(MOUSE_BUTTON_LEFT) || isMousePressedUI(MOUSE_BUTTON_RIGHT))) {
+            bool right = IsMouseButtonPressed(MOUSE_BUTTON_RIGHT);
+            itemid_t item = i + 1;
+            int count = (right ? 1 : Items.get(item).stackSize);
+
+            if (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT)) {
+               Item givenItem {count, item};
+               placeItemOrDrop(givenItem);
+            }
+            else if (selection.selected && selection.item.id == item && right) {
+               selection.item.count = std::min(Items.get(item).stackSize, selection.item.count + 1);
+            }
+            else {
+               selection.lastSelection = -1;
+               selection.selected = true;
+               selection.item = {count, item};
+            }
+         }
+         else if (craftingMenuOpen && isMousePressedUI(MOUSE_BUTTON_LEFT)) {
+            selectedRecipe = i;
+            lastRecipe = displayRecipes[i].recipe;
+            craftLock = true;
+            craftingMenuOpen = false;
+         }
+         break;
+      }
+   }
+
    if (!open && selection.selected && selection.lastSelection < INVENTORY_WIDTH) {
       discardSelection();
    }
 
    // Pressed outside of the inventory
-   if (selection.selected && open && isMousePressedOutsideUI(MOUSE_BUTTON_LEFT)) {
+   if (open && itemCount > 0 && (creativeMenuOpen || craftingMenuOpen) && isMousePressedOutsideUI(MOUSE_BUTTON_LEFT)) {
+      playSound("click");
+      creativeMenuOpen = craftingMenuOpen = false;
+   }
+   else if (selection.selected && open && isMousePressedOutsideUI(MOUSE_BUTTON_LEFT)) {
       playSound("click");
 
       if (!selection.item.favorite) {
@@ -591,6 +671,17 @@ void Inventory::render() {
       renderFrame(fontSize, position, size, selection.item, selection.lastSelection, true);
    }
 
+   // Icons under inventory
+   if (open) {
+      Color craftingIconTint = (displayRecipes.empty() ? GRAY : WHITE);
+      Color creativeIconTint = (!isCreativeEnabled ? GRAY : WHITE);
+      Vector2 start = gridPosition(grid, columns, rows, 1, INVENTORY_HEIGHT);
+      Vector2 iconSize = getGridCellSize(grid, columns, rows) * ICON_SCALE;
+      Vector2 padding = V2(iconSize.x * ICON_PADDING, 0.0f);
+      drawTexture(craftingMenuIcon, start, iconSize, CENTER, craftingIconTint);
+      drawTexture(creativeModeIcon, start + padding, iconSize, CENTER, creativeIconTint);
+   }
+
    // Crafting UI
    int displayCount = displayRecipes.size();
    if (open && displayCount != 0) {
@@ -639,6 +730,20 @@ void Inventory::render() {
       }
    }
 
+   // Item menu (creative/crafting)
+   size_t itemCount = (creativeMenuOpen ? Items.count - 1 : displayRecipes.size());
+   if (open && itemCount > 0 && (creativeMenuOpen || craftingMenuOpen)) {
+      Rectangle grid = mapRatioToArea(R4(ITEM_GRID_POSITION, ITEM_GRID_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
+      drawText(font, gridPosition(grid, 1, 25, 0, -1), (creativeMenuOpen ? "CREATIVE" : "CRAFTING"), fontSize);
+
+      for (size_t i = 0; i < itemCount; ++i) {
+         itemid_t item = (creativeMenuOpen ? i + 1 : Recipes.get(displayRecipes[i].recipe).result);
+         Vector2 position = gridPosition(grid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT, i % ITEM_MENU_WIDTH, i / ITEM_MENU_WIDTH);
+         drawTexture(frame, position, size * 0.75f);
+         drawTexture(Items.get(item).texture, position, getItemSize(item, size * ITEM_SCALE * 0.75f), CENTER, getItemColor(item));
+      }
+   }
+
    // Selected item
    if (selection.selected && !externalSlot) {
       drawTexture(Items.get(selection.item.id).texture, GetMousePosition(), getItemSize(selection.item.id, size * ITEM_SCALE), CENTER, getItemColor(selection.item.id));
@@ -647,5 +752,4 @@ void Inventory::render() {
          drawText(font, textPosition, TextFormat("%d", selection.item.count), fontSize);
       }
    }
-
 }
