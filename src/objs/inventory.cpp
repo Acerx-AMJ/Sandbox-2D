@@ -29,7 +29,7 @@ constexpr static float ICON_PADDING = 1.3f;
 constexpr static float INITIAL_MOUSE_INTERVAL = 0.4f;
 constexpr static float MOUSE_INTERVAL_MULTIPLIER = 0.8f;
 constexpr static float MIN_MOUSE_INTERVAL = 0.005f;
-constexpr static int SHIFT_CRAFT_AMOUNT = 5;
+constexpr static int RIGHT_CRAFT_AMOUNT = 5;
 
 // Constructor
 
@@ -74,62 +74,52 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
 
    // Handle item operations
    Rectangle grid = mapRatioToArea(R4(INVENTORY_GRID_POSITION, INVENTORY_GRID_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
-   int columns = INVENTORY_WIDTH;
-   int rows = INVENTORY_HEIGHT + 1;
-
-   Vector2 slotSize = getGridCellSize(grid, columns, rows);
-   Vector2 physicalSlotSize = getGridCellSize(grid, columns, rows) * SLOT_SCALE;
    Vector2 mousePos = GetMousePosition();
-   int amount = (open ? INVENTORY_SLOTS : INVENTORY_WIDTH);
+   Vector2 inventoryCell = getGridCell(grid, INVENTORY_WIDTH, INVENTORY_HEIGHT + 1, mousePos);
+   int inventorySlot = inventoryCell.y * INVENTORY_WIDTH + inventoryCell.x;
+   int totalSlots = (open ? INVENTORY_SLOTS : INVENTORY_WIDTH);
 
-   for (int i = 0; i < amount; ++i) {
-      if (!CheckCollisionPointRec(mousePos, R4(gridPosition(grid, columns, rows, i % INVENTORY_WIDTH, i / INVENTORY_WIDTH) - slotSize / 2.0f, slotSize))) {
-         continue;
-      }
-      Item &item = items[i];
-
+   if (inventoryCell != GRID_CELL_INVALID && inventorySlot < totalSlots) {
+      Item &item = items[inventorySlot];
       setMouseOnUI(true);
+
       bool mousePressed = isMousePressedUI(MOUSE_BUTTON_LEFT);
-      bool shouldResetClick = true;
-      bool isTrash = (i == TRASH_SLOT);
+      bool isTrash = (inventorySlot == TRASH_SLOT);
       bool isValid = (open && item.id != 0);
 
-      // select frames while inventory is closed
-      if (mousePressed && i < INVENTORY_WIDTH) {
+      // Select frames while inventory is closed
+      if (mousePressed && inventorySlot < INVENTORY_WIDTH) {
          if (!open) playSound("click");
-         selected = i;
-         shouldResetClick = false;
+         selected = inventorySlot;
       }
 
-      // favoriting
-      if (mousePressed && (IsKeyDown(KEY_LEFT_ALT) || IsKeyDown(KEY_RIGHT_ALT)) && isValid && !isTrash) {
+      // Favoriting
+      if (mousePressed && areModifiersDown(MODIFIER_ALT) && isValid && !isTrash) {
          playSound("click");
          item.favorite = !item.favorite;
       }
-      // quick-trashing
-      else if (mousePressed && (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && isValid && !isTrash && !item.favorite) {
+      // Quick-trashing
+      else if (mousePressed && areModifiersDown(MODIFIER_CTRL) && isValid && !isTrash && !item.favorite) {
          playSound("trash");
          items[TRASH_SLOT] = item;
          item = {};
          changed = true;
       }
-      // shift-clicking from trash
-      else if (mousePressed && (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT)) && open && isTrash) {
+      // Shift-clicking from trash
+      else if (mousePressed && areModifiersDown(MODIFIER_SHIFT) && open && isTrash) {
          placeItem(item);
          playSound("click");
          changed = true;
       }
-      // swap/discard items
+      // Swap/discard items
       else if (mousePressed && open && selection.selected) {
-         playSound(i == TRASH_SLOT ? "trash" : "click");
+         playSound(isTrash ? "trash" : "click");
          changed = true;
 
-         if (i == selection.lastSelection) {
+         if (inventorySlot == selection.lastSelection) {
             discardSelection();
-            break;
          }
-
-         if (item.id == 0) {
+         else if (item.id == 0 || isTrash) {
             item = selection.item;
             selection = {};
          }
@@ -139,28 +129,24 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
                selection = {};
             }
          }
-         else if (i == TRASH_SLOT) {
-            items[TRASH_SLOT] = selection.item;
-            selection = {};
-         }
          else {
-            std::swap(items[i], selection.item);
+            std::swap(item, selection.item);
          }
       }
-      // handle selection
+      // Handle selection
       else if (mousePressed && !selection.selected && isValid) {
          playSound("click");
-         selection.lastSelection = i;
+         selection.lastSelection = inventorySlot;
          selection.selected = true;
          selection.item = item;
          item = {};
          changed = true;
       }
-      // handle right-click picking
+      // Handle right-click picking
       else if (isValid && isMousePressedUI(MOUSE_BUTTON_RIGHT)) {
-         int amount = (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT) ? std::ceil(item.count / 2.0f) : 1);
+         int amount = (areModifiersDown(MODIFIER_SHIFT) ? std::ceil(item.count / 2.0f) : 1);
          if (!selection.selected) {
-            selection.lastSelection = i;
+            selection.lastSelection = inventorySlot;
             selection.selected = true;
             selection.item = {amount, item.id, item.favorite};
 
@@ -177,49 +163,38 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
          playSound("click");
          changed = true;
       }
-
-      if (shouldResetClick) {
-         resetMousePressed(MOUSE_BUTTON_LEFT);
-      }
    }
 
    // Update crafting
    Rectangle craftingGrid = mapRatioToArea(R4(CRAFTING_GRID_POSITION, CRAFTING_GRID_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
-   for (int i = 0; i < CRAFTING_SLOTS; ++i) {
-      Vector2 size = physicalSlotSize - physicalSlotSize * (std::abs(i - 2) * CRAFTING_SLOT_SCALE_DECAY);
-      if (!CheckCollisionPointRec(mousePos, R4(gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 0, i) - size / 2.0f, size))) {
-         continue;
-      }
+   Vector2 craftingCell = getGridCell(craftingGrid, 1, CRAFTING_SLOTS, mousePos);
+   int craftingSlot = craftingCell.y;
+   int craftingSelected = craftingSlot + selectedRecipe - 2;
 
-      int r = i + selectedRecipe - 2;
-      if (r < 0 || r >= (int)displayRecipes.size()) {
-         continue;
-      }
-
+   if (craftingCell != GRID_CELL_INVALID && craftingSelected >= 0 && craftingSelected < (int)displayRecipes.size()) {
       setMouseOnUI(true);
       bool mousePressed = isMousePressedUI(MOUSE_BUTTON_LEFT);
       bool rightPressed = isMousePressedUI(MOUSE_BUTTON_RIGHT);
-      bool isSelected = (i == 2);
+      bool isSelected = (craftingSlot == 2);
       mouseInValidPosition = isSelected;
 
       // Switch to the frame if it isn't the selected one
       if (mousePressed && !isSelected) {
-         selectedRecipe += (i - 2);
+         selectedRecipe += (craftingSlot - 2);
          lastRecipe = displayRecipes[selectedRecipe].recipe;
          playSound("hover");
       }
-
       // Craft if it is the selected frame
       else if ((mousePressed || rightPressed || mouseDown) && isSelected) {
-         int craftAmount = (rightPressed || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ? SHIFT_CRAFT_AMOUNT : 1);
+         int craftAmount = (rightPressed || IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ? RIGHT_CRAFT_AMOUNT : 1);
          Item item = attemptToCraft(nearStations, displayRecipes[selectedRecipe].recipe, craftAmount);
 
-         if (!selection.selected && !IsKeyDown(KEY_LEFT_SHIFT)) {
+         if (!selection.selected && !areModifiersDown(MODIFIER_SHIFT)) {
             selection.selected = true;
             selection.item = item;
             selection.lastSelection = -1;
          }
-         else if (selection.selected && item.id == selection.item.id && !IsKeyDown(KEY_LEFT_SHIFT)) {
+         else if (selection.selected && item.id == selection.item.id && !areModifiersDown(MODIFIER_SHIFT)) {
             if (addItemCount(selection.item, item) > 0) {
                placeItemOrDrop(item);
             }
@@ -230,20 +205,15 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
          playSound("click");
          changed = true;
       }
-
-      // Mouse wasn't pressed
-      else {
-         resetMousePressed(MOUSE_BUTTON_LEFT);
-         resetMousePressed(MOUSE_BUTTON_RIGHT);
-      }
    }
 
    // Update item menu
-   size_t itemCount = (creativeMenuOpen ? Items.count - 1 : displayRecipes.size());
-   Vector2 iconStart = gridPosition(grid, columns, rows, 1, INVENTORY_HEIGHT);
-   Vector2 iconSize = getGridCellSize(grid, columns, rows) * ICON_SCALE;
+   Vector2 iconStart = gridPosition(grid, INVENTORY_WIDTH, INVENTORY_HEIGHT + 1, 1, INVENTORY_HEIGHT);
+   Vector2 iconSize = getGridCellSize(grid, INVENTORY_WIDTH, INVENTORY_HEIGHT + 1) * ICON_SCALE;
    Vector2 iconPadding = V2(iconSize.x * ICON_PADDING, 0.0f);
+   int itemCount = (creativeMenuOpen ? Items.count - 1 : displayRecipes.size());
 
+   // Recipe button
    if (open && !displayRecipes.empty() && CheckCollisionPointRec(mousePos, R4(iconStart - iconSize * 0.5f, iconSize))) {
       setMouseOnUI(true);
       if (isMousePressedUI(MOUSE_BUTTON_LEFT)) {
@@ -253,6 +223,7 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       }
    }
 
+   // Creative menu button
    if (open && isCreativeEnabled && CheckCollisionPointRec(mousePos, R4((iconStart + iconPadding) - iconSize * 0.5f, iconSize))) {
       setMouseOnUI(true);
       if (isMousePressedUI(MOUSE_BUTTON_LEFT)) {
@@ -266,25 +237,26 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       playSound("click");
       creativeMenuOpen = !creativeMenuOpen;
       craftingMenuOpen = false;
-      open = true;
+      if (!open) {
+         open = creativeMenuOpen = true;
+      }
    }
 
+   // Item menu
    if (open && itemCount > 0 && (creativeMenuOpen || craftingMenuOpen)) {
       Rectangle itemGrid = mapRatioToArea(R4(ITEM_GRID_POSITION, ITEM_GRID_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
-      Vector2 gridSize = getGridCellSize(itemGrid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT);
+      Vector2 itemCell = getGridCell(itemGrid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT, mousePos);
+      int itemSlot = itemCell.y * ITEM_MENU_WIDTH + itemCell.x;
 
-      for (size_t i = 0; i < itemCount; ++i) {
-         if (!CheckCollisionPointRec(mousePos, R4(gridPosition(itemGrid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT, i % ITEM_MENU_WIDTH, i / ITEM_MENU_WIDTH) - gridSize / 2.0f, gridSize))) {
-            continue;
-         }
-
+      if (itemCell != GRID_CELL_INVALID && itemSlot < itemCount) {
          setMouseOnUI(true);
          if (creativeMenuOpen && (isMousePressedUI(MOUSE_BUTTON_LEFT) || isMousePressedUI(MOUSE_BUTTON_RIGHT))) {
+            playSound("click");
             bool right = IsMouseButtonPressed(MOUSE_BUTTON_RIGHT);
-            itemid_t item = i + 1;
+            itemid_t item = itemSlot + 1;
             int count = (right ? 1 : Items.get(item).stackSize);
 
-            if (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT)) {
+            if (areModifiersDown(MODIFIER_SHIFT)) {
                Item givenItem {count, item};
                placeItemOrDrop(givenItem);
             }
@@ -298,12 +270,12 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
             }
          }
          else if (craftingMenuOpen && isMousePressedUI(MOUSE_BUTTON_LEFT)) {
-            selectedRecipe = i;
-            lastRecipe = displayRecipes[i].recipe;
+            playSound("click");
+            selectedRecipe = itemSlot;
+            lastRecipe = displayRecipes[itemSlot].recipe;
             craftLock = true;
             craftingMenuOpen = false;
          }
-         break;
       }
    }
 
@@ -316,14 +288,11 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
       playSound("click");
       creativeMenuOpen = craftingMenuOpen = false;
    }
-   else if (selection.selected && open && isMousePressedOutsideUI(MOUSE_BUTTON_LEFT)) {
+   else if (selection.selected && !selection.item.favorite && open && isMousePressedOutsideUI(MOUSE_BUTTON_LEFT)) {
       playSound("click");
-
-      if (!selection.item.favorite) {
-         dropItem(selection.item);
-         selection = {};
-         changed = true;
-      }
+      dropItem(selection.item);
+      selection = {};
+      changed = true;
    }
 
    if (((changed || nearStations != lastNearStations) && open) || (!wasOpen && open)) {

@@ -10,7 +10,6 @@
 - backgrounds
 - remove fixed update from state
 - end and home to inputs
-- check the inventory slot based on the grid instead of loop through every single slot
 
 ### Furniture
 - Add furniture with chest logic.
