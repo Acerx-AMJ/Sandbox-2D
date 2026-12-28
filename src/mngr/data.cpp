@@ -173,7 +173,7 @@ inline static bool readRecipeInputs(std::vector<RecipeInput> &inputs, std::unord
 
       itemid_t id = Items.getID(input[0]);
       if (!usedItems.insert(id).second) {
-         log(WARNING, "[%s]: Invalid input, do not define the same item '%s' multiple times.", header.name.c_str(), input[0].c_str());
+         log(WARNING, "[%s]: Invalid input, do not define the same item '%s' multiple times.\n", header.name.c_str(), input[0].c_str());
          continue;
       }
 
@@ -186,6 +186,22 @@ inline static bool readRecipeInputs(std::vector<RecipeInput> &inputs, std::unord
          MaterialCount += 1; // For first appears only
       }
       Items.get(id).isMaterial = true; // Item is material
+   }
+   return true;
+}
+
+inline static bool readSeedMix(ItemData &data, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
+   data.seedMixStart = SeedMixSaplings.size();
+
+   std::vector<std::string> values = clean(split(value, ','));
+   for (const std::string &value: values) {
+      if (!Furnit.isNameValid(value) || Furnit.get(Furnit.getID(value)).type != FurnitureType::sapling) {
+         log(WARNING, "[%s]: '%s': '%s' is not a valid sapling.\n", header.name.c_str(), field.c_str(), value.c_str());
+         continue;
+      }
+      SeedMixSaplings.push_back(Furnit.getID(value));
+      data.seedMixCount += 1;
    }
    return true;
 }
@@ -335,6 +351,10 @@ void loadItemData(const std::vector<Header> &headers) {
             || readEnum(data.tool.type, ToolTypes, value, field, header, "tool_type")
             || readInt(data.tool.power, value, field, header, "tool_power")
             || readFloat(data.tool.breakMultiplier, value, field, header, "tool_break_multiplier")
+            || readID(data.giveOnUse, Items, value, field, header, "give_on_use")
+            || readInt(data.giveOnUseCount, value, field, header, "give_on_use_count")
+            || readBool(data.infiniteUses, value, field, header, "infinite_uses")
+            || readSeedMix(data, value, field, header, "seed_mix_saplings")
             || invalidField(header, field);
       }
       if (data.tool.type != ToolType::none) data.action = ItemActionType::tool;

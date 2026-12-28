@@ -1,7 +1,12 @@
 # lines starting with '#' are ignored. white space is trimmed automatically
 # [ITEM_NAME]
 # texture=TEXTURE_NAME # name of texture (assets/sprites/blocks/dirt.png -> dirt) or empty for none. defaults to item name
-# action=ACTION # action on item use: none, place_block, place_wall, place_furniture, place_liquid
+# action=ACTION # action on item use: none/place_block/place_wall/place_furniture/place_liquid/seed_mix/bucket
+# give_on_use=ITEM # item to give on use
+# give_on_use_count=NUMBER # the amount of item to give on use
+# infinite_uses=BOOLEAN # should the item never run out (tools don't need this!)
+# seed_mix_saplings=FURNITURE,... # the saplings that the seed mix can place down
+
 # block=BLOCK_NAME # block to place
 # wall=BLOCK_NAME # wall to place
 # furniture=FURNITURE_NAME # furniture to place
@@ -198,17 +203,6 @@ action=none
 [mythril_bar]
 action=none
 
-[sapling]
-action=place_furniture
-furniture=sapling
-texture=sapling_item
-action_size_multiplier=2
-
-[cactus_seed]
-action=place_furniture
-furniture=cactus_seed
-texture=cactus_seed_item
-
 [table]
 action=place_furniture
 furniture=table
@@ -263,24 +257,6 @@ block=jungle_planks
 action=place_wall
 wall=jungle_planks
 texture=jungle_planks
-
-[palm_sapling]
-action=place_furniture
-furniture=palm_sapling
-texture=palm_sapling_item
-action_size_multiplier=2
-
-[pine_sapling]
-action=place_furniture
-furniture=pine_sapling
-texture=pine_sapling_item
-action_size_multiplier=2
-
-[jungle_sapling]
-action=place_furniture
-furniture=jungle_sapling
-texture=jungle_sapling_item
-action_size_multiplier=2
 
 [wooden_pickaxe]
 texture=wooden_pickaxe
@@ -407,11 +383,6 @@ action=none
 texture=handle
 action_size_multiplier=1.4
 
-[ice_cactus_seed]
-action=place_furniture
-furniture=ice_cactus_seed
-texture=ice_cactus_seed_item
-
 [ice_cactus_block]
 action=place_block
 block=ice_cactus_block
@@ -451,7 +422,6 @@ furniture=anvil
 action_size_multiplier=2
 
 [sandex]
-texture=sandex
 tool_type=pickaxe
 tool_power=999999
 tool_break_multiplier=1000
@@ -459,7 +429,6 @@ stack_size=1
 action_size_multiplier=3
 
 [boxe]
-texture=boxe
 tool_type=axe
 tool_power=999999
 tool_break_multiplier=1000
@@ -467,9 +436,16 @@ stack_size=1
 action_size_multiplier=3
 
 [toodee]
-texture=toodee
 tool_type=hammer
 tool_power=999999
 tool_break_multiplier=1000
 stack_size=1
 action_size_multiplier=3
+
+[tree_seed_mix]
+action=seed_mix
+seed_mix_saplings=sapling,palm_sapling,pine_sapling,jungle_sapling
+
+[cactus_seed_mix]
+action=seed_mix
+seed_mix_saplings=cactus_seed,ice_cactus_seed

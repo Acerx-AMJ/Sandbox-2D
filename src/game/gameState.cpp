@@ -9,6 +9,18 @@
 #include "SRU/render.hpp"
 #include "SRU/util.hpp"
 
+// Some lone helper
+
+static void findMatchingSaplings(std::vector<furnitureid_t> &matches, const Map &map, const ItemData &data, int x, int y) {
+   blockid_t soil = map.getRootBlockId(x, y + 1);
+   matches.clear();
+   for (int i = data.seedMixStart; i < data.seedMixStart + data.seedMixCount; ++i) {
+      if (isSaplingSoilCompatible(soil, SeedMixSaplings[i])) {
+         matches.push_back(SeedMixSaplings[i]);
+      }
+   }
+}
+
 // Constructors
 
 GameState::GameState(const std::string &worldName) {
@@ -188,6 +200,19 @@ void GameState::updatePlaying() {
          inventory.useSelectedItem();
          player.placeBlock();
       }
+      else if (data.action == ItemActionType::seedMix) {
+         findMatchingSaplings(matchingSaplings, map, data, mouseX, mouseY);
+         if (!matchingSaplings.empty()) {
+            furnitureid_t chosen = randomElement(matchingSaplings);
+            Furniture furniture = getFurniture(mouseX, mouseY, map, chosen, player.flipX);
+
+            if (furniture.id != 0) {
+               map.addFurniture(furniture);
+               inventory.useSelectedItem();
+               player.placeBlock();
+            }
+         }
+      }
    }
    else if (actionPossible && isMouseDownOutsideUI(MOUSE_BUTTON_LEFT)) {
       const ItemData &item = (inventory.anyItemSelected() ? inventory.getSelectedItem() : ItemData{});
@@ -336,17 +361,26 @@ void GameState::render() {
          Color tint = (map.isNotSolid(mouseX, mouseY) && map.blockNear(mouseX, mouseY) ? WALL_TINT : MAROON);
          drawTexture(Blocks.get(data.wall).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, FURNITURE_PREVIEW_ALPHA));
       }
-      else if (data.action == ItemActionType::placeFurniture) {
-         blockid_t below = (map.isPositionValid(mouseX, mouseY + furniturePreview.height) ? map.getBlock(mouseX, mouseY + furniturePreview.height).id : 0);
-         if (lastFurnitureId != furniturePreview.id || oldBlockBelowPreview != below || flippedPreviewX != player.flipX) {
-            furniturePreview = getFurniture(mouseX, mouseY, map, data.furniture, player.flipX, true);
+      else if (data.action == ItemActionType::placeFurniture || data.action == ItemActionType::seedMix) {
+         furnitureid_t id = data.furniture;
+         if (data.action == ItemActionType::seedMix && data.seedMixCount > 0) {
+            findMatchingSaplings(matchingSaplings, map, data, mouseX, mouseY);
+            id = (matchingSaplings.empty() ? SeedMixSaplings[data.seedMixStart] : matchingSaplings.front());
+         }
+
+         int belowY = mouseY + previewOffsetY + furniturePreview.height;
+         blockid_t below = (map.isPositionValid(mouseX, belowY) ? map.getBlock(mouseX, belowY).id : 0);
+
+         if (furniturePreview.id != id || oldBlockBelowPreview != below || flippedPreviewX != player.flipX) {
+            furniturePreview = getFurniture(mouseX, mouseY, map, id, player.flipX, true);
+            previewOffsetX = furniturePreview.x - mouseX;
+            previewOffsetY = furniturePreview.y - mouseY;
          }
          flippedPreviewX = player.flipX;
-         lastFurnitureId = data.furniture;
          oldBlockBelowPreview = below;
 
-         furniturePreview.x = mouseX;
-         furniturePreview.y = mouseY;
+         furniturePreview.x = mouseX + previewOffsetX;
+         furniturePreview.y = mouseY + previewOffsetY;
          furniturePreview.preview(map);
       }
       else if (data.action == ItemActionType::placeLiquid) {

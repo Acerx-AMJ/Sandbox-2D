@@ -365,7 +365,7 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
    } break;
    case FurnitureType::sapling: {
       Furniture sapling;
-      sapling.init(id, x, y, data.furnitureSize.x, data.furnitureSize.y);
+      sapling.init(id, x - (data.furnitureSize.x - 1), y - (data.furnitureSize.y - 1), data.furnitureSize.x, data.furnitureSize.y);
       if (sapling.isSuitableForPlant(map, data, previewing) && sapling.setPlant(map, data, previewing)) {
          sapling.fvalue1 = randomFloat(data.saplingGrowSpeedMin, data.saplingGrowSpeedMax);
          return sapling;

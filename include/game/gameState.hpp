@@ -67,13 +67,15 @@ struct GameState: public State {
    Inventory inventory;
    Button continueButton, menuButton, pauseButton;
 
+   std::vector<furnitureid_t> matchingSaplings;
    std::vector<DroppedItem> droppedItems;
    std::string worldName;
    Phase phase = Phase::playing;
 
    Furniture furniturePreview;
-   furnitureid_t lastFurnitureId = 0;
    blockid_t oldBlockBelowPreview = 0;
+   int previewOffsetX = 0;
+   int previewOffsetY = 0;
    bool flippedPreviewX = false;
 
    float deathTimer = 0.0f;

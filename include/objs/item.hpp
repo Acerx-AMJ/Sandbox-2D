@@ -11,7 +11,9 @@ enum class ItemActionType: unsigned char {
    placeWall,
    placeFurniture,
    placeLiquid,
-   tool
+   tool,
+   seedMix,
+   bucket,
 };
 
 enum class ToolType: unsigned char {
@@ -45,16 +47,21 @@ struct ToolData {
 };
 
 struct ItemData {
-   ToolData tool {.breakMultiplier = 1.0f};
    Texture texture {0};
+   ToolData tool {.breakMultiplier = 1.0f};
+   ItemActionType action = ItemActionType::none;
+   float actionSizeMultiplier = 1.0f;
    blockid_t block = 0;
    blockid_t wall = 0;
    furnitureid_t furniture = 0;
    liquidid_t liquid = 0;
-   ItemActionType action = ItemActionType::none;
-   bool isMaterial = false;
    int stackSize = 9999;
-   float actionSizeMultiplier = 1.0f;
+   bool isMaterial = false;
+   bool infiniteUses = false;
+   itemid_t giveOnUse = 0;
+   int giveOnUseCount = 1;
+   int seedMixStart = 0;
+   int seedMixCount = 0;
 };
 
 struct Item {
@@ -141,4 +148,5 @@ struct DisplayRecipe {
 extern Registry<ItemData, itemid_t> Items;
 extern Registry<DropTable, droptableid_t> DropTables;
 extern Registry<RecipeData, recipeid_t> Recipes;
+extern std::vector<furnitureid_t> SeedMixSaplings;
 extern size_t MaterialCount;

@@ -3,13 +3,15 @@
 - implement block replacing
 - fix bug where a block in front of wall does not allow use of hammer and so on
 - update color palette to epik216
-- validate data where min & max and stuff
+- validate data where min & max and stuff and fix old errors there
 - add buckets and make it so block placing animations plays as fast as the action speed
 
 ### Later
 - backgrounds
 - remove fixed update from state
 - end and home to inputs
+- make dead torches and furniture drop itself
+- crafting variants
 
 ### Furniture
 - Add furniture with chest logic.

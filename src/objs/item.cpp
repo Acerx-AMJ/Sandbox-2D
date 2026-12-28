@@ -16,7 +16,8 @@ constexpr static Vector2 DROPPED_ITEM_SIZE = {0.8f, 0.8f};
 // do not add 'tool' to this map. That is an automatically assigned action
 const std::unordered_map<std::string, ItemActionType> ItemActionTypes {{
    {"none", ItemActionType::none}, {"place_block", ItemActionType::placeBlock}, {"place_wall", ItemActionType::placeWall},
-   {"place_furniture", ItemActionType::placeFurniture}, {"place_liquid", ItemActionType::placeLiquid}
+   {"place_furniture", ItemActionType::placeFurniture}, {"place_liquid", ItemActionType::placeLiquid},
+   {"seed_mix", ItemActionType::seedMix}, {"bucket", ItemActionType::bucket}
 }};
 
 const std::unordered_map<std::string, ToolType> ToolTypes {{
@@ -34,6 +35,7 @@ const std::unordered_map<std::string, CraftingStationType> CraftingStationTypes 
 Registry<ItemData, itemid_t> Items;
 Registry<DropTable, droptableid_t> DropTables;
 Registry<RecipeData, recipeid_t> Recipes;
+std::vector<furnitureid_t> SeedMixSaplings;
 size_t MaterialCount = 0;
 
 // Get item size

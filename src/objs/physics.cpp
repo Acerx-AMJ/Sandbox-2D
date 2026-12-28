@@ -219,7 +219,7 @@ void PhysicsHandler::updateTorchPhysics(Map &map, int x, int y) {
       map.deleteBlockWithoutDeletingLiquids(x, y);
       return;
    }
-   bool downEmpty = map.isNotSolid(x, y + 1);
+   bool downEmpty = (!map.isStable(x, y + 1) && !map.is(x, y + 1, BlockType::platform));
 
    if (downEmpty && map.isStable(x - 1, y)) {
       block.value2 = 2;

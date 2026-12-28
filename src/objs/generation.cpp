@@ -262,7 +262,7 @@ void MapGenerator::generateTrees() {
    
       if (sapling || isTreeSoil(soilId)) {
          furnitureid_t id = randomElement(sapling ? getSaplingsFromSoil(soilId) : getTreesFromSoil(soilId));
-         generateFurniture(x, y - sapling * (Furnit.get(id).furnitureSize.y - 1), map, id, false);
+         generateFurniture(x, y, map, id, false);
       }
       counter = 0;
       counterThreshold = randomInt(1, 4);
