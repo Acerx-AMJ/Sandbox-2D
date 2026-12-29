@@ -209,7 +209,8 @@ void GameState::updatePlaying() {
             }
          }
       }
-      else if (data.action == ItemActionType::bucket && map.isAnyLiquid(mouseX, mouseY) && map.getLiquidHeight(mouseX, mouseY) >= PLAYER_LIQUID_TRESHOLD) {
+      else if (data.action == ItemActionType::bucket && map.isAnyLiquid(mouseX, mouseY) && map.getLiquidHeight(mouseX, mouseY) == MAX_LIQUID_LAYERS) {
+         // Do not give any room here for liquid height threshold or else people will dupe.
          liquidid_t liquid = map.getLiquidId(mouseX, mouseY);
 
          // Don't feel like creating a whole map just for a single item. So we do this

@@ -2,7 +2,6 @@
 - lightmap, light color, range in liquid config
 - implement block replacing
 - fix bug where a block in front of wall does not allow use of hammer and so on
-- update color palette to epik216
 - validate data where min & max and stuff and fix old errors there
 - make it so block placing animations plays as fast as the action speed
 
@@ -25,13 +24,10 @@
 - Display item's name and description on hover.
 - Add ammo slots.
 
-### Crafting
-- Add search to crafting.
-
 ### Entities
 - Add entities.
 - Add different entity behaviour.
-- Add friendly mobs (like animals).
+- Add friendly mobs (like animals and guide guy).
 - Add zombies and such.
 - Add weapons
 - Add armor
@@ -41,9 +37,6 @@
 - Add keybind settings
 - Add misc. settings
 - Music, sound settings
-
-### Creative
-- add creative menu
 
 ### Other
 - World generation.

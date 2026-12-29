@@ -48,6 +48,15 @@ action=place_wall
 wall=stone
 texture=stone
 
+[rock]
+action=place_block
+block=rock
+
+[rock_wall]
+action=place_wall
+wall=rock
+texture=rock
+
 [sand]
 action=place_block
 block=sand
@@ -88,6 +97,37 @@ action=place_wall
 wall=planks
 texture=planks
 
+[platform]
+action=place_block
+block=platform
+
+[palm_planks]
+action=place_block
+block=palm_planks
+
+[palm_plank_wall]
+action=place_wall
+wall=palm_planks
+texture=palm_planks
+
+[pine_planks]
+action=place_block
+block=pine_planks
+
+[pine_plank_wall]
+action=place_wall
+wall=pine_planks
+texture=pine_planks
+
+[jungle_planks]
+action=place_block
+block=jungle_planks
+
+[jungle_plank_wall]
+action=place_wall
+wall=jungle_planks
+texture=jungle_planks
+
 [stone_bricks]
 action=place_block
 block=stone_bricks
@@ -109,10 +149,6 @@ texture=tiles
 [obsidian]
 action=place_block
 block=obsidian
-
-[platform]
-action=place_block
-block=platform
 
 [snow]
 action=place_block
@@ -166,6 +202,15 @@ action=place_wall
 wall=cactus_block
 texture=cactus_block
 
+[ice_cactus_block]
+action=place_block
+block=ice_cactus_block
+
+[ice_cactus_wall]
+action=place_wall
+wall=ice_cactus_block
+texture=ice_cactus_block
+
 [coal_ore]
 action=place_block
 block=coal_ore
@@ -203,21 +248,16 @@ action=none
 [mythril_bar]
 action=none
 
-[table]
-action=place_furniture
-furniture=table
-action_size_multiplier=3
+[tree_seed_mix]
+action=seed_mix
+seed_mix_saplings=sapling,sapling_cyan,sapling_yellow,sapling_pink,palm_sapling,pine_sapling,jungle_sapling
 
-[chair]
-action=place_furniture
-furniture=chair
-action_size_multiplier=2
+[cactus_seed_mix]
+action=seed_mix
+seed_mix_saplings=cactus_seed,ice_cactus_seed
 
-[door]
-action=place_furniture
-furniture=door
-texture=door_item
-action_size_multiplier=3
+[bucket]
+action=bucket
 
 [water_bucket]
 action=place_liquid
@@ -234,32 +274,10 @@ action=place_liquid
 liquid=honey
 give_on_use=bucket
 
-[palm_planks]
-action=place_block
-block=palm_planks
-
-[palm_plank_wall]
-action=place_wall
-wall=palm_planks
-texture=palm_planks
-
-[pine_planks]
-action=place_block
-block=pine_planks
-
-[pine_plank_wall]
-action=place_wall
-wall=pine_planks
-texture=pine_planks
-
-[jungle_planks]
-action=place_block
-block=jungle_planks
-
-[jungle_plank_wall]
-action=place_wall
-wall=jungle_planks
-texture=jungle_planks
+[handle]
+action=none
+texture=handle
+action_size_multiplier=1.4
 
 [wooden_pickaxe]
 texture=wooden_pickaxe
@@ -301,6 +319,13 @@ tool_break_multiplier=2.8
 stack_size=1
 action_size_multiplier=2.0
 
+[sandex]
+tool_type=pickaxe
+tool_power=999999
+tool_break_multiplier=1000
+stack_size=1
+action_size_multiplier=3
+
 [wooden_axe]
 texture=wooden_axe
 tool_type=axe
@@ -340,6 +365,13 @@ tool_power=4
 tool_break_multiplier=2.8
 stack_size=1
 action_size_multiplier=2.0
+
+[boxe]
+tool_type=axe
+tool_power=999999
+tool_break_multiplier=1000
+stack_size=1
+action_size_multiplier=3
 
 [wooden_hammer]
 texture=wooden_hammer
@@ -381,28 +413,28 @@ tool_break_multiplier=2.8
 stack_size=1
 action_size_multiplier=2.0
 
-[handle]
-action=none
-texture=handle
-action_size_multiplier=1.4
+[toodee]
+tool_type=hammer
+tool_power=999999
+tool_break_multiplier=1000
+stack_size=1
+action_size_multiplier=3
 
-[ice_cactus_block]
-action=place_block
-block=ice_cactus_block
+[table]
+action=place_furniture
+furniture=table
+action_size_multiplier=3
 
-[ice_cactus_wall]
-action=place_wall
-wall=ice_cactus_block
-texture=ice_cactus_block
+[chair]
+action=place_furniture
+furniture=chair
+action_size_multiplier=2
 
-[rock]
-action=place_block
-block=rock
-
-[rock_wall]
-action=place_wall
-wall=rock
-texture=rock
+[door]
+action=place_furniture
+furniture=door
+texture=door_item
+action_size_multiplier=3
 
 [workbench]
 action=place_furniture
@@ -423,35 +455,3 @@ action_size_multiplier=3
 action=place_furniture
 furniture=anvil
 action_size_multiplier=2
-
-[sandex]
-tool_type=pickaxe
-tool_power=999999
-tool_break_multiplier=1000
-stack_size=1
-action_size_multiplier=3
-
-[boxe]
-tool_type=axe
-tool_power=999999
-tool_break_multiplier=1000
-stack_size=1
-action_size_multiplier=3
-
-[toodee]
-tool_type=hammer
-tool_power=999999
-tool_break_multiplier=1000
-stack_size=1
-action_size_multiplier=3
-
-[tree_seed_mix]
-action=seed_mix
-seed_mix_saplings=sapling,palm_sapling,pine_sapling,jungle_sapling
-
-[cactus_seed_mix]
-action=seed_mix
-seed_mix_saplings=cactus_seed,ice_cactus_seed
-
-[bucket]
-action=bucket

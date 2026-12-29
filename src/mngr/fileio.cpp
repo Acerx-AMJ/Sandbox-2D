@@ -5,7 +5,7 @@
 #include <fstream>
 
 // Please increment after any breaking changes to warn players about corrupted worlds
-constexpr static int FILE_VERSION = 13;
+constexpr static int FILE_VERSION = 14;
 
 // Save and load functions must follow the same data arrangement. save here takes in optional arguments since world generator
 // does not have them
