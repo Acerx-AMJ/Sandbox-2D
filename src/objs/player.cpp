@@ -13,8 +13,8 @@
 // Constants
 
 constexpr static Vector2 PLAYER_SIZE = {1.8f, 2.7f};
-constexpr static float PLAYER_FRAME_SIZE_X = 16;
-constexpr static float PLAYER_FRAME_SIZE_Y = 24;
+constexpr static float PLAYER_FRAME_SIZE_X = 32;
+constexpr static float PLAYER_FRAME_SIZE_Y = 48;
 
 constexpr static float PLAYER_SPEED = 0.364f;
 constexpr static float FLY_SPEED = 0.6f;
@@ -400,19 +400,19 @@ void Player::updateAnimation() {
    }
 
    walkTimer += Clamp(abs(velocity.x) / PLAYER_SPEED, 0.1f, 1.5f) * FIXED_UPDATE_DT;
-   if (walkTimer >= .04f) {
+   if (walkTimer >= 0.08f) {
+      walkTimer -= 0.08f;
+
       int lastFrameX = frameX;
-      frameX = (frameX + 1) % 13;
+      frameX = (frameX + 1) % 10;
 
       if (frameX < 2) {
          frameX = 2;
       }
 
-      if (frameX != lastFrameX && (frameX == 4 || frameX == 11)) {
+      if (frameX != lastFrameX && (frameX == 4 || frameX == 8)) {
          playSound("footstep", randomFloat(0.8f, 1.2f), 0.7f);
       }
-
-      walkTimer -= .04f;
    }
 }
 
@@ -466,7 +466,7 @@ void Player::render(float accumulator) const {
 
    // render the player
    drawTexture(texture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {frameX * PLAYER_FRAME_SIZE_X, 0.f, flippedFrameX, PLAYER_FRAME_SIZE_Y});
-   drawTexture(texture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {PLAYER_FRAME_SIZE_X * (breakingBlock || placedBlockAnimation ? 16 + breakAnimation : frameX), PLAYER_FRAME_SIZE_Y, flippedFrameX, PLAYER_FRAME_SIZE_Y});
+   drawTexture(texture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {PLAYER_FRAME_SIZE_X * (breakingBlock || placedBlockAnimation ? 10 + breakAnimation : frameX), PLAYER_FRAME_SIZE_Y, flippedFrameX, PLAYER_FRAME_SIZE_Y});
 
    // offset X, offset Y, rotation
    constexpr static Vector3 toolData[] = {

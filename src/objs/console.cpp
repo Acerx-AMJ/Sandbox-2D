@@ -1,9 +1,9 @@
 #include "game/gameState.hpp"
 #include "objs/console.hpp"
+#include "mngr/data.hpp"
 #include "objs/inventory.hpp"
 #include "objs/parallax.hpp"
 #include "objs/player.hpp"
-#include "SRU/assets.hpp"
 #include "SRU/file.hpp"
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
@@ -80,7 +80,7 @@ static bool c_help(Console &console, std::vector<std::string> &args, GameState&)
    console.output("UP - previous command from history.");
    console.output("DOWN - next command from history.");
    console.output("ENTER - run command.");
-   console.output("ESC/CTRL+TAB - close.");
+   console.output("ESC/GRAVE - close.");
    console.output("Operators:", GRAY);
    console.output("& - execute next command only if the last was successful.");
    console.output("| - execute next command only if the last failed.");
@@ -464,11 +464,10 @@ static const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::
 // Init
 
 void Console::init(GameState &state) {
-   font = getFont("andy");
    input.wrapinput = false;
    input.cursor = true;
    input.textOrigin = CENTER_RIGHT;
-   input.init(font, {0}, TOP_LEFT, MAX_CONSOLE_CHARS, "'help' for a list of commands.");
+   input.init({0}, TOP_LEFT, MAX_CONSOLE_CHARS, "'help' for a list of commands.");
    updateResponsiveness();
 
    vars = {
@@ -493,7 +492,7 @@ void Console::init(GameState &state) {
 
 void Console::output(const std::string &string, Color color) {
    size_t last = text.size();
-   divideTextInPlace(text, string, font, input.rect.width - mapRatioToX(0.01f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(CONSOLE_FONT_SIZE));
+   divideTextInPlace(text, string, ChewyFont, input.rect.width - mapRatioToX(0.01f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(CONSOLE_FONT_SIZE));
 
    for (size_t i = last; i < text.size(); ++i) {
       textColors.push_back(color);
@@ -561,7 +560,7 @@ void Console::render() {
    input.render();
 
    for (int i = scrollback; i < scrollback + MAX_LINES && (size_t)i < text.size(); ++i) {
-      drawText(font, {constX, constY + (i - scrollback) * paddingY}, text[i].c_str(), getFontSizeScaled(CONSOLE_FONT_SIZE), TOP_LEFT, textColors[i]);
+      drawText(ChewyFont, {constX, constY + (i - scrollback) * paddingY}, text[i].c_str(), getFontSizeScaled(CONSOLE_FONT_SIZE), TOP_LEFT, textColors[i]);
    }
 }
 

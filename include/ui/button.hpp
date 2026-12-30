@@ -11,13 +11,12 @@ constexpr inline Vector2 BUTTON_PADDING = {BUTTON_SIZE.x + RAW_BUTTON_PADDING.x,
 // Button
 
 struct Button {
-   void init(Font font, Texture texture, Vector2 origin, const std::string &text, const std::string &keybind = "");
+   void init(Texture texture, Vector2 origin, const std::string &text, const std::string &keybind = "");
    void update(float dt);
    void render();
 
    // Members
 
-   Font font;
    Texture2D texture {0};
    Rectangle rect = {0, 0, 0, 0};
    Vector2 origin = {0.5f, 0.5f};

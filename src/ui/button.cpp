@@ -1,4 +1,5 @@
 #include "ui/button.hpp"
+#include "mngr/data.hpp"
 #include "ui/keybindIndicator.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/input.hpp"
@@ -14,8 +15,7 @@ constexpr static Color BUTTON_DISABLED_TINT = {170, 170, 150, 255};
 
 // Button
 
-void Button::init(Font font, Texture texture, Vector2 origin, const std::string &text, const std::string &keybind) {
-   this->font = font;
+void Button::init(Texture texture, Vector2 origin, const std::string &text, const std::string &keybind) {
    this->texture = texture;
    this->origin = origin;
    this->text = text;
@@ -63,6 +63,6 @@ void Button::render() {
    if (texture.id != 0) {
       drawTexture(texture, R4pos(rect), size, origin, tint);
    }
-   drawText(font, R4anchor(rect, origin, CENTER), text.c_str(), getFontSizeScaled(35.0f * scale), CENTER, tint);
-   drawKeybindIndicator(font, keybind, R4anchor(rect, origin, TOP_RIGHT), tint);
+   drawText(ChewyFont, R4anchor(rect, origin, CENTER), text.c_str(), getFontSizeScaled(35.0f * scale), CENTER, tint);
+   drawKeybindIndicator(keybind, R4anchor(rect, origin, TOP_RIGHT), tint);
 }

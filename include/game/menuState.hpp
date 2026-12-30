@@ -65,6 +65,8 @@ struct MenuState: public State {
 
    // Members
 
+   Texture longButtonTexture, longSelectedButtonTexture, buttonTexture, searchBarTexture,
+           barTexture, titleTexture, starTexture, scrollframeTexture, scrollbarTexture;
    Button playButton, optionsButton, quitButton, backButton, renameButton, deleteButton,
           favoriteButton, playWorldButton, newButton, backButtonCreation, createButtonCreation,
           backButtonRenaming, renameButtonRenaming, *selectedButton = nullptr; 
@@ -98,10 +100,4 @@ struct MenuState: public State {
    float upKeyDelayTimer = 0.0f;
    float downKeyDelayTimer = 0.0f;
    float generationProgress = 0.0f;
-
-   // Assets
-
-   Font font;
-   Texture longButtonTexture, longSelectedButtonTexture, buttonTexture, searchBarTexture,
-           barTexture, titleTexture, starTexture, scrollframeTexture, scrollbarTexture;
 };

@@ -1,5 +1,6 @@
 #include "game/gameState.hpp"
 #include "game/menuState.hpp"
+#include "mngr/data.hpp"
 #include "mngr/fileio.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
@@ -24,7 +25,6 @@ static void findMatchingSaplings(std::vector<furnitureid_t> &matches, const Map 
 // Constructors
 
 GameState::GameState(const std::string &worldName) {
-   font = getFont("andy");
    buttonTexture = getTexture("button");
    vignetteTexture = getTexture("vignette");
    breakingTexture = getTexture("break_animation");
@@ -46,9 +46,9 @@ GameState::GameState(const std::string &worldName) {
    calculateCameraBounds();
 
    // Init UI
-   continueButton.init(font, buttonTexture, CENTER, "Continue");
-   menuButton.init(font, buttonTexture, CENTER, "Save & Quit");
-   pauseButton.init(font, {0}, CENTER, "Pause");
+   continueButton.init(buttonTexture, CENTER, "Continue");
+   menuButton.init(buttonTexture, CENTER, "Save & Quit");
+   pauseButton.init({0}, CENTER, "Pause");
    console.init(*this);
    updateResponsiveness();
 }
@@ -186,28 +186,19 @@ void GameState::updatePlaying() {
          map.setWall(mouseX, mouseY, data.wall);
          inventory.useSelectedItem();
       }
-      else if (data.action == ItemActionType::placeFurniture) {
-         Furniture furniture = getFurniture(mouseX, mouseY, map, data.furniture, player.flipX);
+      else if (data.action == ItemActionType::placeFurniture || data.action == ItemActionType::seedMix) {
+         furnitureid_t id = (data.action == ItemActionType::seedMix ? seedMixPick : data.furniture);
+         Furniture furniture = getFurniture(mouseX, mouseY, map, id, player.flipX);
+
          if (furniture.id != 0) {
             map.addFurniture(furniture);
             inventory.useSelectedItem();
+            seedMixPick = 0;
          }
       }
       else if (data.action == ItemActionType::placeLiquid && (map.getBlock(mouseX, mouseY).tile != TileType::root || map.isEmpty(mouseX, mouseY))) {
          map.setLiquid(mouseX, mouseY, data.liquid, MAX_LIQUID_LAYERS);
          inventory.useSelectedItem();
-      }
-      else if (data.action == ItemActionType::seedMix) {
-         findMatchingSaplings(matchingSaplings, map, data, mouseX, mouseY);
-         if (!matchingSaplings.empty()) {
-            furnitureid_t chosen = randomElement(matchingSaplings);
-            Furniture furniture = getFurniture(mouseX, mouseY, map, chosen, player.flipX);
-
-            if (furniture.id != 0) {
-               map.addFurniture(furniture);
-               inventory.useSelectedItem();
-            }
-         }
       }
       else if (data.action == ItemActionType::bucket && map.isAnyLiquid(mouseX, mouseY) && map.getLiquidHeight(mouseX, mouseY) == MAX_LIQUID_LAYERS) {
          // Do not give any room here for liquid height threshold or else people will dupe.
@@ -348,8 +339,8 @@ void GameState::render() {
    if (phase == Phase::died) {
       EndMode2D();
       drawTexture(vignetteTexture, getWindowArea(), TOP_LEFT);
-      drawTextResponsive(font, V2(0.5f, 0.5f - 0.0278f), "YOU'VE DIED!", 120, CENTER, RED);
-      drawTextResponsive(font, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWNING IN %d...", int(timeToRespawn - deathTimer) + 1), 50, CENTER, RED);
+      drawTextResponsive(ChewyFont, V2(0.5f, 0.5f - 0.0278f), "YOU'VE DIED!", 120, CENTER, RED);
+      drawTextResponsive(ChewyFont, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWNING IN %d...", int(timeToRespawn - deathTimer) + 1), 50, CENTER, RED);
       return;
    }
 
@@ -375,7 +366,13 @@ void GameState::render() {
          furnitureid_t id = data.furniture;
          if (data.action == ItemActionType::seedMix && data.seedMixCount > 0) {
             findMatchingSaplings(matchingSaplings, map, data, mouseX, mouseY);
-            id = (matchingSaplings.empty() ? SeedMixSaplings[data.seedMixStart] : matchingSaplings.front());
+            id = SeedMixSaplings[data.seedMixStart];
+            if (!matchingSaplings.empty()) {
+               if (std::find(matchingSaplings.begin(), matchingSaplings.end(), seedMixPick) == matchingSaplings.end()) {
+                  seedMixPick = randomElement(matchingSaplings);
+               }
+               id = seedMixPick;
+            }
          }
 
          int belowY = mouseY + previewOffsetY + furniturePreview.height;
@@ -456,7 +453,7 @@ void GameState::render() {
       }
       EndShaderMode();
       // bit of a grid hack. index out of bounds to get the preffered position. only works because there are no checks there
-      drawText(font, gridPosition(area, heartsPerRow, rows, heartsPerRow / 2, -1, CENTER_LEFT), TextFormat("HP: %d/%d", player.hearts, player.maxHearts), getFontSizeScaled(20));
+      drawText(ChewyFont, gridPosition(area, heartsPerRow, rows, heartsPerRow / 2, -1, CENTER_LEFT), TextFormat("HP: %d/%d", player.hearts, player.maxHearts), getFontSizeScaled(20));
    }
 
    // Render other game UI

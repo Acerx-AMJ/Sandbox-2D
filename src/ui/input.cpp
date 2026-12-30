@@ -4,6 +4,7 @@
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
 #include "SRU/util.hpp"
+#include "mngr/data.hpp"
 #include <algorithm>
 
 // Constants
@@ -34,8 +35,7 @@ static bool consumeBackspace(std::string &text, size_t &cursor) {
 
 // Input
 
-void Input::init(Font font, Texture texture, Vector2 origin, int maxChars, const std::string &fallback) {
-   this->font = font;
+void Input::init(Texture texture, Vector2 origin, int maxChars, const std::string &fallback) {
    this->texture = texture;
    this->origin = origin;
    this->maxChars = maxChars;
@@ -135,7 +135,7 @@ void Input::render() {
    }
 
    if (wrapinput) {
-      wrapInPlace(selected, font, rect.width - mapRatioToWidth(TEXT_WRAP_PADDING, WINDOW_AREA, CUBIC_RATIO), fontsize);
+      wrapInPlace(selected, ChewyFont, rect.width - mapRatioToWidth(TEXT_WRAP_PADDING, WINDOW_AREA, CUBIC_RATIO), fontsize);
    }
 
    if (typing && rendercursor && !text.empty()) {
@@ -157,10 +157,10 @@ void Input::render() {
          find = before.find('\n', lineStart);
       }
 
-      Vector2 textTopleft = R4anchor(rect, origin, textOrigin) - getTextOrigin(font, selected.c_str(), fontsize, textOrigin);
-      float lineWidth = getTextSize(font, before.substr(lineStart).c_str(), fontsize).x;
-      float lineHeight = lineIndex * getTextSize(font, "X", fontsize).y;
+      Vector2 textTopleft = R4anchor(rect, origin, textOrigin) - getTextOrigin(ChewyFont, selected.c_str(), fontsize, textOrigin);
+      float lineWidth = getTextSize(ChewyFont, before.substr(lineStart).c_str(), fontsize).x;
+      float lineHeight = lineIndex * getTextSize(ChewyFont, "X", fontsize).y;
       drawRect(V2(lineWidth, lineHeight) + textTopleft, V2(fontsize * (15.0f / 35.0f), fontsize), TOP_LEFT, Fade(WHITE, 0.75f));
    }
-   drawText(font, R4anchor(rect, origin, textOrigin), selected.c_str(), fontsize, textOrigin, Color{value, value, value, 255});
+   drawText(ChewyFont, R4anchor(rect, origin, textOrigin), selected.c_str(), fontsize, textOrigin, Color{value, value, value, 255});
 }

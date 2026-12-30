@@ -1,5 +1,6 @@
 #include "SRU/util.hpp"
 #include "objs/inventory.hpp"
+#include "mngr/data.hpp"
 #include "objs/map.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/assets.hpp"
@@ -34,7 +35,6 @@ constexpr static int RIGHT_CRAFT_AMOUNT = 5;
 // Constructor
 
 Inventory::Inventory() {
-   font = getFont("andy");
    frame = getTexture("small_frame");
    frameSelected = getTexture("small_frame_selected");
    frameTrash = getTexture("small_frame_trash");
@@ -615,12 +615,12 @@ void Inventory::renderFrame(float fontSize, Vector2 position, Vector2 size, Item
 
    if (item.id != 0 && item.count > 1) {
       Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
-      drawText(font, textPosition, TextFormat("%d", item.count), fontSize);
+      drawText(ChewyFont, textPosition, TextFormat("%d", item.count), fontSize);
    }
 
    if (i < INVENTORY_WIDTH || externalSlot) {
       Vector2 textPosition = position - size / 3.0f;
-      drawText(font, textPosition, (i == TRASH_SLOT ? "BIN" : TextFormat("%d", i + 1)), fontSize);
+      drawText(ChewyFont, textPosition, (i == TRASH_SLOT ? "BIN" : TextFormat("%d", i + 1)), fontSize);
    }
 }
 
@@ -675,19 +675,19 @@ void Inventory::render() {
 
          if (recipeData.count > 1) {
             Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
-            drawText(font, textPosition, TextFormat("%d", recipeData.count), fontSize);
+            drawText(ChewyFont, textPosition, TextFormat("%d", recipeData.count), fontSize);
          }
 
          Vector2 textPosition = {position.x + size.x / 3.0f, position.y - size.y / 3.0f};
-         drawText(font, textPosition, TextFormat("%d", recipeData.count * display.count), fontSize);
+         drawText(ChewyFont, textPosition, TextFormat("%d", recipeData.count * display.count), fontSize);
       }
 
       recipeid_t recipe = displayRecipes[selectedRecipe].recipe;
       const RecipeData &recipeData = Recipes.get(recipe);
       std::string title = (recipeData.count == 1 ? toTitle(Recipes.getName(recipe)) : TextFormat("%s (%d)", toTitle(Recipes.getName(recipe)).c_str(), recipeData.count));
 
-      drawText(font, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 1, 0), TextFormat("%d Recipes", displayCount), fontSize, TOP_LEFT);
-      drawText(font, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 1, 1), title.c_str(), fontSize, TOP_LEFT);
+      drawText(ChewyFont, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 1, 1, TOP_CENTER), TextFormat("%d Recipes", displayCount), fontSize, TOP_LEFT);
+      drawText(ChewyFont, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, 1, 1), title.c_str(), fontSize, TOP_LEFT);
 
       // Crafing required materials
       for (size_t i = 0; i < MAX_CRAFTING_INPUTS && i < recipeData.inputs.size(); ++i) {
@@ -696,11 +696,11 @@ void Inventory::render() {
          Vector2 textPosition = {position.x, position.y + size.y / 3.0f};
          drawTexture(frame, position, size * 0.75f);
          drawTexture(Items.get(input.item).texture, position, getItemSize(input.item, size * ITEM_SCALE * 0.75f), CENTER, getItemColor(input.item));
-         drawText(font, textPosition, TextFormat("%d", input.count), fontSize);
+         drawText(ChewyFont, textPosition, TextFormat("%d", input.count), fontSize);
       }
 
       if (recipeData.inputs.size() > (size_t)MAX_CRAFTING_INPUTS) {
-         drawText(font, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, MAX_CRAFTING_INPUTS, 2, CENTER_RIGHT), TextFormat("And %zu more...", recipeData.inputs.size() - (size_t)MAX_CRAFTING_INPUTS), fontSize, CENTER_LEFT);
+         drawText(ChewyFont, gridPosition(craftingGrid, 1, CRAFTING_SLOTS, MAX_CRAFTING_INPUTS, 2, CENTER_RIGHT), TextFormat("And %zu more...", recipeData.inputs.size() - (size_t)MAX_CRAFTING_INPUTS), fontSize, CENTER_LEFT);
       }
    }
 
@@ -708,7 +708,7 @@ void Inventory::render() {
    size_t itemCount = (creativeMenuOpen ? Items.count - 1 : displayRecipes.size());
    if (open && itemCount > 0 && (creativeMenuOpen || craftingMenuOpen)) {
       Rectangle grid = mapRatioToArea(R4(ITEM_GRID_POSITION, ITEM_GRID_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
-      drawText(font, gridPosition(grid, 1, 25, 0, -1), (creativeMenuOpen ? "CREATIVE" : "CRAFTING"), fontSize);
+      drawText(ChewyFont, gridPosition(grid, 1, 25, 0, -1), (creativeMenuOpen ? "CREATIVE" : "CRAFTING"), fontSize);
 
       for (size_t i = 0; i < itemCount; ++i) {
          itemid_t item = (creativeMenuOpen ? i + 1 : Recipes.get(displayRecipes[i].recipe).result);
@@ -723,7 +723,7 @@ void Inventory::render() {
       drawTexture(Items.get(selection.item.id).texture, GetMousePosition(), getItemSize(selection.item.id, size * ITEM_SCALE), CENTER, getItemColor(selection.item.id));
       if (selection.item.count > 1) {
          Vector2 textPosition = V2(GetMouseX(), GetMouseY() + size.y / 3.0f);
-         drawText(font, textPosition, TextFormat("%d", selection.item.count), fontSize);
+         drawText(ChewyFont, textPosition, TextFormat("%d", selection.item.count), fontSize);
       }
    }
 }

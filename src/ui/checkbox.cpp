@@ -6,8 +6,7 @@
 #include "SRU/render.hpp"
 #include "SRU/util.hpp"
 
-void CheckBox::init(Font font, Vector2 origin, const std::string &keybind) {
-   this->font = font;
+void CheckBox::init(Vector2 origin, const std::string &keybind) {
    this->origin = origin;
    this->keybind = keybind;
    textureOn = getTexture("checkbox_checked");
@@ -27,5 +26,5 @@ void CheckBox::update() {
 
 void CheckBox::render() {
    drawTexture((checked ? textureOn : textureOff), rect, origin);
-   drawKeybindIndicator(font, keybind, R4anchor(rect, origin, TOP_RIGHT));
+   drawKeybindIndicator(keybind, R4anchor(rect, origin, TOP_RIGHT));
 }

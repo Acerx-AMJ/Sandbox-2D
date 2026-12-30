@@ -85,9 +85,6 @@ struct Inventory {
    bool creativeMenuOpen = false;
    bool craftingMenuOpen = false;
 
-   // Assets
-
-   Font font;
    Texture frame, frameSelected, frameTrash, frameFavorite, frameFavoriteSelected,
            craftingMenuIcon, creativeModeIcon;
 };

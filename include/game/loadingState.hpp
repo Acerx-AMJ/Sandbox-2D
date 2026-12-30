@@ -10,7 +10,7 @@ struct LoadingState: public State {
    // Load phases
 
    enum class Phase: unsigned char {
-      fonts, textures, shaders, sounds, music, data, count
+      textures, shaders, sounds, music, data, count
    };
 
    // Functions
@@ -22,10 +22,9 @@ struct LoadingState: public State {
    // Members
 
    std::string splashText;
-   std::string loadingText = "Loading Fonts... ";
-   Font font;
+   std::string loadingText = "Loading Textures... ";
    Texture loadingTexture;
-   Phase loadPhase = Phase::fonts;
+   Phase loadPhase = Phase::textures;
 
    float finalWaitTimer = 0.0f;
    float iconRotation = 0.0f;

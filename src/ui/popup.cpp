@@ -1,3 +1,4 @@
+#include "mngr/data.hpp"
 #include "ui/button.hpp"
 #include "ui/popup.hpp"
 #include "SRU/audio.hpp"
@@ -33,7 +34,6 @@ static Rectangle rect;
 static Button confirmationButton;
 static Button denialButton;
 static Button okayButton;
-static Font font;
 static Texture popupFrameTexture;
 
 // Helper functions
@@ -71,19 +71,18 @@ void fadeIn(float dt) {
 
 void initPopups() {
    Texture texture = getTexture("button");
-   font = getFont("andy");
    popupFrameTexture = getTexture("popup_frame");
 
-   confirmationButton.init(font, texture, CENTER, "YES");
-   denialButton.init(font, texture, CENTER, "NO");
-   okayButton.init(font, texture, CENTER, "OKAY");
+   confirmationButton.init(texture, CENTER, "YES");
+   denialButton.init(texture, CENTER, "NO");
+   okayButton.init(texture, CENTER, "OKAY");
    updatePopupResponsiveness();
 }
 
 // Popup functions
 
 void insertPopup(const std::string &header, const std::string &body, PopupType type) {
-   std::string wrappedBody = wrap(body, getFont("andy"), rect.width - mapRatioToWidth(0.05f, rect, CUBIC_RATIO), getFontSizeScaled(BODY_FONT_SIZE));
+   std::string wrappedBody = wrap(body, ChewyFont, rect.width - mapRatioToWidth(0.05f, rect, CUBIC_RATIO), getFontSizeScaled(BODY_FONT_SIZE));
    popups.emplace_back(header, wrappedBody, type);
 
    if (type == PopupType::error) {
@@ -156,8 +155,8 @@ void renderPopups() {
 
    const Popup &popup = popups.back();
    drawTexture(popupFrameTexture, rect, TOP_LEFT);
-   drawTextResponsive(font, HEADER_POSITION, popup.header.c_str(), HEADER_FONT_SIZE, CENTER, WHITE, rect);
-   drawTextResponsive(font, BODY_POSITION, popup.body.c_str(), BODY_FONT_SIZE, TOP_CENTER, WHITE, rect);
+   drawTextResponsive(ChewyFont, HEADER_POSITION, popup.header.c_str(), HEADER_FONT_SIZE, CENTER, WHITE, rect);
+   drawTextResponsive(ChewyFont, BODY_POSITION, popup.body.c_str(), BODY_FONT_SIZE, TOP_CENTER, WHITE, rect);
 
    if (popup.type == PopupType::confirmation) {
       confirmationButton.render();

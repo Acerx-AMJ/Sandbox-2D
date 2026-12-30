@@ -45,13 +45,11 @@ The executable will be found in `build/sandbox`. If something didn't work as exp
 Simply run the executable after building. Assets folder must be in the same directory in which the executable is ran. CMake does not place assets in the build folder and if you run it from build it will throw an error.
 
 ## Credits
-This game was possible thanks to these people and organizations:
+This game was possible thanks to these people and libraries:
 
 - The code was written and assets were made by Daniel Vishnevsky.
 - Windows builds were made by Joseph Hyde.
 - SFX by DTChords.
-- Thanks to Steve Matteson for creating the "Andy" font!
-- Thanks to Google for creating the "Roboto" font!
 - [Raylib](https://www.raylib.com/), which is used in everything from input and rendering to playing sounds and doing math.
 - [SRU-Lib](https://github.com/Acerx-AMJ/SRU-Library), which is used for utilities for Raylib.
 

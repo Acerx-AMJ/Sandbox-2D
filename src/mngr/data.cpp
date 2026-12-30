@@ -9,6 +9,8 @@
 #include <algorithm>
 #include <unordered_set>
 
+Font ChewyFont;
+
 // Logging
 
 void log(LogLevel level, const char *msg, ...) {
@@ -208,44 +210,6 @@ inline static bool readSeedMix(ItemData &data, const std::string &value, const s
 
 // Data functions
 
-void loadData() {
-   constexpr static const char *BLOCK_CONFIG = "assets/config/blocks.txt",
-                               *LIQUID_CONFIG = "assets/config/liquids.txt",
-                               *FURNITURE_CONFIG = "assets/config/furniture.txt",
-                               *ITEM_CONFIG = "assets/config/items.txt",
-                               *DROP_TABLE_CONFIG = "assets/config/drop_tables.txt",
-                               *RECIPE_CONFIG = "assets/config/recipes.txt";
-
-   log(INFO, "Reading all config files...\n");
-   std::vector<Header> blockHeaders = getHeadersFromConfig(BLOCK_CONFIG);
-   std::vector<Header> liquidHeaders = getHeadersFromConfig(LIQUID_CONFIG);
-   std::vector<Header> furnitureHeaders = getHeadersFromConfig(FURNITURE_CONFIG);
-   std::vector<Header> itemHeaders = getHeadersFromConfig(ITEM_CONFIG);
-   std::vector<Header> dropHeaders = getHeadersFromConfig(DROP_TABLE_CONFIG);
-   std::vector<Header> recipeHeaders = getHeadersFromConfig(RECIPE_CONFIG);
-
-   log(INFO, "Running pre-pass for all files...\n");
-   registerNames(Blocks, blockHeaders, BLOCK_CONFIG);
-   registerNames(Liquids, liquidHeaders, LIQUID_CONFIG);
-   registerNames(Furnit, furnitureHeaders, FURNITURE_CONFIG);
-   registerNames(Items, itemHeaders, ITEM_CONFIG);
-   registerNames(DropTables, dropHeaders, DROP_TABLE_CONFIG);
-   registerNames(Recipes, recipeHeaders, RECIPE_CONFIG);
-
-   log(INFO, "Loading block data from '%s'...\n", BLOCK_CONFIG);
-   loadBlockData(blockHeaders);
-   log(INFO, "Loading liquid data from '%s'...\n", LIQUID_CONFIG);
-   loadLiquidData(liquidHeaders);
-   log(INFO, "Loading furniture data from '%s'...\n", FURNITURE_CONFIG);
-   loadFurnitureData(furnitureHeaders);
-   log(INFO, "Loading item data from '%s'...\n", ITEM_CONFIG);
-   loadItemData(itemHeaders);
-   log(INFO, "Loading drop table data from '%s'...\n", DROP_TABLE_CONFIG);
-   loadDropTableData(dropHeaders);
-   log(INFO, "Loading recipe data from '%s'...\n", RECIPE_CONFIG);
-   loadRecipeData(recipeHeaders);
-}
-
 void loadBlockData(const std::vector<Header> &headers) {
    for (const Header &header: headers) {
       BlockData data;
@@ -412,6 +376,44 @@ void loadRecipeData(const std::vector<Header> &headers) {
       }
       Recipes.set(header.name, data);
    }
+}
+
+void loadData() {
+   constexpr static const char *BLOCK_CONFIG = "assets/config/blocks.txt",
+                               *LIQUID_CONFIG = "assets/config/liquids.txt",
+                               *FURNITURE_CONFIG = "assets/config/furniture.txt",
+                               *ITEM_CONFIG = "assets/config/items.txt",
+                               *DROP_TABLE_CONFIG = "assets/config/drop_tables.txt",
+                               *RECIPE_CONFIG = "assets/config/recipes.txt";
+
+   log(INFO, "Reading all config files...\n");
+   std::vector<Header> blockHeaders = getHeadersFromConfig(BLOCK_CONFIG);
+   std::vector<Header> liquidHeaders = getHeadersFromConfig(LIQUID_CONFIG);
+   std::vector<Header> furnitureHeaders = getHeadersFromConfig(FURNITURE_CONFIG);
+   std::vector<Header> itemHeaders = getHeadersFromConfig(ITEM_CONFIG);
+   std::vector<Header> dropHeaders = getHeadersFromConfig(DROP_TABLE_CONFIG);
+   std::vector<Header> recipeHeaders = getHeadersFromConfig(RECIPE_CONFIG);
+
+   log(INFO, "Running pre-pass for all files...\n");
+   registerNames(Blocks, blockHeaders, BLOCK_CONFIG);
+   registerNames(Liquids, liquidHeaders, LIQUID_CONFIG);
+   registerNames(Furnit, furnitureHeaders, FURNITURE_CONFIG);
+   registerNames(Items, itemHeaders, ITEM_CONFIG);
+   registerNames(DropTables, dropHeaders, DROP_TABLE_CONFIG);
+   registerNames(Recipes, recipeHeaders, RECIPE_CONFIG);
+
+   log(INFO, "Loading block data from '%s'...\n", BLOCK_CONFIG);
+   loadBlockData(blockHeaders);
+   log(INFO, "Loading liquid data from '%s'...\n", LIQUID_CONFIG);
+   loadLiquidData(liquidHeaders);
+   log(INFO, "Loading furniture data from '%s'...\n", FURNITURE_CONFIG);
+   loadFurnitureData(furnitureHeaders);
+   log(INFO, "Loading item data from '%s'...\n", ITEM_CONFIG);
+   loadItemData(itemHeaders);
+   log(INFO, "Loading drop table data from '%s'...\n", DROP_TABLE_CONFIG);
+   loadDropTableData(dropHeaders);
+   log(INFO, "Loading recipe data from '%s'...\n", RECIPE_CONFIG);
+   loadRecipeData(recipeHeaders);
 }
 
 // Particles

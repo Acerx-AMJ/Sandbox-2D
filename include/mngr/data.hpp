@@ -1,5 +1,7 @@
 #pragma once
-#include "SRU/file.hpp"
+#include <raylib.h>
+
+extern Font ChewyFont;
 
 enum LogLevel: unsigned char {
    INFO, WARNING, ERROR
@@ -11,11 +13,4 @@ __attribute__((format(printf, 2, 3)));
 #endif
 
 void loadData();
-void loadBlockData(const std::vector<Header> &headers);
-void loadLiquidData(const std::vector<Header> &headers);
-void loadFurnitureData(const std::vector<Header> &headers);
-void loadItemData(const std::vector<Header> &headers);
-void loadDropTableData(const std::vector<Header> &headers);
-void loadRecipeData(const std::vector<Header> &headers);
-
 void initParticles();

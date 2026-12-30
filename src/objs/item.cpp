@@ -1,6 +1,7 @@
 #include "objs/item.hpp"
 #include "SRU/util.hpp"
 #include "SRU/render.hpp"
+#include "mngr/data.hpp"
 #include "objs/map.hpp"
 #include <raylib.h>
 #include <raymath.h>
@@ -78,7 +79,7 @@ void DroppedItem::render() const {
 
    if (count > 1) {
       Vector2 textPosition = position + V2(0.0f, 0.7f);
-      drawText("andy", textPosition, TextFormat("%d", count), 0.75f);
+      drawText(ChewyFont, textPosition, TextFormat("%d", count), 0.75f);
    }
 }
 

@@ -3,13 +3,12 @@
 #include <string>
 
 struct Input {
-   void init(Font font, Texture texture, Vector2 origin, int maxChars, const std::string &fallback);
+   void init(Texture texture, Vector2 origin, int maxChars, const std::string &fallback);
    void update(float dt);
    void render();
 
    // Members
 
-   Font font;
    Texture texture = {0};
    Rectangle rect = {0, 0, 0, 0};
    Vector2 origin = {0.5f, 0.5f};

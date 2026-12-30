@@ -20,28 +20,23 @@ constexpr static float FINAL_LOAD_DELAY = 1.0f; // Delay after finishing loading
 // Loading state
 
 LoadingState::LoadingState() {
-   font = loadFont("andy", "assets/fonts/andy.ttf");
-   loadingTexture = loadTexture("loading", "assets/sprites/ui/loading.png");
+   ChewyFont = loadFont("chewy", "assets/chewy.ttf");
+   loadingTexture = loadTexture("loading", "assets/sprites/loading.png");
    splashText = getRandomLineFromFile("assets/config/splash.txt");
-   wrapInPlace(splashText, font, mapRatioToX(1.0f - SPLASH_PADDING), getFontSizeScaled(SPLASH_FONT_SIZE));
+   wrapInPlace(splashText, ChewyFont, mapRatioToX(1.0f - SPLASH_PADDING), getFontSizeScaled(SPLASH_FONT_SIZE));
 }
 
 void LoadingState::update() {
    iconRotation += dt * LOADING_ROTATION_SPEED;
 
    // Sometimes brute-forcing is better than over-engineering an automatic way to do everything
-   if (loadPhase == Phase::fonts) {
-      log(INFO, "Loading fonts...\n");
-      loadFonts("assets/fonts/");
-
-      loadingText = "Loading Textures... ";
-      loadPhase = Phase::textures;
-   } else if (loadPhase == Phase::textures) {
+   if (loadPhase == Phase::textures) {
       log(INFO, "Loading textures...\n");
       loadTextures("assets/sprites/");
       initPopups();
       initParticles();
       Image icon = LoadImageFromTexture(getTexture("icon"));
+      ImageFormat(&icon, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
       SetWindowIcon(icon);
       UnloadImage(icon);
 
@@ -81,8 +76,8 @@ void LoadingState::render() {
    if (loadPhase != Phase::count) {
       finalLoadingText = TextFormat("%s%d/%d", loadingText.c_str(), (int)loadPhase, (int)Phase::count);
    }
-   drawTextResponsive(font, V2(0.5, 0.33f), finalLoadingText.c_str(), LOADING_TEXT_FONT_SIZE);
-   drawTextResponsive(font, V2(0.5f, 0.6f), splashText.c_str(), SPLASH_FONT_SIZE);
+   drawTextResponsive(ChewyFont, V2(0.5, 0.33f), finalLoadingText.c_str(), LOADING_TEXT_FONT_SIZE);
+   drawTextResponsive(ChewyFont, V2(0.5f, 0.6f), splashText.c_str(), SPLASH_FONT_SIZE);
    drawTextureResponsive(loadingTexture, V2(0.5f, 0.5f), V2(0.065), CENTER, WHITE, FULL_SOURCE, WINDOW_AREA, CUBIC_RATIO, iconRotation);
 }
 

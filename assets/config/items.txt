@@ -277,7 +277,7 @@ give_on_use=bucket
 [handle]
 action=none
 texture=handle
-action_size_multiplier=1.4
+action_size_multiplier=1.2
 
 [wooden_pickaxe]
 texture=wooden_pickaxe
@@ -285,7 +285,7 @@ tool_type=pickaxe
 tool_power=1
 tool_break_multiplier=1.2
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [stone_pickaxe]
 texture=stone_pickaxe
@@ -293,7 +293,7 @@ tool_type=pickaxe
 tool_power=1
 tool_break_multiplier=1.5
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [iron_pickaxe]
 texture=iron_pickaxe
@@ -301,7 +301,7 @@ tool_type=pickaxe
 tool_power=2
 tool_break_multiplier=1.9
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [gold_pickaxe]
 texture=gold_pickaxe
@@ -309,7 +309,7 @@ tool_type=pickaxe
 tool_power=3
 tool_break_multiplier=2.2
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [mythril_pickaxe]
 texture=mythril_pickaxe
@@ -317,14 +317,14 @@ tool_type=pickaxe
 tool_power=4
 tool_break_multiplier=2.8
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [sandex]
 tool_type=pickaxe
 tool_power=999999
 tool_break_multiplier=1000
 stack_size=1
-action_size_multiplier=3
+action_size_multiplier=2.5
 
 [wooden_axe]
 texture=wooden_axe
@@ -332,7 +332,7 @@ tool_type=axe
 tool_power=1
 tool_break_multiplier=1.2
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [stone_axe]
 texture=stone_axe
@@ -340,7 +340,7 @@ tool_type=axe
 tool_power=1
 tool_break_multiplier=1.5
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [iron_axe]
 texture=iron_axe
@@ -348,7 +348,7 @@ tool_type=axe
 tool_power=2
 tool_break_multiplier=1.9
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [gold_axe]
 texture=gold_axe
@@ -356,7 +356,7 @@ tool_type=axe
 tool_power=3
 tool_break_multiplier=2.2
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [mythril_axe]
 texture=mythril_axe
@@ -364,14 +364,14 @@ tool_type=axe
 tool_power=4
 tool_break_multiplier=2.8
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [boxe]
 tool_type=axe
 tool_power=999999
 tool_break_multiplier=1000
 stack_size=1
-action_size_multiplier=3
+action_size_multiplier=2.5
 
 [wooden_hammer]
 texture=wooden_hammer
@@ -379,7 +379,7 @@ tool_type=hammer
 tool_power=1
 tool_break_multiplier=1.2
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [stone_hammer]
 texture=stone_hammer
@@ -387,7 +387,7 @@ tool_type=hammer
 tool_power=1
 tool_break_multiplier=1.5
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [iron_hammer]
 texture=iron_hammer
@@ -395,7 +395,7 @@ tool_type=hammer
 tool_power=2
 tool_break_multiplier=1.9
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [gold_hammer]
 texture=gold_hammer
@@ -403,7 +403,7 @@ tool_type=hammer
 tool_power=3
 tool_break_multiplier=2.2
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [mythril_hammer]
 texture=mythril_hammer
@@ -411,14 +411,14 @@ tool_type=hammer
 tool_power=4
 tool_break_multiplier=2.8
 stack_size=1
-action_size_multiplier=2.0
+action_size_multiplier=1.5
 
 [toodee]
 tool_type=hammer
 tool_power=999999
 tool_break_multiplier=1000
 stack_size=1
-action_size_multiplier=3
+action_size_multiplier=2.5
 
 [table]
 action=place_furniture

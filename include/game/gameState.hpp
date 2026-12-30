@@ -73,6 +73,7 @@ struct GameState: public State {
    Phase phase = Phase::playing;
 
    Furniture furniturePreview;
+   furnitureid_t seedMixPick = 0;
    blockid_t oldBlockBelowPreview = 0;
    int previewOffsetX = 0;
    int previewOffsetY = 0;
@@ -85,7 +86,6 @@ struct GameState: public State {
 
    // Assets
 
-   Font font;
    Texture buttonTexture, vignetteTexture, breakingTexture, bubbleTexture, heartTexture;
    Shader grayscaleShader, waterPreviewShader;
    int waterPreviewTimeLocation = 0;
