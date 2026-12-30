@@ -1,4 +1,4 @@
-<img src="assets/sprites/ui/title.png"/>
+<img src="assets/sprites/title.png"/>
 
 ---
 Sandbox-2D is an open-source 2D sandbox survival game where you can build, destroy and explore. You can download it for free on [Itch.io](https://acerxamj.itch.io/sandbox-2d).
