@@ -27,6 +27,7 @@ struct FurnitureData {
    int treeRootChance = 0;
    int treeBranchChance = 0;
    bool treeIsCactus = false;
+   bool treeIsBamboo = false;
    int treeCactusFlowerChance = 0;
    furnitureid_t saplingGrowsInto = 0;
    float saplingGrowSpeedMin = 0.0f;

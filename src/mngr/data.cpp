@@ -275,6 +275,7 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             || readInt(data.treeRootChance, value, field, header, "tree_root_chance")
             || readInt(data.treeBranchChance, value, field, header, "tree_branch_chance")
             || readBool(data.treeIsCactus, value, field, header, "tree_is_cactus")
+            || readBool(data.treeIsBamboo, value, field, header, "tree_is_bamboo")
             || readInt(data.treeCactusFlowerChance, value, field, header, "tree_cactus_flower_chance")
             || readID(data.saplingGrowsInto, Furnit, value, field, header, "sapling_grows_into")
             || readFloat(data.saplingGrowSpeedMin, value, field, header, "sapling_grow_speed_min")

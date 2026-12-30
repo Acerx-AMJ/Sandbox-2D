@@ -248,11 +248,11 @@ action=none
 [mythril_bar]
 action=none
 
-[tree_seed_mix]
+[tree_seeds]
 action=seed_mix
 seed_mix_saplings=sapling,sapling_cyan,sapling_yellow,sapling_pink,palm_sapling,pine_sapling,jungle_sapling
 
-[cactus_seed_mix]
+[cactus_seeds]
 action=seed_mix
 seed_mix_saplings=cactus_seed,ice_cactus_seed
 
@@ -455,3 +455,20 @@ action_size_multiplier=3
 action=place_furniture
 furniture=anvil
 action_size_multiplier=2
+
+[bamboo_block]
+action=place_block
+block=bamboo_block
+
+[bamboo_wall]
+action=place_wall
+wall=bamboo_block
+texture=bamboo_block
+
+[bamboo_platform]
+action=place_block
+block=bamboo_platform
+
+[bamboo_seeds]
+action=seed_mix
+seed_mix_saplings=bamboo_sapling,bamboo_giant_sapling

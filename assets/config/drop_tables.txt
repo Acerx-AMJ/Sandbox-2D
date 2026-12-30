@@ -120,19 +120,19 @@ table=chair=1
 table=door=1
 
 [tree]
-table=planks=1;24;36,tree_seed_mix=1;0;3
+table=planks=1;24;36,tree_seeds=1;0;3
 
 [palm_tree]
-table=palm_planks=1;26;40,tree_seed_mix=1;0;3
+table=palm_planks=1;26;40,tree_seeds=1;0;3
 
 [pine_tree]
-table=pine_planks=1;24;36,tree_seed_mix=1;0;3
+table=pine_planks=1;24;36,tree_seeds=1;0;3
 
 [jungle_tree]
-table=jungle_planks=1;24;36,tree_seed_mix=1;0;3
+table=jungle_planks=1;24;36,tree_seeds=1;0;3
 
 [cactus]
-table=cactus_block=1;6;14,cactus_seed_mix=1;0;2
+table=cactus_block=1;6;14,cactus_seeds=1;0;2
 
 [palm_planks]
 table=palm_planks=1
@@ -159,7 +159,7 @@ table=ice_cactus_block=1
 table=ice_cactus_wall=1
 
 [ice_cactus]
-table=ice_cactus_block=1;5;12,cactus_seed_mix=1;0;2
+table=ice_cactus_block=1;5;12,cactus_seeds=1;0;2
 
 [rock]
 table=rock=1
@@ -178,3 +178,18 @@ table=sawmill=1
 
 [anvil]
 table=anvil=1
+
+[bamboo_block]
+table=bamboo_block=1
+
+[bamboo_wall]
+table=bamboo_wall=1
+
+[bamboo_platform]
+table=bamboo_platform=1
+
+[bamboo_tree]
+table=bamboo_block=1;12;22,bamboo_seeds=1;0;5
+
+[bamboo_giant_tree]
+table=bamboo_block=1;18;32,bamboo_seeds=1;0;2

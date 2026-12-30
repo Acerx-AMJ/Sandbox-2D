@@ -60,17 +60,18 @@ struct BiomeData {
    int treeRate;
    std::string top;
    std::string bottom;
-   MapGenerator::BiomeWarmth wamth;
+   MapGenerator::BiomeWarmth warmth;
+   int maxTreeDisplacement;
 };
 
 static const std::array<BiomeData, (size_t)MapGenerator::Biome::count> BIOME_DATA {{
-   {{-2, -1, 0, 0, 0},   {0, 0, 0, 1, 2}, 20, .3f,  .45f, 2,  "grass",        "dirt",  MapGenerator::BiomeWarmth::warm}, // Plains
-   {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  90, "grass",        "dirt",  MapGenerator::BiomeWarmth::warm}, // Forest
-   {{-7, -5, -3, -2, 0}, {0, 2, 3, 5, 7}, 80, .05f, .45f, 1,  "stone",        "stone", MapGenerator::BiomeWarmth::cold}, // Mountains
-   {{-1, -1, 0, 0, 0},   {0, 0, 1, 1, 1}, 15, .3f,  .45f, 60, "sand",         "sand",  MapGenerator::BiomeWarmth::hot},  // Desert oasis
-   {{-1, -1, 0, 0, 0},   {0, 0, 1, 1, 1},  5, .3f,  .45f, 2,  "sand",         "sand",  MapGenerator::BiomeWarmth::hot},  // Desert
-   {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  80, "snow",         "snow",  MapGenerator::BiomeWarmth::cold}, // Tundra
-   {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  95, "jungle_grass", "mud",   MapGenerator::BiomeWarmth::hot},  // Jungle
+   {{-2, -1, 0, 0, 0},   {0, 0, 0, 1, 2}, 20, .3f,  .45f, 8,  "grass",        "dirt",  MapGenerator::BiomeWarmth::warm, 10}, // Plains
+   {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  90, "grass",        "dirt",  MapGenerator::BiomeWarmth::warm,  4}, // Forest
+   {{-7, -5, -3, -2, 0}, {0, 2, 3, 5, 7}, 80, .05f, .45f, 0,  "stone",        "stone", MapGenerator::BiomeWarmth::cold,  1}, // Mountains
+   {{-1, -1, 0, 0, 0},   {0, 0, 1, 1, 1}, 15, .3f,  .45f, 60, "sand",         "sand",  MapGenerator::BiomeWarmth::hot,   4}, // Desert oasis
+   {{-1, -1, 0, 0, 0},   {0, 0, 1, 1, 1},  5, .3f,  .45f, 8,  "sand",         "sand",  MapGenerator::BiomeWarmth::hot,  10}, // Desert
+   {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  80, "snow",         "snow",  MapGenerator::BiomeWarmth::cold,  3}, // Tundra
+   {{-3, -2, -1, 0, 0},  {0, 0, 1, 2, 3}, 80, .2f,  .5f,  95, "jungle_grass", "mud",   MapGenerator::BiomeWarmth::hot,   2}, // Jungle
 }};
 
 // Constructors
@@ -234,7 +235,7 @@ void MapGenerator::generateWater() {
 
    for (int x = 0; x < map.sizeX; ++x) {
       for (int y = seaY; y < map.sizeY && map.isEmpty(x, y); ++y) {
-         if (y == seaY && BIOME_DATA[(int)getBiome(x)].wamth == BiomeWarmth::cold) {
+         if (y == seaY && BIOME_DATA[(int)getBiome(x)].warmth == BiomeWarmth::cold) {
             map.setBlock(x, y, iceid);
          } else {
             map.setLiquid(x, y, waterid, MAX_LIQUID_LAYERS);
@@ -265,7 +266,7 @@ void MapGenerator::generateTrees() {
          generateFurniture(x, y, map, id, false);
       }
       counter = 0;
-      counterThreshold = randomInt(1, 4);
+      counterThreshold = randomInt(1, BIOME_DATA[(int)getBiome(x)].maxTreeDisplacement);
    }
 }
 

@@ -199,7 +199,7 @@ void Furniture::update(Map &map, Player &player, Vector2 mousePos, float dt) {
 bool Furniture::isValid(FurnitureData &data, const Map &map) const {
    switch (data.type) {
    case FurnitureType::tree:
-      return isTreeSoilCompatible(map.getRootBlockId(x + TREE_WIDTH / 2, y + height), id);
+      return isTreeSoilCompatible(map.getRootBlockId(x + width / 2, y + height), id);
    case FurnitureType::sapling:
       return isSuitableForPlant(map, data, false);
    case FurnitureType::walkable: case FurnitureType::nonWalkable: case FurnitureType::door:
@@ -253,6 +253,29 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
 
    switch (data.type) {
    case FurnitureType::tree: {
+      // Badass bamboo gets its own logic here:
+      if (data.treeIsBamboo) {
+         int height = randomInt(data.treeSizeMin, data.treeSizeMax);
+         for (int dy = 0; dy < height; ++dy) {
+            if (!map.isNotSolid(x, y - dy)) {
+               height = dy + 1;
+               break;
+            }
+         }
+
+         if (!previewing && (height < data.treeSizeMin || !isTreeSoilCompatible(map.getRootBlockId(x, y + 1), id))) {
+            return {};
+         }
+
+         Furniture bamboo;
+         bamboo.init(id, x, y - height + 1, 1, height);
+         for (int i = 0; i < height; ++i) {
+            bamboo.pieces[i].tx = data.textureSize * randomInt(0, 2);
+            bamboo.pieces[i].ty = data.textureSize * ((i != 0) + (i == height - 1));
+         }
+         return bamboo;
+      }
+
       // trees are not placed by top-left but from center-bottom.
       bool isPalm = (data.treeRootChance == 0 && data.treeBranchChance == 0 && !data.treeIsCactus);
       int topHeight = (data.treeIsCactus ? 0 : (isPalm ? 3 : 2));

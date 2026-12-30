@@ -100,7 +100,7 @@ break_speed_wall=0.5
 [platform]
 attributes=solid,platform,translucent,flowable
 drop_table=platform
-break_speed=0.5
+break_speed=0.35
 
 [palm_planks]
 attributes=solid
@@ -240,3 +240,15 @@ drop_table=mythril_lump
 break_speed=3.1
 tool_power=3
 tool_power_required=true
+
+[bamboo_block]
+attributes=solid
+drop_table=bamboo_block
+break_speed=0.5
+drop_table_wall=bamboo_wall
+break_speed_wall=0.5
+
+[bamboo_platform]
+attributes=solid,platform,translucent,flowable
+drop_table=bamboo_platform
+break_speed=0.35

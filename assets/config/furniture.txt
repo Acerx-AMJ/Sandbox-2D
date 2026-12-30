@@ -20,13 +20,14 @@
 # tree_root_chance=0..100 # chance for a tree to grow a root
 # tree_branch_chance=0..100 # chance for a tree to grow a branch
 # tree_is_cactus=true/false # should tree's sprite be treated as a cactus sprite sheet
+# tree_is_bamboo=true/false # whether the tree is actually a bamboo
 # tree_cactus_flower_chance=0..100 # cacti alternative top block chance
-# tree_soil=BLOCK_NAME,BLOCK_NAME,... # name of soil blocks (attributes=sand,dirt,grass) that the tree is supposed to grow on
+# tree_soil=BLOCK_NAME,BLOCK_NAME,... # name of soil blocks (sand, dirt, grass) that the tree is supposed to grow on
 
 # sapling_grows_into=FURNITURE_NAME # name of the furniture the sapling grows into
 # sapling_grow_speed_min=NUMBER # minimum sapling grow speed in seconds
 # sapling_grow_speed_max=NUMBER # maximum sapling grow speed in seconds
-# sapling_soil=BLOCK_NAME,BLOCK_NAME,... # name of soil blocks (attributes=sand,dirt,grass) that the sapling is supposed to grow on
+# sapling_soil=BLOCK_NAME,BLOCK_NAME,... # name of soil blocks (sand, dirt, grass) that the sapling is supposed to grow on
 
 [tree]
 type=tree
@@ -285,3 +286,43 @@ break_speed=1.5
 tool_type=pickaxe
 crafting_station_type=anvil
 crafting_range=8
+
+[bamboo]
+type=tree
+tree_is_bamboo=true
+tree_size_min=8
+tree_size_max=24
+tree_soil=jungle_grass,mud
+drop_table=bamboo_tree
+break_speed=1.0
+tool_type=axe
+
+[bamboo_giant]
+type=tree
+tree_is_bamboo=true
+tree_size_min=6
+tree_size_max=20
+tree_soil=jungle_grass,mud
+drop_table=bamboo_giant_tree
+break_speed=1.6
+tool_type=axe
+
+[bamboo_sapling]
+type=sapling
+size=1,2
+sapling_grows_into=bamboo
+sapling_grow_speed_min=20
+sapling_grow_speed_max=150
+sapling_soil=jungle_grass,mud
+break_speed=0.2
+tool_type=pickaxe
+
+[bamboo_giant_sapling]
+type=sapling
+size=1,2
+sapling_grows_into=bamboo_giant
+sapling_grow_speed_min=22
+sapling_grow_speed_max=160
+sapling_soil=jungle_grass,mud
+break_speed=0.25
+tool_type=pickaxe
