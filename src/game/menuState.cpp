@@ -531,6 +531,7 @@ void MenuState::render() {
 
 void MenuState::renderTitle() {
    drawTextureResponsive(titleTexture, V2(0.5f, 0.3f), V2(1.0f, 0.167f), CENTER, WHITE, FULL_SOURCE, WINDOW_AREA, CUBIC_RATIO);
+   drawTextResponsive(ChewyFont, V2(0.01f, 0.99f), TextFormat("%d.%d.%d %s", S2D_MAJOR, S2D_MINOR, S2D_PATCH, S2D_RELEASE_TYPE), 25.0f, BOTTOM_LEFT, LIGHTGRAY);
    playButton.render();
    optionsButton.render();
    quitButton.render();

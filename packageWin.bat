@@ -7,7 +7,7 @@ mkdir Sandbox
 mkdir Sandbox\assets
 mkdir Sandbox\data
 mkdir build
-cmake -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DRELEASE_TYPE="Alpha"
 cmake --build build
 
 copy "C:\msys64\ucrt64\bin\libgcc_s_seh-1.dll" Sandbox\

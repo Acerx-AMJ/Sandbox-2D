@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(sandbox VERSION 1.0.0)
+project(sandbox VERSION 0.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,3 +22,15 @@ file(GLOB SOURCES ${PROJECT_SOURCE_DIR}/src/*.cpp ${PROJECT_SOURCE_DIR}/src/*/*.
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 target_link_libraries(${PROJECT_NAME} PRIVATE raylib srulib)
+
+# Versioning
+if(NOT DEFINED RELEASE_TYPE)
+   set(RELEASE_TYPE "Dev Build")
+endif()
+
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+   "S2D_MAJOR=${PROJECT_VERSION_MAJOR}"
+   "S2D_MINOR=${PROJECT_VERSION_MINOR}"
+   "S2D_PATCH=${PROJECT_VERSION_PATCH}"
+   "S2D_RELEASE_TYPE=\"${RELEASE_TYPE}\""
+)
