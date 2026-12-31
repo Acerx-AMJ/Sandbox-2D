@@ -111,6 +111,11 @@ break_speed=0.5
 drop_table_wall=palm_plank_wall
 break_speed_wall=0.5
 
+[palm_platform]
+attributes=solid,platform,translucent,flowable
+drop_table=palm_platform
+break_speed=0.35
+
 [pine_planks]
 attributes=solid
 drop_table=pine_planks
@@ -118,12 +123,22 @@ break_speed=0.5
 drop_table_wall=pine_plank_wall
 break_speed_wall=0.5
 
+[pine_platform]
+attributes=solid,platform,translucent,flowable
+drop_table=pine_platform
+break_speed=0.35
+
 [jungle_planks]
 attributes=solid
 drop_table=jungle_planks
 break_speed=0.5
 drop_table_wall=jungle_plank_wall
 break_speed_wall=0.5
+
+[jungle_platform]
+attributes=solid,platform,translucent,flowable
+drop_table=jungle_platform
+break_speed=0.35
 
 [stone_bricks]
 attributes=solid
@@ -248,12 +263,22 @@ break_speed=0.5
 drop_table_wall=cactus_wall
 break_speed_wall=0.5
 
+[cactus_platform]
+attributes=solid,platform,translucent,flowable
+drop_table=cactus_platform
+break_speed=0.35
+
 [ice_cactus_block]
 attributes=solid,ice
 drop_table=ice_cactus_block
 break_speed=0.5
 drop_table_wall=ice_cactus_wall
 break_speed_wall=0.5
+
+[ice_cactus_platform]
+attributes=solid,platform,translucent,flowable
+drop_table=ice_cactus_platform
+break_speed=0.35
 
 [coal_ore]
 attributes=solid
