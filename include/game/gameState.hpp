@@ -5,6 +5,7 @@
 #include "objs/parallax.hpp"
 #include "objs/physics.hpp"
 #include "objs/player.hpp"
+#include "objs/playerBehavior.hpp"
 #include "ui/button.hpp"
 
 // Constants
@@ -47,7 +48,6 @@ struct GameState: public State {
    State* change() override;
 
    void calculateCameraBounds();
-   void pushDropTable(droptableid_t id);
    void pushPendingDroppedItems();
 
    // Members
@@ -56,6 +56,7 @@ struct GameState: public State {
    Player player;
    PhysicsHandler physics;
    Background background;
+   PlayerBehavior playerBehavior;
 
    Camera2D camera;
    Rectangle cameraBounds, physicsBounds;
@@ -67,17 +68,9 @@ struct GameState: public State {
    Inventory inventory;
    Button continueButton, menuButton, pauseButton;
 
-   std::vector<furnitureid_t> matchingSaplings;
    std::vector<DroppedItem> droppedItems;
    std::string worldName;
    Phase phase = Phase::playing;
-
-   Furniture furniturePreview;
-   furnitureid_t seedMixPick = 0;
-   blockid_t oldBlockBelowPreview = 0;
-   int previewOffsetX = 0;
-   int previewOffsetY = 0;
-   bool flippedPreviewX = false;
 
    float deathTimer = 0.0f;
    float timeToRespawn = TIME_TO_RESPAWN;
@@ -88,6 +81,5 @@ struct GameState: public State {
    // Assets
 
    Texture buttonTexture, vignetteTexture, breakingTexture, bubbleTexture, heartTexture;
-   Shader grayscaleShader, waterPreviewShader;
-   int waterPreviewTimeLocation = 0;
+   Shader grayscaleShader;
 };
