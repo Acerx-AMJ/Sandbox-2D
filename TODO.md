@@ -1,5 +1,4 @@
 ### Right Now
-- add scrolling to the creative/recipe menu
 - make loading and config easier with defaults (especially drop tables)
 
 ### Later

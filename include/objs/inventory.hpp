@@ -84,6 +84,9 @@ struct Inventory {
    bool isCreativeEnabled = false;
    bool creativeMenuOpen = false;
    bool craftingMenuOpen = false;
+   bool mouseOnCraftingMenu = false;
+   int lastCreativeSelected = -1;
+   int creativeMenuPage = 0;
 
    Texture frame, frameSelected, frameTrash, frameFavorite, frameFavoriteSelected,
            craftingMenuIcon, creativeModeIcon;

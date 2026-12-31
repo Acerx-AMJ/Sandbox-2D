@@ -17,7 +17,7 @@ constexpr static Vector2 INVENTORY_GRID_SIZE = {0.35f * (INVENTORY_WIDTH / float
 constexpr static Vector2 CRAFTING_GRID_POSITION = {0.01f, 0.4f};
 constexpr static Vector2 CRAFTING_GRID_SIZE = {0.07f, 0.07f * CRAFTING_SLOTS};
 constexpr static Vector2 ITEM_GRID_POSITION = {0.5f, 0.6f};
-constexpr static Vector2 ITEM_GRID_SIZE = {0.6f * (ITEM_MENU_WIDTH / float(ITEM_MENU_HEIGHT + 1)), 0.6f};
+constexpr static Vector2 ITEM_GRID_SIZE = {0.55f * (float)ITEM_MENU_WIDTH / ITEM_MENU_HEIGHT, 0.55f};
 
 constexpr static float SLOT_SCALE = 0.95f;
 constexpr static float ITEM_SCALE = 0.5f;
@@ -246,16 +246,23 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
    }
 
    // Item menu
+   creativeMenuPage = std::min(creativeMenuPage, std::max(0, (itemCount / ITEM_MENU_WIDTH) - (ITEM_MENU_HEIGHT - 1)));
+   mouseOnCraftingMenu = false;
+
    if (open && itemCount > 0 && (creativeMenuOpen || craftingMenuOpen)) {
       Rectangle itemGrid = mapRatioToArea(R4(ITEM_GRID_POSITION, ITEM_GRID_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
       Vector2 itemCell = getGridCell(itemGrid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT, mousePos);
-      int itemSlot = itemCell.y * ITEM_MENU_WIDTH + itemCell.x;
+      int itemSlot = (itemCell.y * ITEM_MENU_WIDTH + itemCell.x) + creativeMenuPage * ITEM_MENU_WIDTH;
+      mouseInValidPosition = true;
 
       if (itemCell != GRID_CELL_INVALID && itemSlot < itemCount) {
          setMouseOnUI(true);
-         if (creativeMenuOpen && (isMousePressedUI(MOUSE_BUTTON_LEFT) || isMousePressedUI(MOUSE_BUTTON_RIGHT))) {
+         if (lastCreativeSelected != itemSlot) {
+            craftLock = true;
+         }
+         else if (creativeMenuOpen && (mouseDown || isMousePressedUI(MOUSE_BUTTON_LEFT) || isMousePressedUI(MOUSE_BUTTON_RIGHT))) {
             playSound("click");
-            bool right = IsMouseButtonPressed(MOUSE_BUTTON_RIGHT);
+            bool right = IsMouseButtonDown(MOUSE_BUTTON_RIGHT);
             itemid_t item = itemSlot + 1;
             int count = (right ? 1 : Items.get(item).stackSize);
 
@@ -279,6 +286,8 @@ void Inventory::update(float dt, const std::vector<char> &nearStations, bool can
             craftLock = true;
             craftingMenuOpen = false;
          }
+         mouseOnCraftingMenu = true;
+         lastCreativeSelected = itemSlot;
       }
    }
 
@@ -324,7 +333,7 @@ void Inventory::switchOnKeyPress(int key, int hotbarX) {
 
 void Inventory::switchOnMouseWheel() {
    float wheel = GetMouseWheelMove();
-   if (wheel >= 0.5f) {
+   if (wheel <= -0.5f) {
       if (!open && selection.selected && selection.lastSelection != selected) {
          selected = 0;
          discardSelection();
@@ -332,19 +341,27 @@ void Inventory::switchOnMouseWheel() {
       else if (!open) {
          selected = (selected + 1) % INVENTORY_WIDTH;
       }
+      else if (open && mouseOnCraftingMenu) {
+         int itemCount = (creativeMenuOpen ? Items.count - 1 : displayRecipes.size());
+         int maxPage = std::max(0, (itemCount / ITEM_MENU_WIDTH) - (ITEM_MENU_HEIGHT - 1));
+         creativeMenuPage = std::min(creativeMenuPage + 1, maxPage);
+      }
       else if (!displayRecipes.empty()) {
          selectedRecipe = std::min<int>(displayRecipes.size() - 1, selectedRecipe + 1);
          lastRecipe = displayRecipes[selectedRecipe].recipe;
          craftLock = true;
       }
    }
-   else if (wheel <= -0.5f) {
+   else if (wheel >= 0.5f) {
       if (!open && selection.selected && selection.lastSelection != selected) {
          selected = INVENTORY_WIDTH - 1;
          discardSelection();
       }
       else if (!open) {
          selected = (selected <= 0 ? INVENTORY_WIDTH -1 : selected - 1);
+      }
+      else if (open && mouseOnCraftingMenu) {
+         creativeMenuPage = std::max(0, creativeMenuPage - 1);
       }
       else if (!displayRecipes.empty()) {
          selectedRecipe = std::max(0, selectedRecipe - 1);
@@ -706,13 +723,16 @@ void Inventory::render() {
 
    // Item menu (creative/crafting)
    size_t itemCount = (creativeMenuOpen ? Items.count - 1 : displayRecipes.size());
+   size_t itemStart = std::max(0, creativeMenuPage * ITEM_MENU_WIDTH);
+   size_t maxItemCount = std::min(itemCount, itemStart + (ITEM_MENU_WIDTH * ITEM_MENU_HEIGHT));
+
    if (open && itemCount > 0 && (creativeMenuOpen || craftingMenuOpen)) {
       Rectangle grid = mapRatioToArea(R4(ITEM_GRID_POSITION, ITEM_GRID_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
       drawText(ChewyFont, gridPosition(grid, 1, 25, 0, -1), (creativeMenuOpen ? "CREATIVE" : "CRAFTING"), fontSize);
 
-      for (size_t i = 0; i < itemCount; ++i) {
+      for (size_t i = itemStart; i < maxItemCount; ++i) {
          itemid_t item = (creativeMenuOpen ? i + 1 : Recipes.get(displayRecipes[i].recipe).result);
-         Vector2 position = gridPosition(grid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT, i % ITEM_MENU_WIDTH, i / ITEM_MENU_WIDTH);
+         Vector2 position = gridPosition(grid, ITEM_MENU_WIDTH, ITEM_MENU_HEIGHT, i % ITEM_MENU_WIDTH, i / ITEM_MENU_WIDTH - creativeMenuPage);
          drawTexture(frame, position, size * 0.75f);
          drawTexture(Items.get(item).texture, position, getItemSize(item, size * ITEM_SCALE * 0.75f), CENTER, getItemColor(item));
       }
