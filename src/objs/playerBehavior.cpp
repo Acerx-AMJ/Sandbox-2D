@@ -8,7 +8,7 @@
 #include <SRU/util.hpp>
 #include <raymath.h>
 
-// Some lone helper
+// Helper functions
 
 static void findMatchingSaplings(std::vector<furnitureid_t> &matches, const Map &map, const ItemData &data, int x, int y) {
    blockid_t soil = map.getRootBlockId(x, y + 1);
@@ -17,6 +17,32 @@ static void findMatchingSaplings(std::vector<furnitureid_t> &matches, const Map 
       if (isSaplingSoilCompatible(soil, SeedMixSaplings[i])) {
          matches.push_back(SeedMixSaplings[i]);
       }
+   }
+}
+
+static ToolData findBestTool(const Inventory &inventory, const ToolData &target) {
+   // 1 if hands are enough, else 0
+   ToolData best {.breakMultiplier = (!target.powerRequired || target.power <= 0 ? 1.0f : 0.0f)};
+
+   for (int i = 0; i < REAL_INVENTORY_SLOTS; ++i) {
+      if (inventory.items[i].id == 0) {
+         continue;
+      }
+
+      const ToolData &tool = Items.get(inventory.items[i].id).tool;
+      if (tool.type == target.type && (!target.powerRequired || tool.power >= target.power) && tool.breakMultiplier > best.breakMultiplier) {
+         best = tool;
+      }
+   }
+   return best;
+}
+
+static ToolData getTargetToolData(const Map &map, BreakTarget target, int x, int y) {
+   switch (target) {
+   case BreakTarget::furniture: return Furnit.get(map.getBlock(x, y).id).tool;
+   case BreakTarget::block:     return Blocks.get(map.getBlock(x, y).id).tool;
+   case BreakTarget::wall:      return Blocks.get(map.getWall(x, y).id).wallTool;
+   default: return {};
    }
 }
 
@@ -46,7 +72,7 @@ void PlayerBehavior::update(Map &map, Player &player, Inventory &inventory, Vect
       inventory.pickItem(blockId, wallId, furnitureId, liquidId);
    }
    else if (actionPossible && isMouseDownOutsideUI(MOUSE_BUTTON_RIGHT) && inventory.anyItemSelected() && player.canPlaceBlock) {
-      handleRightClick(map, player, inventory, mouseX, mouseY);
+      handleRightClick(map, player, inventory, mouseX, mouseY, dt);
    }
    else if (actionPossible && isMouseDownOutsideUI(MOUSE_BUTTON_LEFT)) {
       handleLeftClick(map, player, inventory, mouseX, mouseY, dt);
@@ -58,79 +84,55 @@ bool PlayerBehavior::handleLeftClick(Map &map, Player &player, Inventory &invent
    player.itemTexture = inventory.getSelectedItemID();
 
    const Block &block = map.getBlock(x, y);
-   const BlockData &blockData = Blocks.get(block.id);
-   const BlockData &wallData = Blocks.get(map.getWall(x, y).id);
-   const FurnitureData &furnitureData = Furnit.get(block.tile == TileType::ghost ? block.id : 0);
-   ToolData tool;
+   BreakTarget target = BreakTarget::none;
 
-   bool breakingFurniture = false;
-   bool breakingBlock = false;
-   bool breakingWall = false;
-
-   if (block.tile == TileType::ghost && (item.tool.type == furnitureData.tool.type || item.tool.type == ToolType::none)) {
-      breakingFurniture = true;
-      tool = furnitureData.tool;
+   if (block.tile == TileType::ghost && (item.tool.type == ToolType::none || item.tool.type == getTargetToolData(map, BreakTarget::furniture, x, y).type)) {
+      target = BreakTarget::furniture;
    }
-   else if (block.tile == TileType::root && block.id != 0 && (item.tool.type == blockData.tool.type || item.tool.type == ToolType::none)) {
-      breakingBlock = true;
-      tool = blockData.tool;
+   else if (block.tile == TileType::root && block.id != 0 && (item.tool.type == ToolType::none || item.tool.type == getTargetToolData(map, BreakTarget::block, x, y).type)) {
+      target = BreakTarget::block;
    }
-   else if (!BlockTypeHas(map.getWall(x, y).type, BlockType::empty) && (item.tool.type == wallData.wallTool.type || item.tool.type == ToolType::none)) {
-      breakingWall = true;
-      tool = wallData.wallTool;
+   else if (!map.isWall(x, y, BlockType::empty) && (item.tool.type == ToolType::none || item.tool.type == getTargetToolData(map, BreakTarget::wall, x, y).type)) {
+      target = BreakTarget::wall;
    }
-   float breakSpeed = tool.breakMultiplier;
-   bool canBreak = (breakingFurniture || breakingBlock || breakingWall);
-   bool optimalTool = (tool.powerRequired && item.tool.power >= tool.power) || !tool.powerRequired;
-
-   if (!optimalTool || !canBreak || x != lastBreakingX || y != lastBreakingY || breakingFurniture != wasBreakingFurniture || breakingWall != wasBreakingWall || breakingBlock != wasBreakingBlock) {
-      player.breakTime = 0.0f;
-   }
-   else {
-      player.breakTime += (canBreak && optimalTool ? dt * item.tool.breakMultiplier : dt);
-   }
-
-   lastBreakingX = x;
-   lastBreakingY = y;
-   wasBreakingBlock = breakingBlock;
-   wasBreakingFurniture = breakingFurniture;
-   wasBreakingWall = breakingWall;
-   player.breakSpeed = breakSpeed;
-   player.breakingBlock = true;
-
-   if (player.breakTime >= breakSpeed && canBreak && optimalTool) {
-      if (breakingFurniture) {
-         pushDropTable(inventory, furnitureData.tool.drop);
-         map.furniture[block.ghostId].destroy(map);
-      }
-      else if (breakingWall) {
-         pushDropTable(inventory, wallData.wallTool.drop);
-         map.deleteWall(x, y);
-      }
-      else if (breakingBlock) {
-         pushDropTable(inventory, blockData.tool.drop);
-         map.deleteBlockWithoutDeletingLiquids(x, y);
-      }
-      return true;
-   }
-
-   if (player.breakTime >= breakSpeed) {
-      player.breakTime = 0.0f;
-   }
-   return false;
+   return breakTile(map, player, inventory, item.tool, target, x, y, dt);
 }
 
-bool PlayerBehavior::handleRightClick(Map &map, Player &player, Inventory &inventory, int x, int y) {
+bool PlayerBehavior::handleRightClick(Map &map, Player &player, Inventory &inventory, int x, int y, float dt) {
    const ItemData &data = inventory.getSelectedItem();
    player.itemTexture = inventory.getSelectedItemID();
-   player.placeBlock(); 
 
-   if (data.action == ItemActionType::placeBlock && map.isNotSolid(x, y) && map.blockNear(x, y)) {
+   BreakTarget obstruction = BreakTarget::none;
+   if (data.action == ItemActionType::placeBlock) {
+      const Block &block = map.getBlock(x, y);
+      if (block.tile == TileType::ghost) {
+         obstruction = BreakTarget::furniture;
+      }
+      else if (block.id != 0 && block.id != data.block) {
+         obstruction = BreakTarget::block;
+      }
+   }
+   else if (data.action == ItemActionType::placeWall) {
+      blockid_t wall = map.getWall(x, y).id;
+      if (wall != 0 && wall != data.wall) {
+         obstruction = BreakTarget::wall;
+      }
+   }
+
+   if (obstruction != BreakTarget::none) {
+      ToolData tool = findBestTool(inventory, getTargetToolData(map, obstruction, x, y));
+      if (!breakTile(map, player, inventory, tool, obstruction, x, y, dt)) {
+         return false;
+      }
+   }
+   player.placeBlock();
+
+   if (data.action == ItemActionType::placeBlock && map.isNotSolid(x, y) && (obstruction != BreakTarget::none || map.blockNear(x, y))) {
       map.setBlock(x, y, data.block);
       inventory.useSelectedItem();
       return true;
    }
-   else if (data.action == ItemActionType::placeWall && map.isWall(x, y, BlockType::empty) && map.blockNear(x, y)) {
+   else if (data.action == ItemActionType::placeWall && map.isWall(x, y, BlockType::empty) && (obstruction != BreakTarget::none || map.blockNear(x, y))) {
       map.setWall(x, y, data.wall);
       inventory.useSelectedItem();
       return true;
@@ -165,6 +167,47 @@ bool PlayerBehavior::handleRightClick(Map &map, Player &player, Inventory &inven
          inventory.placeItemOrDrop(item);
          return true;
       }
+   }
+   return false;
+}
+
+bool PlayerBehavior::breakTile(Map &map, Player &player, Inventory &inventory, const ToolData &item, BreakTarget target, int x, int y, float dt) {
+   ToolData tool = getTargetToolData(map, target, x, y);
+   float breakSpeed = tool.breakMultiplier;
+   bool canBreak = (target != BreakTarget::none);
+   bool optimalTool = (tool.powerRequired && item.power >= tool.power) || !tool.powerRequired;
+
+   if (!optimalTool || !canBreak || x != lastBreakingX || y != lastBreakingY || target != lastBreakTarget) {
+      player.breakTime = 0.0f;
+   }
+   else {
+      player.breakTime += dt * item.breakMultiplier;
+   }
+
+   lastBreakingX = x;
+   lastBreakingY = y;
+   lastBreakTarget = target;
+   player.breakSpeed = breakSpeed;
+   player.breakingBlock = true;
+
+   if (player.breakTime >= breakSpeed && canBreak && optimalTool) {
+      pushDropTable(inventory, tool.drop);
+      player.breakTime = 0.0f;
+
+      if (target == BreakTarget::furniture) {
+         map.furniture[map.getBlock(x, y).ghostId].destroy(map);
+      }
+      else if (target == BreakTarget::wall) {
+         map.deleteWall(x, y);
+      }
+      else {
+         map.deleteBlockWithoutDeletingLiquids(x, y);
+      }
+      return true;
+   }
+
+   if (player.breakTime >= breakSpeed) {
+      player.breakTime = 0.0f;
    }
    return false;
 }

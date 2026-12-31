@@ -1,7 +1,7 @@
 ### Right Now
-- implement block replacing
 - validate data where min & max and stuff and fix old errors there
 - make it so block placing animations plays as fast as the action speed
+- add scrolling to the creative/recipe menu
 
 ### Later
 - backgrounds
