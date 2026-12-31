@@ -90,6 +90,7 @@ struct Player {
    bool breakingBlock = false;
    float breakTime = 0.0f;
    float breakSpeed = 0.0f;
+   float toolBreakMultiplier = 1.0f;
    float breakAnimationTimer = 0.0f;
    itemid_t itemTexture = 0;
 

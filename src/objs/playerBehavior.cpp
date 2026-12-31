@@ -126,6 +126,7 @@ bool PlayerBehavior::handleRightClick(Map &map, Player &player, Inventory &inven
       }
    }
    player.placeBlock();
+   player.toolBreakMultiplier = (1.0f / player.blockPlacementSpeed) / 5.0f;
 
    if (data.action == ItemActionType::placeBlock && map.isNotSolid(x, y) && (obstruction != BreakTarget::none || map.blockNear(x, y))) {
       map.setBlock(x, y, data.block);
@@ -189,6 +190,7 @@ bool PlayerBehavior::breakTile(Map &map, Player &player, Inventory &inventory, c
    lastBreakTarget = target;
    player.breakSpeed = breakSpeed;
    player.breakingBlock = true;
+   player.toolBreakMultiplier = item.breakMultiplier;
 
    if (player.breakTime >= breakSpeed && canBreak && optimalTool) {
       pushDropTable(inventory, tool.drop);

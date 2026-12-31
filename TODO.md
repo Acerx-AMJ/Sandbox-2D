@@ -1,6 +1,5 @@
 ### Right Now
 - validate data where min & max and stuff and fix old errors there
-- make it so block placing animations plays as fast as the action speed
 - add scrolling to the creative/recipe menu
 - make loading and config easier with defaults (especially drop tables)
 

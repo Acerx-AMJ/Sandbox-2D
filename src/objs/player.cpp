@@ -370,9 +370,11 @@ void Player::updateCollisions(Map &map) {
 
 void Player::updateAnimation() {
    if (breakingBlock || placedBlockAnimation) {
+      float thingamajig = 0.2f / toolBreakMultiplier;
       breakAnimationTimer += FIXED_UPDATE_DT;
-      if (breakAnimationTimer >= 0.1f) {
-         breakAnimationTimer -= 0.1f;
+
+      while (breakAnimationTimer >= thingamajig) {
+         breakAnimationTimer -= thingamajig;
          breakAnimation = (breakAnimation + 1) % 3;
          placedBlockAnimation = placedBlockAnimation && breakAnimation != 0;
       }
