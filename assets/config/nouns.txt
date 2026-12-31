@@ -110,3 +110,7 @@ Bank
 Stadium
 Office
 Embassy
+World
+Solar System
+Galaxy
+Dude

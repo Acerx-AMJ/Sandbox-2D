@@ -176,6 +176,19 @@ action=place_wall
 wall=mud
 texture=mud
 
+[bamboo_block]
+action=place_block
+block=bamboo_block
+
+[bamboo_wall]
+action=place_wall
+wall=bamboo_block
+texture=bamboo_block
+
+[bamboo_platform]
+action=place_block
+block=bamboo_platform
+
 [lamp]
 action=place_block
 block=lamp
@@ -255,6 +268,10 @@ seed_mix_saplings=sapling,sapling_cyan,sapling_yellow,sapling_pink,palm_sapling,
 [cactus_seeds]
 action=seed_mix
 seed_mix_saplings=cactus_seed,ice_cactus_seed
+
+[bamboo_seeds]
+action=seed_mix
+seed_mix_saplings=bamboo_sapling,bamboo_giant_sapling
 
 [bucket]
 action=bucket
@@ -455,20 +472,3 @@ action_size_multiplier=3
 action=place_furniture
 furniture=anvil
 action_size_multiplier=2
-
-[bamboo_block]
-action=place_block
-block=bamboo_block
-
-[bamboo_wall]
-action=place_wall
-wall=bamboo_block
-texture=bamboo_block
-
-[bamboo_platform]
-action=place_block
-block=bamboo_platform
-
-[bamboo_seeds]
-action=seed_mix
-seed_mix_saplings=bamboo_sapling,bamboo_giant_sapling

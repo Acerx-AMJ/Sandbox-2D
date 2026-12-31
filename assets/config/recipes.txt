@@ -186,6 +186,24 @@ input=mud
 output=mud_wall
 count=4
 
+[bamboo_block_(wall)]
+input=bamboo_wall;4
+output=bamboo_block
+
+[bamboo_block_(platforms)]
+input=bamboo_platform;2
+output=bamboo_block
+
+[bamboo_wall]
+input=bamboo_block
+output=bamboo_wall
+count=4
+
+[bamboo_platform]
+input=bamboo_block
+output=bamboo_platform
+count=2
+
 [torch]
 input=planks,coal
 output=torch
@@ -356,38 +374,20 @@ input=planks;3
 output=door
 
 [workbench]
-input=planks;26,stone;14,handle;2
+input=planks;24,stone;8,handle;2
 output=workbench
 
 [furnace]
 crafting_station=workbench
-input=stone;28,coal;8,torch;4
+input=stone;20,coal;6,torch;4
 output=furnace
 
 [sawmill]
 crafting_station=workbench
-input=planks;18,handle;2,iron_bar;6
+input=planks;18,handle;2,iron_bar;4
 output=sawmill
 
 [anvil]
 crafting_station=workbench
-input=iron_bar;16
+input=iron_bar;12
 output=anvil
-
-[bamboo_block_(wall)]
-input=bamboo_wall;4
-output=bamboo_block
-
-[bamboo_block_(platforms)]
-input=bamboo_platform;2
-output=bamboo_block
-
-[bamboo_wall]
-input=bamboo_block
-output=bamboo_wall
-count=4
-
-[bamboo_platform]
-input=bamboo_block
-output=bamboo_platform
-count=2

@@ -450,6 +450,17 @@ static bool c_listcraftable(Console &console, std::vector<std::string> &args, Ga
    return true;
 }
 
+// Some commands that we won't include in help. Normies will NEVER find out!111
+
+static bool c_divineintelect(Console &console, std::vector<std::string> &args, GameState &state) {
+   for (int i = 0; i < MAX_LINES; ++i) {
+      constexpr static std::initializer_list<Color> colors = {RED, ORANGE, YELLOW, LIME, GREEN, SKYBLUE, BLUE, PURPLE, PINK};
+      std::string name = getRandomLineFromFile("assets/config/adjectives.txt") + " " + getRandomLineFromFile("assets/config/nouns.txt");
+      console.output(name, randomElement(colors));
+   }
+   return true;
+}
+
 // Command map
 
 static const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::string>&, GameState&)> COMMANDS {
@@ -458,7 +469,7 @@ static const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::
    {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew}, {"fillw", c_fillw}, {"placeq", c_placeq},
    {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list}, {"listitems", c_listitems},
    {"listblocks", c_listblocks}, {"listfurniture", c_listfurniture}, {"listliquids", c_listliquids}, {"furniturecount", c_furniturecount},
-   {"craft", c_craft}, {"listcraftable", c_listcraftable}
+   {"craft", c_craft}, {"listcraftable", c_listcraftable}, {"divineintelect", c_divineintelect}
 };
 
 // Init
