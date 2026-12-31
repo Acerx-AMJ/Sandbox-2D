@@ -26,12 +26,12 @@ void State::updateStateLogic() {
       updateResponsiveness();
    }
 
-   updatePopups(dt);
-   updateInput();
    if (IsKeyPressed(KEY_F11)) {
       ToggleBorderlessWindowed();
    }
 
+   updateInput();
+   updatePopups(dt);
    alwaysUpdate();
    if (anyPopups()) {
       return;

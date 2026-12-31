@@ -1,5 +1,4 @@
 ### Right Now
-- lightmap, light color, range in liquid config
 - implement block replacing
 - fix bug where a block in front of wall does not allow use of hammer and so on
 - validate data where min & max and stuff and fix old errors there

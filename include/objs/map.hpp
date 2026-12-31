@@ -19,7 +19,7 @@ constexpr inline float SOLID_LIGHT_FALLOFF = 3.0f;
 constexpr inline float LIQUID_LIGHT_FALLOFF = 3.0f;
 constexpr inline float LIQUID_SKY_STRENGTH = 0.6f;
 constexpr inline Color SKY_LIGHT_DAY = WHITE;
-constexpr inline Color SKY_LIGHT_NIGHT = {45, 45, 60, 255};
+constexpr inline Color SKY_LIGHT_NIGHT = {15, 15, 25, 255};
 
 // Block data
 

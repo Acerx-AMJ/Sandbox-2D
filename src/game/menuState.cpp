@@ -45,11 +45,11 @@ MenuState::MenuState() {
 
    // Init world selection screen
    worldSearchBar.init(searchBarTexture, TOP_LEFT, MAX_WORLD_NAME_SIZE, "Search for a World...");
-   deleteButton.init(buttonTexture, CENTER, "Delete World", "D");
-   renameButton.init(buttonTexture, CENTER, "Rename World", "F2");
+   deleteButton.init(buttonTexture, CENTER, "Delete", "D");
+   renameButton.init(buttonTexture, CENTER, "Rename", "F2");
    backButton.init(buttonTexture, CENTER, "Back");
    favoriteButton.init(buttonTexture, CENTER, "Favorite", "F");
-   playWorldButton.init(buttonTexture, CENTER, "Play World");
+   playWorldButton.init(buttonTexture, CENTER, "Play");
    newButton.init(buttonTexture, CENTER, "New", "N");
    loadWorldButtons();
 
@@ -251,10 +251,10 @@ void MenuState::updateLevelSelection() {
    playWorldButton.update(dt);
 
    if (IsKeyDown(KEY_LEFT_SHIFT) && !allWorlds.empty()) {
-      deleteButton.text = "Delete All Worlds";
+      deleteButton.text = "Delete All";
       deleteButton.disabled = false;
    } else {
-      deleteButton.text = "Delete World";
+      deleteButton.text = "Delete";
    }
 
    if (deleteButton.clicked || (!deleteButton.disabled && handleKeyPressWithSound(KEY_D, "click"))) {

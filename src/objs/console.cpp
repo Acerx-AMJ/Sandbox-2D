@@ -93,7 +93,6 @@ static bool c_help(Console &console, std::vector<std::string> &args, GameState&)
    console.output("tp [X] [Y] - teleport player to the given coordinates.");
    console.output("spawnpoint [X] [Y] - set player spawn point to the given coordinates.");
    console.output("pos - show current coordinates.");
-   console.output("hp/maxhp [HP] - set health/maximum health.");
    console.output("kill - kill the player.");
    console.output("place [ID/NAME] [X] [Y] - set block with the id/name at the given coordinates.");
    console.output("fill [ID/NAME] [SX] [SY] [DX] [DY] - fill blocks with the id/name from coordinates (SX; SY) to (DX; DY).");
@@ -167,17 +166,6 @@ static bool c_clear(Console &console, std::vector<std::string> &args, GameState 
 
 static bool c_exit(Console &console, std::vector<std::string> &args, GameState &state) {
    console.input.typing = false;
-   return true;
-}
-
-// Accounts as both HP and MAXHP command
-static bool c_hp(Console &console, std::vector<std::string> &args, GameState &state) {
-   int hp;
-   if (!checkArgs(console, args, 2, 2) || !parseInt(console, args, 1, hp)) return false;
-   state.player.timeSinceLastDamage = state.player.timeSpentRegenerating = 0.0f;
-   (args[0] == "maxhp" ? state.player.maxHearts : state.player.hearts) = hp;
-   state.player.hearts = std::min(state.player.maxHearts, state.player.hearts);
-   console.output(TextFormat("%s: set health to %d.", args[0].c_str(), hp));
    return true;
 }
 
@@ -464,11 +452,12 @@ static bool c_divineintelect(Console &console, std::vector<std::string> &args, G
 // Command map
 
 static const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::string>&, GameState&)> COMMANDS {
-   {"help", c_help}, {"echo", c_echo}, {"tp", c_tp}, {"spawnpoint", c_spawnpoint}, {"pos", c_pos}, {"clear", c_clear},
-   {"cinv", c_cinv}, {"exit", c_exit}, {"hp", c_hp}, {"maxhp", c_hp}, {"kill", c_kill}, {"time", c_time}, {"hist", c_hist},
-   {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew}, {"fillw", c_fillw}, {"placeq", c_placeq},
-   {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give}, {"set", c_set}, {"list", c_list}, {"listitems", c_listitems},
-   {"listblocks", c_listblocks}, {"listfurniture", c_listfurniture}, {"listliquids", c_listliquids}, {"furniturecount", c_furniturecount},
+   {"help", c_help}, {"echo", c_echo}, {"tp", c_tp}, {"spawnpoint", c_spawnpoint}, {"pos", c_pos},
+   {"clear", c_clear}, {"cinv", c_cinv}, {"exit", c_exit}, {"kill", c_kill}, {"time", c_time},
+   {"hist", c_hist}, {"chist", c_chist}, {"place", c_place}, {"fill", c_fill}, {"placew", c_placew},
+   {"fillw", c_fillw}, {"placeq", c_placeq}, {"fillq", c_fillq}, {"placef", c_placef}, {"give", c_give},
+   {"set", c_set}, {"list", c_list}, {"listitems", c_listitems}, {"listblocks", c_listblocks},
+   {"listfurniture", c_listfurniture}, {"listliquids", c_listliquids}, {"furniturecount", c_furniturecount},
    {"craft", c_craft}, {"listcraftable", c_listcraftable}, {"divineintelect", c_divineintelect}
 };
 
@@ -497,7 +486,8 @@ void Console::init(GameState &state) {
       {"camera.offset.x", &state.camera.offset.x}, {"camera.offset.y", &state.camera.offset.y},
       {"camera.target.x", &state.camera.target.x}, {"camera.target.y", &state.camera.target.y},
       {"camera.rotation", &state.camera.rotation}, {"camera.zoom", &state.camera.zoom},
-      {"camera.zoom.min", &state.minCameraZoom}, {"camera.zoom.max", &state.maxCameraZoom}, {"camera.follow_speed", &state.cameraFollowSpeed},
+      {"camera.zoom.min", &state.minCameraZoom}, {"camera.zoom.max", &state.maxCameraZoom},
+      {"camera.follow_speed", &state.cameraFollowSpeed}, {"map.time_speed", &state.timeSpeed},
    };
 }
 

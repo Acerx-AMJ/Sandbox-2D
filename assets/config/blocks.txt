@@ -149,8 +149,6 @@ drop_table=obsidian
 break_speed=2.3
 tool_power=1
 tool_power_required=true
-light_range=6
-light_color=1,0,1
 
 [snow]
 attributes=solid,sand

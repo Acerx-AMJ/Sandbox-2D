@@ -83,6 +83,7 @@ struct GameState: public State {
    float timeToRespawn = TIME_TO_RESPAWN;
    float maxPickupRange = DEFAULT_PICKUP_RANGE;
    float maxToolRange = DEFAULT_TOOL_RANGE;
+   float timeSpeed = 1.0f;
 
    // Assets
 

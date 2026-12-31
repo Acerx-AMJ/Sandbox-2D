@@ -65,7 +65,7 @@ GameState::~GameState() {
 
 void GameState::update() {
    const float delta = (phase != Phase::playing ? 0.0f : player.delta.x * dt);
-   background.update(delta, delta, (phase == Phase::paused ? 0.0f : dt));
+   background.update(delta, delta, (phase == Phase::paused ? 0.0f : dt * timeSpeed));
 
    if (phase != Phase::died && !console.input.typing) {
       pauseButton.update(dt);

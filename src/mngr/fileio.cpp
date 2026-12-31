@@ -5,7 +5,7 @@
 #include <fstream>
 
 // Please increment after any breaking changes to warn players about corrupted worlds
-constexpr static int FILE_VERSION = 14;
+constexpr static int FILE_VERSION = 15;
 
 // Save and load functions must follow the same data arrangement. save here takes in optional arguments since world generator
 // does not have them
@@ -21,8 +21,29 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
 
    // Write basic data. we check for inventory here since freshly generated maps don't pass it. and there's no reason
    // to save the time and moon phase of the main menu.
-   float timeOfDay = (state ? state->background.currentTime : 0);
-   int moonPhase = (state ? state->background.moonPhase : 0);
+   float timeOfDay = 6;
+   int moonPhase = 0;
+   int respawnTime = TIME_TO_RESPAWN;
+   int pickupRange = DEFAULT_PICKUP_RANGE;
+   int toolRange = DEFAULT_TOOL_RANGE;
+   int blockPlacementSpeed = DEFAULT_BLOCK_PLACEMENT_SPEED;
+   int physicsTicks = DEFAULT_PHYSICS_TICKS;
+   float timeSpeed = 1.0f;
+   bool lightingEnabled = true;
+   bool liquidShaderEnabled = true;
+
+   if (state) {
+      timeOfDay = state->background.currentTime;
+      moonPhase = state->background.moonPhase;
+      respawnTime = state->timeToRespawn;
+      pickupRange = state->maxPickupRange;
+      toolRange = state->maxToolRange;
+      blockPlacementSpeed = state->player.blockPlacementSpeed;
+      physicsTicks = state->physics.ticks;
+      timeSpeed = state->timeSpeed;
+      lightingEnabled = state->map.lightingEnabled;
+      liquidShaderEnabled = state->map.liquidShaderEnabled;
+   }
 
    file.write(reinterpret_cast<const char*>(&FILE_VERSION), sizeof(FILE_VERSION));
    file.write(reinterpret_cast<const char*>(&playerSpawnPosition.x), sizeof(playerSpawnPosition.x));
@@ -38,6 +59,14 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
    file.write(reinterpret_cast<const char*>(&zoom), sizeof(zoom));
    file.write(reinterpret_cast<const char*>(&timeOfDay), sizeof(timeOfDay));
    file.write(reinterpret_cast<const char*>(&moonPhase), sizeof(moonPhase));
+   file.write(reinterpret_cast<const char*>(&respawnTime), sizeof(respawnTime));
+   file.write(reinterpret_cast<const char*>(&pickupRange), sizeof(pickupRange));
+   file.write(reinterpret_cast<const char*>(&toolRange), sizeof(toolRange));
+   file.write(reinterpret_cast<const char*>(&blockPlacementSpeed), sizeof(blockPlacementSpeed));
+   file.write(reinterpret_cast<const char*>(&physicsTicks), sizeof(physicsTicks));
+   file.write(reinterpret_cast<const char*>(&timeSpeed), sizeof(timeSpeed));
+   file.write(reinterpret_cast<const char*>(&lightingEnabled), sizeof(lightingEnabled));
+   file.write(reinterpret_cast<const char*>(&liquidShaderEnabled), sizeof(liquidShaderEnabled));
 
    // Write inventory
    if (state) {
@@ -229,6 +258,14 @@ void loadWorldData(const std::string &name, GameState &state) {
    file.read(reinterpret_cast<char*>(&state.camera.zoom), sizeof(state.camera.zoom));
    file.read(reinterpret_cast<char*>(&state.background.currentTime), sizeof(state.background.currentTime));
    file.read(reinterpret_cast<char*>(&state.background.moonPhase), sizeof(state.background.moonPhase));
+   file.read(reinterpret_cast<char*>(&state.timeToRespawn), sizeof(state.timeToRespawn));
+   file.read(reinterpret_cast<char*>(&state.maxPickupRange), sizeof(state.maxPickupRange));
+   file.read(reinterpret_cast<char*>(&state.maxToolRange), sizeof(state.maxToolRange));
+   file.read(reinterpret_cast<char*>(&state.player.blockPlacementSpeed), sizeof(state.player.blockPlacementSpeed));
+   file.read(reinterpret_cast<char*>(&state.physics.ticks), sizeof(state.physics.ticks));
+   file.read(reinterpret_cast<char*>(&state.timeSpeed), sizeof(state.timeSpeed));
+   file.read(reinterpret_cast<char*>(&state.map.lightingEnabled), sizeof(state.map.lightingEnabled));
+   file.read(reinterpret_cast<char*>(&state.map.liquidShaderEnabled), sizeof(state.map.liquidShaderEnabled));
    state.map.init();
 
    // Read inventory
