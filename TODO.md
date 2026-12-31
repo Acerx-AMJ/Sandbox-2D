@@ -1,6 +1,5 @@
 ### Right Now
 - implement block replacing
-- fix bug where a block in front of wall does not allow use of hammer and so on
 - validate data where min & max and stuff and fix old errors there
 - make it so block placing animations plays as fast as the action speed
 

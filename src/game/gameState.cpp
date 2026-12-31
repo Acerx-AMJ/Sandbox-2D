@@ -217,7 +217,7 @@ void GameState::render() {
    if (player.breakTime != 0.0f) {
       int textureX = (player.breakTime / player.breakSpeed) * 5;
       int tsize = (breakingTexture.height);
-      DrawTexturePro(breakingTexture, R4(textureX * tsize, 0, tsize, tsize), R4(player.lastBreakingX, player.lastBreakingY, 1, 1), V2(), 0, (player.breakingWall ? WALL_TINT : WHITE));
+      DrawTexturePro(breakingTexture, R4(textureX * tsize, 0, tsize, tsize), R4(playerBehavior.lastBreakingX, playerBehavior.lastBreakingY, 1, 1), V2(), 0, WHITE);
    }
 
    // Render breath dynamically

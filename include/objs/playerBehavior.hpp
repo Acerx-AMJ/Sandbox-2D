@@ -4,6 +4,10 @@
 struct PlayerBehavior {
    void init();
    void update(struct Map &map, struct Player &player, struct Inventory &inventory, Vector2 mousePos, Vector2 playerCenter, float toolRange, float dt);
+
+   bool handleLeftClick(Map &map, Player &player, Inventory &inventory, int x, int y, float dt);
+   bool handleRightClick(Map &map, Player &player, Inventory &inventory, int x, int y);
+
    void pushDropTable(Inventory &inventory, droptableid_t id);
    void renderPreview(Map &map, Player &player, Inventory &inventory, Vector2 mousePos, Vector2 playerCenter, float toolRange);
 
@@ -14,9 +18,15 @@ struct PlayerBehavior {
 
    Furniture furniturePreview;
    blockid_t oldBlockBelowPreview = 0;
+   bool flippedPreviewX = false;
    int previewOffsetX = 0;
    int previewOffsetY = 0;
-   bool flippedPreviewX = false;
+
+   bool wasBreakingFurniture = false;
+   bool wasBreakingWall = false;
+   bool wasBreakingBlock = false;
+   int lastBreakingX = 0;
+   int lastBreakingY = 0;
 
    Shader waterPreviewShader;
    int waterPreviewTimeLocation = 0;

@@ -86,11 +86,7 @@ struct Player {
    float blockPlacementSpeed = DEFAULT_BLOCK_PLACEMENT_SPEED;
    float blockPlacementTimer = 0.0f;
 
-   bool breakingFurniture = false;
-   bool breakingWall = false;
    int breakAnimation = 0;
-   int lastBreakingX = 0;
-   int lastBreakingY = 0;
    bool breakingBlock = false;
    float breakTime = 0.0f;
    float breakSpeed = 0.0f;
