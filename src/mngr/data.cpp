@@ -165,18 +165,18 @@ inline static bool readRecipeInputs(std::vector<RecipeInput> &inputs, std::unord
    for (const std::string &value: values) {
       std::vector<std::string> input = clean(split(value, ';'));
       if (input.empty() || input.size() > 2) {
-         log(WARNING, "[%s]: Invalid input, expected item name and count, got %zu element object instead.\n", header.name.c_str(), input.size());
+         log(WARNING, "[%s]: Invalid input '%s', expected item name and count, got %zu element object instead.\n", header.name.c_str(), value.c_str(), input.size());
          continue;
       }
 
       if (!Items.isNameValid(input[0])) {
-         log(WARNING, "[%s]: Invalid input, expected first element to be an item name.\n", header.name.c_str());
+         log(WARNING, "[%s]: Invalid input '%s', expected first element to be an item name.\n", header.name.c_str(), value.c_str());
          continue;
       }
 
       itemid_t id = Items.getID(input[0]);
       if (!usedItems.insert(id).second) {
-         log(WARNING, "[%s]: Invalid input, do not define the same item '%s' multiple times.\n", header.name.c_str(), input[0].c_str());
+         log(WARNING, "[%s]: Invalid input '%s', do not define the same item '%s' multiple times.\n", header.name.c_str(), value.c_str(), input[0].c_str());
          continue;
       }
 
@@ -236,6 +236,11 @@ void loadBlockData(const std::vector<Header> &headers) {
             || readColor(data.lightColor, value, field, header, "light_color")
             || invalidField(header, field);
       }
+
+      if (data.grassGrowSpeedMax < data.grassGrowSpeedMin) {
+         log(WARNING, "[%s]: grass_grow_speed_min (%d) <= grass_grow_speed_max (%d) failed. Swapping...\n", header.name.c_str(), data.grassGrowSpeedMin, data.grassGrowSpeedMax);
+         std::swap(data.grassGrowSpeedMin, data.grassGrowSpeedMax);
+      }
       defaultTexture(noTexture, data.texture, header);
       Blocks.set(header.name, data);
    }
@@ -257,6 +262,11 @@ void loadLiquidData(const std::vector<Header> &headers) {
             || readColor(data.lightColor, value, field, header, "light_color")
             || readLiquidConversionTable(data.conversionTable, value, field, header, "conversion")
             || invalidField(header, field);
+      }
+
+      if (data.damageMax < data.damageMin) {
+         log(WARNING, "[%s]: damage_min (%d) <= damage_max (%d) failed. Swapping...\n", header.name.c_str(), data.damageMin, data.damageMax);
+         std::swap(data.damageMin, data.damageMax);
       }
       defaultTexture(noTexture, data.texture, header);
       Liquids.set(header.name, data);
@@ -296,6 +306,15 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             || readBool(data.tool.powerRequired, value, field, header, "tool_power_required")
             || readEnum(data.tool.type, ToolTypes, value, field, header, "tool_type")
             || invalidField(header, field);
+      }
+
+      if (data.treeSizeMax < data.treeSizeMin) {
+         log(WARNING, "[%s]: tree_size_min (%d) <= tree_size_max (%d) failed. Swapping...\n", header.name.c_str(), data.treeSizeMin, data.treeSizeMax);
+         std::swap(data.treeSizeMin, data.treeSizeMax);
+      }
+      if (data.saplingGrowSpeedMax < data.saplingGrowSpeedMin) {
+         log(WARNING, "[%s]: sapling_grow_speed_min (%.2f) <= sapling_grow_speed_max (%.2f) failed. Swapping...\n", header.name.c_str(), data.saplingGrowSpeedMin, data.saplingGrowSpeedMax);
+         std::swap(data.saplingGrowSpeedMin, data.saplingGrowSpeedMax);
       }
       defaultTexture(noTexture, data.texture, header);
       setFurniture(header.name, data, saplingSoils, treeSoils);
@@ -346,11 +365,11 @@ void loadDropTableData(const std::vector<Header> &headers) {
          for (auto &[item, values]: dictionary) {
             std::vector<std::string> array = clean(split(values, ';'));
             if (array.size() > 3) {
-               log(WARNING, "loadDropTableData: Too many values for drop table '%s=%s'.\n", item.c_str(), values.c_str());
+               log(WARNING, "[%s] '%s': Too many values for drop table '%s=%s'.\n", header.name.c_str(), field.c_str(), item.c_str(), values.c_str());
                continue;
             }
             if (!Items.isNameValid(item)) {
-               log(WARNING, "loadDropTableData: Item '%s' does not exist.\n", item.c_str());
+               log(WARNING, "[%s] '%s': Item '%s' does not exist.\n", header.name.c_str(), field.c_str(), item.c_str());
                continue;
             }
             itemid_t id = Items.getID(item);

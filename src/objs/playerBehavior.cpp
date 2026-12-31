@@ -126,7 +126,7 @@ bool PlayerBehavior::handleRightClick(Map &map, Player &player, Inventory &inven
       }
    }
    player.placeBlock();
-   player.toolBreakMultiplier = (1.0f / player.blockPlacementSpeed) / 5.0f;
+   player.toolBreakMultiplier = (1.0f / (player.blockPlacementSpeed == 0.0f ? 1.0f : player.blockPlacementSpeed)) / 5.0f;
 
    if (data.action == ItemActionType::placeBlock && map.isNotSolid(x, y) && (obstruction != BreakTarget::none || map.blockNear(x, y))) {
       map.setBlock(x, y, data.block);

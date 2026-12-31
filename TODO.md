@@ -1,5 +1,4 @@
 ### Right Now
-- validate data where min & max and stuff and fix old errors there
 - add scrolling to the creative/recipe menu
 - make loading and config easier with defaults (especially drop tables)
 
