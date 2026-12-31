@@ -21,12 +21,12 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
 
    // Write basic data. we check for inventory here since freshly generated maps don't pass it. and there's no reason
    // to save the time and moon phase of the main menu.
-   float timeOfDay = 6;
+   float timeOfDay = 37.5f; // 9.5 in console time
    int moonPhase = 0;
-   int respawnTime = TIME_TO_RESPAWN;
-   int pickupRange = DEFAULT_PICKUP_RANGE;
-   int toolRange = DEFAULT_TOOL_RANGE;
-   int blockPlacementSpeed = DEFAULT_BLOCK_PLACEMENT_SPEED;
+   float respawnTime = TIME_TO_RESPAWN;
+   float pickupRange = DEFAULT_PICKUP_RANGE;
+   float toolRange = DEFAULT_TOOL_RANGE;
+   float blockPlacementSpeed = DEFAULT_BLOCK_PLACEMENT_SPEED;
    int physicsTicks = DEFAULT_PHYSICS_TICKS;
    float timeSpeed = 1.0f;
    bool lightingEnabled = true;

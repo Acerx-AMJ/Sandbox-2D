@@ -224,6 +224,21 @@ input=jungle_planks,coal
 output=torch
 count=4
 
+[jungle_torch]
+input=bamboo_block,coal
+output=jungle_torch
+count=4
+
+[ice_torch]
+input=ice,coal
+output=ice_torch
+count=4
+
+[desert_torch]
+input=sand;2,coal
+output=desert_torch
+count=4
+
 [lamp]
 input=torch;4,planks
 output=lamp

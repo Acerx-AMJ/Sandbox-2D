@@ -198,6 +198,21 @@ action=place_block
 block=torch
 texture=torch_item
 
+[jungle_torch]
+action=place_block
+block=jungle_torch
+texture=torch_jungle_item
+
+[ice_torch]
+action=place_block
+block=ice_torch
+texture=torch_ice_item
+
+[desert_torch]
+action=place_block
+block=desert_torch
+texture=torch_desert_item
+
 [honey_block]
 action=place_block
 block=honey_block
