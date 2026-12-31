@@ -3,9 +3,9 @@
 # texture=TEXTURE_NAME # name of texture (assets/sprites/blocks/dirt.png -> dirt) or empty for none. defaults to liquid name
 # update_speed=UPDATE_TIME # frames to update liquid once. physics runs at 60 FPS
 # conversion=LIQUID_NAME=BLOCK_NAME,... # conversion table on contact with other liquids
+# light_range=NUMBER # light range in tiles. the liquid will emit light if range is nonzero
+# light_color=R,G,B # the color of the light in RGB [0; 1], where 1,1,1 is white and 0,0,0 is black
 # move_speed_multiplier=NUMBER # player move speed multiplier in the liquid. when player is in multiple liquids, the one with the lowest multiplier is picked
-# glow=true/false # does the liquid emit a glow
-# natural_light=true/false # does the liquid emit natural day light (like water)
 # damage_player=true/false # should liquid damage player on contact
 # damage_min=NUMBER # minimum damage
 # damage_max=NUMBER # maximum damage 
@@ -18,13 +18,13 @@
 update_speed=1
 conversion=lava=obsidian,honey=honey_block
 move_speed_multiplier=0.85
-natural_light=true
 
 [lava]
 update_speed=2
 conversion=water=obsidian,honey=crispy_honey_block
+light_range=6
+light_color=1,0.5,0
 move_speed_multiplier=0.6
-glow=true
 damage_player=true
 damage_min=20
 damage_max=30
@@ -33,4 +33,3 @@ damage_max=30
 update_speed=4
 conversion=water=honey_block,lava=crispy_honey_block
 move_speed_multiplier=0.5
-natural_light=true

@@ -106,6 +106,8 @@ bool PhysicsHandler::handleLiquidToBlock(Map &map, int x, int y, liquidid_t id) 
       if (map.liquidHeights[neighbor] == 0) {
          map.liquidTypes[neighbor] = 0;
       }
+      map.updateLight(x, y);
+      map.updateLight(nx, ny);
       map.setBlock(blockX, blockY, block->second);
       break;
    }
@@ -130,6 +132,8 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
       return;
    } else if (map.isAnyLiquid(x, y + 1) && map.isLiquidOfType(x, y + 1, id) && map.getLiquidHeight(x, y + 1) < MAX_LIQUID_LAYERS) {
       applyFlowDown(map.liquidHeights[y * map.sizeX + x], map.liquidHeights[(y + 1) * map.sizeX + x]);
+      map.updateLight(x, y);
+      map.updateLight(x, y + 1);
    }
 
    height = map.getLiquidHeight(x, y);
@@ -161,12 +165,14 @@ void PhysicsHandler::updateLiquid(Map &map, int x, int y, liquidid_t id) {
          map.liquidTypes[target] = id;
          map.liquidHeights[source] -= amount;
          map.liquidHeights[target] += amount;
+         map.updateLight(x + directions[k], y);
       }
    }
 
    if (map.liquidHeights[source] == 0) {
       map.liquidTypes[source] = 0;
    }
+   map.updateLight(x, y);
 }
 
 // Handle blocks

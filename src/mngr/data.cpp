@@ -87,6 +87,7 @@ inline static bool readFloat(float &set, const std::string &value, const std::st
 inline static bool readInt(int &set, const std::string &value, const std::string &field, const Header &header, const char *label) { return readValue("integer", getIntValue, set, value, field, header, label); }
 inline static bool readBool(bool &set, const std::string &value, const std::string &field, const Header &header, const char *label) { return readValue("boolean", getBoolValue, set, value, field, header, label); }
 inline static bool readV2(Vector2 &set, const std::string &value, const std::string &field, const Header &header, const char *label) { return readValueSep("vector2", getV2Value, set, value, field, header, label); }
+inline static bool readColor(Color &set, const std::string &value, const std::string &field, const Header &header, const char *label) { return readValueSep("color", getColorValue, set, value, field, header, label); }
 
 inline static bool readTexture(bool &noTexture, Texture &texture, const std::string &value, const std::string &field, const char *label) {
    if (field != label) return false;
@@ -231,6 +232,8 @@ void loadBlockData(const std::vector<Header> &headers) {
             || readBlockAttributes(data.attributes, value, field, header, "attributes")
             || readInt(data.grassGrowSpeedMin, value, field, header, "grass_grow_speed_min")
             || readInt(data.grassGrowSpeedMax, value, field, header, "grass_grow_speed_max")
+            || readInt(data.lightRange, value, field, header, "light_range")
+            || readColor(data.lightColor, value, field, header, "light_color")
             || invalidField(header, field);
       }
       defaultTexture(noTexture, data.texture, header);
@@ -247,11 +250,11 @@ void loadLiquidData(const std::vector<Header> &headers) {
          readTexture(noTexture, data.texture, value, field, "texture")
             || readInt(data.updateSpeed, value, field, header, "update_speed")
             || readFloat(data.moveSpeedMultiplier, value, field, header, "move_speed_multiplier")
-            || readBool(data.naturalLight, value, field, header, "natural_light")
-            || readBool(data.glow, value, field, header, "glow")
             || readBool(data.damagePlayer, value, field, header, "damage_player")
             || readInt(data.damageMin, value, field, header, "damage_min")
             || readInt(data.damageMax, value, field, header, "damage_max")
+            || readInt(data.lightRange, value, field, header, "light_range")
+            || readColor(data.lightColor, value, field, header, "light_color")
             || readLiquidConversionTable(data.conversionTable, value, field, header, "conversion")
             || invalidField(header, field);
       }

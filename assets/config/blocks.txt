@@ -1,6 +1,6 @@
 # lines starting with '#' are ignored. white space is trimmed automatically
 # [BLOCK_NAME]
-# attributes=ATTRIBUTE1,ATTRIBUTE2,... # empty,grass,dirt,sand,ice,solid,platform,translucent,lightsource,torch,flowable,sticky,bouncy
+# attributes=ATTRIBUTE1,ATTRIBUTE2,... # empty,grass,dirt,sand,ice,solid,platform,translucent,torch,flowable,sticky,bouncy
 # texture=TEXTURE_NAME # name of texture (assets/sprites/blocks/dirt.png -> dirt) or empty for none. defaults to block name
 # drop_table=DROP_TABLE_NAME # name of drop table (assets/config/drop_tables.txt). defaults to no drop
 # break_speed=NUMBER # time to break
@@ -12,6 +12,8 @@
 # tool_power_wall=NUMBER
 # tool_power_required_wall=true/false
 # tool_type_wall=pickaxe/axe/hammer
+# light_range=NUMBER # light range in tiles. the block will emit light if range is nonzero
+# light_color=R,G,B # the color of the light in RGB [0; 1], where 1,1,1 is white and 0,0,0 is black
 
 # grass_grow_speed_min=NUMBER # amount of physics updates to grow/destroy the grass
 # grass_grow_speed_max=NUMBER # is used for both dirt and grass
@@ -147,6 +149,8 @@ drop_table=obsidian
 break_speed=2.3
 tool_power=1
 tool_power_required=true
+light_range=6
+light_color=1,0,1
 
 [snow]
 attributes=solid,sand
@@ -192,14 +196,18 @@ drop_table=bamboo_platform
 break_speed=0.35
 
 [lamp]
-attributes=solid,lightsource
+attributes=solid
 drop_table=lamp
 break_speed=0.5
+light_range=16
+light_color=1,1,0.5
 
 [torch]
-attributes=translucent,lightsource,torch,flowable
+attributes=translucent,torch,flowable
 drop_table=torch
 break_speed=0.2
+light_range=13
+light_color=1,0.9,0.4
 
 [honey_block]
 attributes=solid,sticky

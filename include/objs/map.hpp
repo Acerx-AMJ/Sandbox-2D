@@ -10,6 +10,17 @@ constexpr inline liquidlayer_t MIN_LIQUID_LAYERS = MAX_LIQUID_LAYERS / 8;
 constexpr inline liquidlayer_t LIQUID_TO_BLOCK_THRESHOLD = MAX_LIQUID_LAYERS / 4;
 constexpr inline liquidlayer_t PLAYER_LIQUID_TRESHOLD = MAX_LIQUID_LAYERS / 2;
 
+constexpr inline int MAX_LIGHT_RANGE = 16;
+constexpr inline int LIGHT_PASSES = 2;
+constexpr inline int LIGHT_SCALE = 2;
+constexpr inline int LIGHT_CHUNK_SIZE = 16;
+constexpr inline float SKY_LIGHT_RANGE = 8.0f;
+constexpr inline float SOLID_LIGHT_FALLOFF = 3.0f;
+constexpr inline float LIQUID_LIGHT_FALLOFF = 3.0f;
+constexpr inline float LIQUID_SKY_STRENGTH = 0.6f;
+constexpr inline Color SKY_LIGHT_DAY = WHITE;
+constexpr inline Color SKY_LIGHT_NIGHT = {45, 45, 60, 255};
+
 // Block data
 
 enum class TileType: unsigned char {
@@ -26,11 +37,10 @@ enum class BlockType: unsigned short {
    solid        = 1 <<  5,
    platform     = 1 <<  6,
    translucent  = 1 <<  7,
-   lightsource  = 1 <<  8,
-   torch        = 1 <<  9,
-   flowable     = 1 << 10,
-   sticky       = 1 << 11,
-   bouncy       = 1 << 12,
+   torch        = 1 <<  8,
+   flowable     = 1 <<  9,
+   sticky       = 1 << 10,
+   bouncy       = 1 << 11,
 };
 
 constexpr inline BlockType operator | (BlockType lhs, BlockType rhs) {
@@ -62,6 +72,12 @@ struct Wall {
    BlockType type = BlockType::empty | BlockType::translucent | BlockType::flowable;
 };
 
+struct LightCell {
+   float value[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+   float step[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+   float falloff = 1.0f;
+};
+
 // Registries
 
 struct BlockData {
@@ -72,6 +88,8 @@ struct BlockData {
    blockid_t dirtGrassOpposite = 0;
    int grassGrowSpeedMin = 100;
    int grassGrowSpeedMax = 255;
+   int lightRange = 0;
+   Color lightColor = WHITE;
 };
 
 struct LiquidData {
@@ -79,11 +97,11 @@ struct LiquidData {
    int updateSpeed = 0;
    std::unordered_map<liquidid_t, blockid_t> conversionTable;
    float moveSpeedMultiplier = 1.0f;
-   bool naturalLight = false;
-   bool glow = false;
    bool damagePlayer = false;
    int damageMin = 0;
    int damageMax = 0;
+   int lightRange = 0;
+   Color lightColor = WHITE;
 };
 
 extern Registry<BlockData, blockid_t> Blocks;
@@ -152,14 +170,28 @@ struct Map {
    liquidid_t getLiquidId(int x, int y) const;
    LiquidData &getLiquidData(int x, int y) const;
 
+   // Lighting
+
+   unsigned long long getLightKey(int x, int y) const;
+   void updateLight(int x, int y);
+   void updateLights(int i, int n);
+   void bakeLighting(int minX, int minY, int maxX, int maxY);
+
    // Render
 
-   void renderLight(const Camera2D &camera, Texture2D &texture, float x, float y, const Vector2 &size, const Color &color);
-   void render(const std::vector<struct DroppedItem> &droppedItems, const struct Player &player, float accumulator, float lightFade, const Rectangle &cameraBounds, const Camera2D &camera);
+   void renderLighting(const Rectangle &cameraBounds, float lightFade);
+   void render(const std::vector<struct DroppedItem> &droppedItems, const struct Player &player, float accumulator, float lightFade, const Rectangle &cameraBounds);
 
    // Members
 
-   RenderTexture lightmap {0};
+   Texture2D lightmap {0};
+   Rectangle lightView {0};
+   Color lightSky {0};
+   std::vector<LightCell> lightCells;
+   std::vector<Color> lightBlocks, lightPixels;
+   std::vector<unsigned long long> lightKeys;
+   std::vector<bool> lightChunks;
+
    std::vector<Block> blocks;
    std::vector<Wall> walls;
    std::vector<liquidlayer_t> liquidHeights;

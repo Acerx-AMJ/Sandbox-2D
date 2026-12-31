@@ -115,10 +115,6 @@ void GameState::updateResponsiveness() {
    continueButton.rect = mapRatioToArea(R4(V2(0.5f, 0.5f), BUTTON_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
    menuButton.rect = mapRatioToArea(R4(V2(0.5f, 0.5f + padding.y), BUTTON_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
    pauseButton.rect = mapRatioToArea(R4(V2(1.0f, 1.0f) - rawPadding, BUTTON_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
-
-   // must update map's lightmap due to the render texture being fixed to the screen size
-   if (map.lightmap.id != 0) UnloadRenderTexture(map.lightmap);
-   map.lightmap = LoadRenderTexture(GetScreenWidth() / 2, GetScreenHeight() / 2);
 }
 
 // Update playing
@@ -333,7 +329,7 @@ void GameState::render() {
    background.render();
 
    BeginMode2D(camera);
-   map.render(droppedItems, player, accumulator, background.fade, cameraBounds, camera);
+   map.render(droppedItems, player, accumulator, background.fade, cameraBounds);
    drawParticles();
 
    if (phase == Phase::died) {
