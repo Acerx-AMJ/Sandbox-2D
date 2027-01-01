@@ -28,6 +28,7 @@ struct FurnitureData {
    int treeBranchChance = 0;
    bool treeIsCactus = false;
    bool treeIsBamboo = false;
+   bool treeIsPalm = false;
    int treeCactusFlowerChance = 0;
    furnitureid_t saplingGrowsInto = 0;
    float saplingGrowSpeedMin = 0.0f;
@@ -35,6 +36,7 @@ struct FurnitureData {
    float craftingRange = 8.0f;
    float interactionRange = 8.0f;
    Vector2 furnitureSize = {0, 0};
+   Vector2 treeTopSize = {3, 2};
    bool shouldFacePlayer = false;
 };
 

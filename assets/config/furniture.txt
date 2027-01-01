@@ -18,10 +18,12 @@
 
 # tree_size_min=NUMBER # minimum size of tree in blocks
 # tree_size_max=NUMBER # maximum size of tree in blocks
+# tree_top_size=3,2 # the size of the tree top. By default it's 3x2 tiles
 # tree_root_chance=0..100 # chance for a tree to grow a root
 # tree_branch_chance=0..100 # chance for a tree to grow a branch
 # tree_is_cactus=true/false # should tree's sprite be treated as a cactus sprite sheet
 # tree_is_bamboo=true/false # whether the tree is actually a bamboo
+# tree_is_palm=true/false # whether or not omit the branch row in the tree sprite
 # tree_cactus_flower_chance=0..100 # cacti alternative top block chance
 # tree_soil=BLOCK_NAME,BLOCK_NAME,... # name of soil blocks (sand, dirt, grass) that the tree is supposed to grow on
 
@@ -80,11 +82,26 @@ tool_type=axe
 type=tree
 tree_size_min=8
 tree_size_max=22
+tree_top_size=3,3
+tree_is_palm=true
 tree_root_chance=0
 tree_branch_chance=0
 tree_soil=sand
 drop_table=palm_planks;1;26;40,tree_seeds;1;0;3
 break_speed=2.0
+tool_type=axe
+
+[palm2]
+type=tree
+tree_size_min=12
+tree_size_max=18
+tree_top_size=3,3
+tree_is_palm=true
+tree_root_chance=0
+tree_branch_chance=0
+tree_soil=sand
+drop_table=palm_planks;1;30;36,tree_seeds;1;0;3
+break_speed=2.2
 tool_type=axe
 
 [pine]
@@ -107,6 +124,18 @@ tree_branch_chance=15
 tree_soil=jungle_grass,mud
 drop_table=jungle_planks;1;24;36,tree_seeds;1;0;3
 break_speed=2.0
+tool_type=axe
+
+[jungle_tree_giant]
+type=tree
+tree_size_min=12
+tree_size_max=26
+tree_top_size=5,3
+tree_root_chance=50
+tree_branch_chance=35
+tree_soil=jungle_grass,mud
+drop_table=jungle_planks;1;32;48,tree_seeds;1;0;6
+break_speed=4.5
 tool_type=axe
 
 [sapling]
@@ -159,6 +188,16 @@ sapling_soil=sand
 break_speed=0.3
 tool_type=pickaxe
 
+[palm2_sapling]
+type=sapling
+size=1,2
+sapling_grows_into=palm2
+sapling_grow_speed_min=35
+sapling_grow_speed_max=230
+sapling_soil=sand
+break_speed=0.3
+tool_type=pickaxe
+
 [pine_sapling]
 type=sapling
 size=1,2
@@ -177,6 +216,17 @@ sapling_grow_speed_min=30
 sapling_grow_speed_max=200
 sapling_soil=jungle_grass,mud
 break_speed=0.3
+tool_type=pickaxe
+
+[jungle_sapling_giant]
+type=sapling
+size=1,2
+texture=jungle_sapling
+sapling_grows_into=jungle_tree_giant
+sapling_grow_speed_min=50
+sapling_grow_speed_max=300
+sapling_soil=jungle_grass,mud
+break_speed=0.6
 tool_type=pickaxe
 
 # Cacti

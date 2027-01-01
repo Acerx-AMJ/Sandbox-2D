@@ -8,8 +8,6 @@
 
 // Registries
 
-constexpr static int TREE_WIDTH = 3;
-
 const std::unordered_map<std::string, FurnitureType> FurnitureTypes {{
    {"none", FurnitureType::none}, {"tree", FurnitureType::tree}, {"sapling", FurnitureType::sapling}, {"walkable", FurnitureType::walkable},
    {"nonwalkable", FurnitureType::nonWalkable}, {"door", FurnitureType::door},
@@ -277,14 +275,14 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
       }
 
       // trees are not placed by top-left but from center-bottom.
-      bool isPalm = (data.treeRootChance == 0 && data.treeBranchChance == 0 && !data.treeIsCactus);
-      int topHeight = (data.treeIsCactus ? 0 : (isPalm ? 3 : 2));
-      int middle = TREE_WIDTH / 2;
+      int topHeight = (data.treeIsCactus ? 0 : data.treeTopSize.y);
+      int topWidth = data.treeTopSize.x;
+      int middle = topWidth / 2;
 
       auto fits = [&](int height) {
          for (int dy = 0; dy < height; ++dy) {
             bool inTop = (dy >= height - topHeight);
-            for (int tx = (inTop ? -middle : 0); tx < (inTop ? TREE_WIDTH - middle : 1); ++tx) {
+            for (int tx = (inTop ? -middle : 0); tx < (inTop ? topWidth - middle : 1); ++tx) {
                if (!map.isNotSolid(x + tx, y - dy)) {
                   return false;
                }
@@ -302,23 +300,30 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
          return {};
       }
       Furniture tree;
-      tree.init(id, x - middle, y - treeHeight + 1, TREE_WIDTH, treeHeight);
+      tree.init(id, x - middle, y - treeHeight + 1, topWidth, treeHeight);
 
       // place the tree top
       if (!data.treeIsCactus) {
-         int topOffset = chance(50) * TREE_WIDTH * data.textureSize;
+         // Pieces are nil by default for trees
+         int size = tree.width * tree.height;
+         for (int i = 0; i < size; ++i) {
+            tree.pieces[i].nil = true;
+         }
+
+         int topOffset = chance(50) * topWidth * data.textureSize;
          for (int dy = 0; dy < topHeight; ++dy) {
-            for (int dx = 0; dx < TREE_WIDTH; ++dx) {
-               int i = dy * TREE_WIDTH + dx;
+            for (int dx = 0; dx < topWidth; ++dx) {
+               int i = dy * topWidth + dx;
                tree.pieces[i].tx = dx * data.textureSize + topOffset;
                tree.pieces[i].ty = dy * data.textureSize;
+               tree.pieces[i].nil = false;
             }
          }
       }
       // initial cactus stub setup
       else {
          for (int dy = 0; dy < treeHeight; ++dy) {
-            int middleI = dy * TREE_WIDTH + middle;
+            int middleI = dy * topWidth + middle;
             int worldY = y - treeHeight + 1 + dy;
             tree.pieces[middleI-1].nil = (dy + 1 == treeHeight || dy == 0 || !map.isNotSolid(x - 1, worldY) || chance(100 - data.treeBranchChance));
             tree.pieces[middleI+1].nil = (dy + 1 == treeHeight || dy == 0 || !map.isNotSolid(x + 1, worldY) || chance(100 - data.treeBranchChance));
@@ -328,18 +333,17 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
       // place the trunk, branches and roots
       int trunkHeight = treeHeight - topHeight;
       for (int dy = 0; dy < trunkHeight; ++dy) {
-         int middleI = (dy + topHeight) * TREE_WIDTH + middle;
+         int middleI = (dy + topHeight) * topWidth + middle;
          int worldY = y - (trunkHeight - 1 - dy);
 
-         if (isPalm) {
+         if (data.treeIsPalm) {
             tree.pieces[middleI].tx = ((dy + 1 != trunkHeight) * 3 + randomInt(0, 2)) * data.textureSize;
             tree.pieces[middleI].ty = 3 * data.textureSize;
-            tree.pieces[middleI-1].nil = true;
-            tree.pieces[middleI+1].nil = true;
+            tree.pieces[middleI].nil = false;
          }
          else if (data.treeIsCactus) {
-            bool rightStub = (!tree.pieces[middleI+1].nil && tree.pieces[middleI + TREE_WIDTH + 1].nil);
-            bool leftStub = (!tree.pieces[middleI-1].nil && tree.pieces[middleI + TREE_WIDTH - 1].nil);
+            bool rightStub = (!tree.pieces[middleI+1].nil && tree.pieces[middleI + topWidth + 1].nil);
+            bool leftStub = (!tree.pieces[middleI-1].nil && tree.pieces[middleI + topWidth - 1].nil);
             bool anyStub = (rightStub || leftStub);
 
             // a lot of clever bool logic incoming. it just works and saves long if chains. I don't recommend tinkering too much
@@ -351,12 +355,12 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
             tree.pieces[middleI].ty = topOffset * data.textureSize;
 
             int offsetXLeft = 2 * data.textureSize;
-            int topOffsetLeft = (dy == 0 || tree.pieces[middleI - TREE_WIDTH - 1].nil) + (dy + 1 == trunkHeight || tree.pieces[middleI + TREE_WIDTH - 1].nil) * 2;
+            int topOffsetLeft = (dy == 0 || tree.pieces[middleI - topWidth - 1].nil) + (dy + 1 == trunkHeight || tree.pieces[middleI + topWidth - 1].nil) * 2;
             tree.pieces[middleI-1].tx = offsetXLeft;
             tree.pieces[middleI-1].ty = topOffsetLeft * data.textureSize;
 
             int offsetXRight = 3 * data.textureSize;
-            int topOffsetRight = (dy == 0 || tree.pieces[middleI - TREE_WIDTH + 1].nil) + (dy + 1 == trunkHeight || tree.pieces[middleI + TREE_WIDTH + 1].nil) * 2;
+            int topOffsetRight = (dy == 0 || tree.pieces[middleI - topWidth + 1].nil) + (dy + 1 == trunkHeight || tree.pieces[middleI + topWidth + 1].nil) * 2;
             tree.pieces[middleI+1].tx = offsetXRight;
             tree.pieces[middleI+1].ty = topOffsetRight * data.textureSize;
          }
@@ -367,12 +371,13 @@ Furniture getFurniture(int x, int y, const Map &map, furnitureid_t id, bool play
             bool leftFree = map.isNotSolid(x - 1, worldY) && chance(percent) && (!isRoot || (isRoot && map.isSoil(x - 1, worldY + 1)));
             bool rightFree = map.isNotSolid(x + 1, worldY) && chance(percent) && (!isRoot || (isRoot && map.isSoil(x + 1, worldY + 1)));
 
-            int topOffsetMiddle = (isRoot ? 4 : 3);
+            int topOffsetMiddle = topHeight + 1 + isRoot;
             int leftOffsetMiddle = (leftFree && !rightFree ? 0 : (!rightFree && !leftFree ? (isRoot ? 3 : randomInt(3, 5)) : (rightFree && !leftFree) + 1));
             tree.pieces[middleI].tx = leftOffsetMiddle * data.textureSize;
             tree.pieces[middleI].ty = topOffsetMiddle * data.textureSize;
+            tree.pieces[middleI].nil = false;
 
-            int topOffsetBranches = (isRoot ? 4 : 2) * data.textureSize;
+            int topOffsetBranches = (topHeight + isRoot * 2) * data.textureSize;
             int leftOffsetLeftBranch = (isRoot ? 5 : randomInt(0, 2));
             int leftOffsetRightBranch = (isRoot ? 4 : randomInt(3, 5));
             tree.pieces[middleI-1].tx = leftOffsetLeftBranch * data.textureSize;
