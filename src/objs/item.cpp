@@ -34,9 +34,9 @@ const std::unordered_map<std::string, CraftingStationType> CraftingStationTypes 
 // Registries
 
 Registry<ItemData, itemid_t> Items;
-Registry<DropTable, droptableid_t> DropTables;
 Registry<RecipeData, recipeid_t> Recipes;
 std::vector<furnitureid_t> SeedMixSaplings;
+std::vector<Drop> DropTables;
 size_t MaterialCount = 0;
 
 // Get item size

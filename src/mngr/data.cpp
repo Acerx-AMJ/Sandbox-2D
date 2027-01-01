@@ -209,6 +209,31 @@ inline static bool readSeedMix(ItemData &data, const std::string &value, const s
    return true;
 }
 
+inline static bool readDropTable(ToolData &data, const std::string &value, const std::string &field, const Header &header, const char *label) {
+   if (field != label) return false;
+   std::vector<std::string> dropTables = clean(split(value, ','));
+   data.dropTableStart = DropTables.size();
+
+   for (const std::string &dropTable: dropTables) {
+      std::vector<std::string> array = clean(split(dropTable, ';'));
+      if (array.size() > 4 || array.size() < 1) {
+         log(WARNING, "[%s] '%s': Too many or no values for drop table '%s'.\n", header.name.c_str(), field.c_str(), dropTable.c_str());
+         continue;
+      }
+      if (!Items.isNameValid(array[0])) {
+         log(WARNING, "[%s] '%s': Item '%s' does not exist.\n", header.name.c_str(), field.c_str(), array[0].c_str());
+         continue;
+      }
+      itemid_t id = Items.getID(array[0]);
+      float dropChance = (array.size() > 1 ? getFloatValue(array[1]) : 1.0f);
+      int dropMin = (array.size() > 2 ? getIntValue(array[2]) : 1);
+      int dropMax = (array.size() > 3 ? getIntValue(array[3]) : 1);
+      DropTables.emplace_back(id, dropChance, dropMin, dropMax);
+      data.dropTableCount += 1;
+   }
+   return true;
+}
+
 // Data functions
 
 void loadBlockData(const std::vector<Header> &headers) {
@@ -218,12 +243,14 @@ void loadBlockData(const std::vector<Header> &headers) {
 
       for (auto &[field, value]: header.lines) {
          readTexture(noTexture, data.texture, value, field, "texture")
-            || readID(data.tool.drop, DropTables, value, field, header, "drop_table")
+            || readID(data.tool.drop, Items, value, field, header, "drop")
+            || readDropTable(data.tool, value, field, header, "drop_table")
             || readFloat(data.tool.breakMultiplier, value, field, header, "break_speed")
             || readInt(data.tool.power, value, field, header, "tool_power")
             || readBool(data.tool.powerRequired, value, field, header, "tool_power_required")
             || readEnum(data.tool.type, ToolTypes, value, field, header, "tool_type")
-            || readID(data.wallTool.drop, DropTables, value, field, header, "drop_table_wall")
+            || readID(data.wallTool.drop, Items, value, field, header, "drop_wall")
+            || readDropTable(data.wallTool, value, field, header, "drop_table_wall")
             || readFloat(data.wallTool.breakMultiplier, value, field, header, "break_speed_wall")
             || readInt(data.wallTool.power, value, field, header, "tool_power_wall")
             || readBool(data.wallTool.powerRequired, value, field, header, "tool_power_required_wall")
@@ -300,7 +327,8 @@ void loadFurnitureData(const std::vector<Header> &headers) {
             || readBool(data.shouldFacePlayer, value, field, header, "face_player")
             || readSoilData(saplingSoils, value, field, header, "sapling_soil")
             || readSoilData(treeSoils, value, field, header, "tree_soil")
-            || readID(data.tool.drop, DropTables, value, field, header, "drop_table")
+            || readID(data.tool.drop, Items, value, field, header, "drop")
+            || readDropTable(data.tool, value, field, header, "drop_table")
             || readFloat(data.tool.breakMultiplier, value, field, header, "break_speed")
             || readInt(data.tool.power, value, field, header, "tool_power")
             || readBool(data.tool.powerRequired, value, field, header, "tool_power_required")
@@ -350,39 +378,6 @@ void loadItemData(const std::vector<Header> &headers) {
    }
 }
 
-void loadDropTableData(const std::vector<Header> &headers) {
-   for (const Header &header: headers) {
-      DropTable data;
-
-      for (auto &[field, value]: header.lines) {
-         if (field != "table") {
-            invalidField(header, field);
-            continue;
-         }
-         std::vector<Line> dictionary = getDictionaryValue(value, ',', '=');
-         data.drops.reserve(data.drops.size() + dictionary.size()); // in case someone defines table multiple times
-         
-         for (auto &[item, values]: dictionary) {
-            std::vector<std::string> array = clean(split(values, ';'));
-            if (array.size() > 3) {
-               log(WARNING, "[%s] '%s': Too many values for drop table '%s=%s'.\n", header.name.c_str(), field.c_str(), item.c_str(), values.c_str());
-               continue;
-            }
-            if (!Items.isNameValid(item)) {
-               log(WARNING, "[%s] '%s': Item '%s' does not exist.\n", header.name.c_str(), field.c_str(), item.c_str());
-               continue;
-            }
-            itemid_t id = Items.getID(item);
-            float dropChance = (array.size() > 0 ? getFloatValue(array[0]) : 1.0f);
-            int dropMin = (array.size() > 1 ? getIntValue(array[1]) : 1);
-            int dropMax = (array.size() > 2 ? getIntValue(array[2]) : 1);
-            data.drops.emplace_back(id, dropChance, dropMin, dropMax);
-         }
-      }
-      DropTables.set(header.name, data);
-   }
-}
-
 void loadRecipeData(const std::vector<Header> &headers) {
    std::unordered_set<itemid_t> usedItems;
 
@@ -406,7 +401,6 @@ void loadData() {
                                *LIQUID_CONFIG = "assets/config/liquids.txt",
                                *FURNITURE_CONFIG = "assets/config/furniture.txt",
                                *ITEM_CONFIG = "assets/config/items.txt",
-                               *DROP_TABLE_CONFIG = "assets/config/drop_tables.txt",
                                *RECIPE_CONFIG = "assets/config/recipes.txt";
 
    log(INFO, "Reading all config files...\n");
@@ -414,7 +408,6 @@ void loadData() {
    std::vector<Header> liquidHeaders = getHeadersFromConfig(LIQUID_CONFIG);
    std::vector<Header> furnitureHeaders = getHeadersFromConfig(FURNITURE_CONFIG);
    std::vector<Header> itemHeaders = getHeadersFromConfig(ITEM_CONFIG);
-   std::vector<Header> dropHeaders = getHeadersFromConfig(DROP_TABLE_CONFIG);
    std::vector<Header> recipeHeaders = getHeadersFromConfig(RECIPE_CONFIG);
 
    log(INFO, "Running pre-pass for all files...\n");
@@ -422,7 +415,6 @@ void loadData() {
    registerNames(Liquids, liquidHeaders, LIQUID_CONFIG);
    registerNames(Furnit, furnitureHeaders, FURNITURE_CONFIG);
    registerNames(Items, itemHeaders, ITEM_CONFIG);
-   registerNames(DropTables, dropHeaders, DROP_TABLE_CONFIG);
    registerNames(Recipes, recipeHeaders, RECIPE_CONFIG);
 
    log(INFO, "Loading block data from '%s'...\n", BLOCK_CONFIG);
@@ -433,8 +425,6 @@ void loadData() {
    loadFurnitureData(furnitureHeaders);
    log(INFO, "Loading item data from '%s'...\n", ITEM_CONFIG);
    loadItemData(itemHeaders);
-   log(INFO, "Loading drop table data from '%s'...\n", DROP_TABLE_CONFIG);
-   loadDropTableData(dropHeaders);
    log(INFO, "Loading recipe data from '%s'...\n", RECIPE_CONFIG);
    loadRecipeData(recipeHeaders);
 }

@@ -193,7 +193,7 @@ bool PlayerBehavior::breakTile(Map &map, Player &player, Inventory &inventory, c
    player.toolBreakMultiplier = item.breakMultiplier;
 
    if (player.breakTime >= breakSpeed && canBreak && optimalTool) {
-      pushDropTable(inventory, tool.drop);
+      pushDropTable(inventory, tool);
       player.breakTime = 0.0f;
 
       if (target == BreakTarget::furniture) {
@@ -214,9 +214,18 @@ bool PlayerBehavior::breakTile(Map &map, Player &player, Inventory &inventory, c
    return false;
 }
 
-void PlayerBehavior::pushDropTable(Inventory &inventory, droptableid_t id) {
-   DropTable &table = DropTables.get(id);
-   for (Drop &drop: table.drops) {
+void PlayerBehavior::pushDropTable(Inventory &inventory, const ToolData &tool) {
+   if (tool.drop != 0) {
+      Item item {1, tool.drop};
+      inventory.placeItemOrDrop(item);
+   }
+
+   if (tool.dropTableCount <= 0) {
+      return;
+   }
+
+   for (int i = tool.dropTableStart; i < tool.dropTableStart + tool.dropTableCount; ++i) {
+      const Drop &drop = DropTables[i];
       if (drop.dropChance == 1.0f || chancePrecise(drop.dropChance)) {
          Item item {randomInt(drop.dropMin, drop.dropMax), drop.item};
          inventory.placeItemOrDrop(item);

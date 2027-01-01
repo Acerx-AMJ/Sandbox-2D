@@ -16,7 +16,7 @@ struct PlayerBehavior {
    bool handleRightClick(Map &map, Player &player, Inventory &inventory, int x, int y, float dt);
    bool breakTile(Map &map, Player &player, Inventory &inventory, const struct ToolData &item, BreakTarget target, int x, int y, float dt);
 
-   void pushDropTable(Inventory &inventory, droptableid_t id);
+   void pushDropTable(Inventory &inventory, const ToolData &tool);
    void renderPreview(Map &map, Player &player, Inventory &inventory, Vector2 mousePos, Vector2 playerCenter, float toolRange);
 
    // Members

@@ -2,12 +2,14 @@
 # [BLOCK_NAME]
 # attributes=ATTRIBUTE1,ATTRIBUTE2,... # empty,grass,dirt,sand,ice,solid,platform,translucent,torch,flowable,sticky,bouncy
 # texture=TEXTURE_NAME # name of texture (assets/sprites/blocks/dirt.png -> dirt) or empty for none. defaults to block name
-# drop_table=DROP_TABLE_NAME # name of drop table (assets/config/drop_tables.txt). defaults to no drop
+# drop=ITEM # name of item that 100% always drops
+# drop_table=ITEM;CHANCE;MIN;MAX,... # item, associated drop chance [0; 1] and minimum and maximum drop amount. All default to 1
 # break_speed=NUMBER # time to break
 # tool_power=NUMBER # tool power required for drop
 # tool_power_required=true/false # whether or not tool power is required for breaking the block at all
 # tool_type=pickaxe/axe/hammer # type of tool required to break block. not recommended to change this but leaving this here for consistency with furniture. default is pickaxe for blocks and hammer for walls
-# drop_table_wall=DROP_TABLE_NAME
+# drop_wall=ITEM # name of item that 100% always drops
+# drop_table_wall=ITEM;CHANCE;MIN;MAX,... # item, associated drop chance [0; 1] and minimum and maximum drop amount. All default to 1
 # break_speed_wall=NUMBER
 # tool_power_wall=NUMBER
 # tool_power_required_wall=true/false
@@ -22,7 +24,7 @@
 [grass]
 attributes=solid,grass
 dirt_grass_opposite=dirt
-drop_table=dirt
+drop=dirt
 break_speed=0.5
 grass_grow_speed_min=100
 grass_grow_speed_max=300
@@ -30,158 +32,158 @@ grass_grow_speed_max=300
 [dirt]
 attributes=solid,dirt
 dirt_grass_opposite=grass
-drop_table=dirt
+drop=dirt
 break_speed=0.5
-drop_table_wall=dirt_wall
+drop_wall=dirt_wall
 break_speed_wall=0.5
 grass_grow_speed_min=100
 grass_grow_speed_max=300
 
 [clay]
 attributes=solid
-drop_table=clay
+drop=clay
 break_speed=0.5
-drop_table_wall=clay_wall
+drop_wall=clay_wall
 break_speed_wall=0.5
 
 [stone]
 attributes=solid
-drop_table=stone
+drop=stone
 break_speed=1.5
 tool_power=1
 tool_power_required=true
-drop_table_wall=stone_wall
+drop_wall=stone_wall
 break_speed_wall=1.5
 
 [rock]
 attributes=solid
-drop_table=rock
+drop=rock
 break_speed=2.5
 tool_power=2
 tool_power_required=true
-drop_table_wall=rock_wall
+drop_wall=rock_wall
 break_speed_wall=2.5
 
 [sand]
 attributes=solid,sand
-drop_table=sand
+drop=sand
 break_speed=0.5
 
 [sandstone]
 attributes=solid
-drop_table=sandstone
+drop=sandstone
 break_speed=1.2
 tool_power=1
 tool_power_required=true
-drop_table_wall=sandstone_wall
+drop_wall=sandstone_wall
 break_speed_wall=1.2
 
 [bricks]
 attributes=solid
-drop_table=bricks
+drop=bricks
 break_speed=1.5
 tool_power=1
 tool_power_required=true
-drop_table_wall=brick_wall
+drop_wall=brick_wall
 break_speed_wall=1.5
 
 [glass]
 attributes=solid,translucent
-drop_table=glass
+drop=glass
 break_speed=0.2
-drop_table_wall=glass_wall
+drop_wall=glass_wall
 break_speed_wall=0.2
 
 [planks]
 attributes=solid
-drop_table=planks
+drop=planks
 break_speed=0.5
-drop_table_wall=plank_wall
+drop_wall=plank_wall
 break_speed_wall=0.5
 
 [platform]
 attributes=solid,platform,translucent,flowable
-drop_table=platform
+drop=platform
 break_speed=0.35
 
 [palm_planks]
 attributes=solid
-drop_table=palm_planks
+drop=palm_planks
 break_speed=0.5
-drop_table_wall=palm_plank_wall
+drop_wall=palm_plank_wall
 break_speed_wall=0.5
 
 [palm_platform]
 attributes=solid,platform,translucent,flowable
-drop_table=palm_platform
+drop=palm_platform
 break_speed=0.35
 
 [pine_planks]
 attributes=solid
-drop_table=pine_planks
+drop=pine_planks
 break_speed=0.5
-drop_table_wall=pine_plank_wall
+drop_wall=pine_plank_wall
 break_speed_wall=0.5
 
 [pine_platform]
 attributes=solid,platform,translucent,flowable
-drop_table=pine_platform
+drop=pine_platform
 break_speed=0.35
 
 [jungle_planks]
 attributes=solid
-drop_table=jungle_planks
+drop=jungle_planks
 break_speed=0.5
-drop_table_wall=jungle_plank_wall
+drop_wall=jungle_plank_wall
 break_speed_wall=0.5
 
 [jungle_platform]
 attributes=solid,platform,translucent,flowable
-drop_table=jungle_platform
+drop=jungle_platform
 break_speed=0.35
 
 [stone_bricks]
 attributes=solid
-drop_table=stone_bricks
+drop=stone_bricks
 break_speed=1.5
 tool_power=1
 tool_power_required=true
-drop_table_wall=stone_brick_wall
+drop_wall=stone_brick_wall
 break_speed_wall=1.5
 
 [tiles]
 attributes=solid
-drop_table=tiles
+drop=tiles
 break_speed=1.5
 tool_power=1
 tool_power_required=true
-drop_table_wall=tile_wall
+drop_wall=tile_wall
 break_speed_wall=1.5
 
 [obsidian]
 attributes=solid
-drop_table=obsidian
+drop=obsidian
 break_speed=2.3
 tool_power=1
 tool_power_required=true
 
 [snow]
 attributes=solid,sand
-drop_table=snow
+drop=snow
 break_speed=0.5
 
 [ice]
 attributes=solid,ice
-drop_table=ice
+drop=ice
 break_speed=0.5
 tool_power=1
-drop_table_wall=ice_wall
+drop_wall=ice_wall
 break_speed_wall=0.5
 
 [jungle_grass]
 attributes=solid,grass
 dirt_grass_opposite=mud
-drop_table=mud
+drop=mud
 break_speed=0.5
 grass_grow_speed_min=50
 grass_grow_speed_max=250
@@ -189,35 +191,35 @@ grass_grow_speed_max=250
 [mud]
 attributes=solid,dirt
 dirt_grass_opposite=jungle_grass
-drop_table=mud
+drop=mud
 break_speed=0.5
-drop_table_wall=mud_wall
+drop_wall=mud_wall
 break_speed_wall=0.5
 grass_grow_speed_min=50
 grass_grow_speed_max=250
 
 [bamboo_block]
 attributes=solid
-drop_table=bamboo_block
+drop=bamboo_block
 break_speed=0.5
-drop_table_wall=bamboo_wall
+drop_wall=bamboo_wall
 break_speed_wall=0.5
 
 [bamboo_platform]
 attributes=solid,platform,translucent,flowable
-drop_table=bamboo_platform
+drop=bamboo_platform
 break_speed=0.35
 
 [lamp]
 attributes=solid
-drop_table=lamp
+drop=lamp
 break_speed=0.5
 light_range=16
 light_color=1,1,0.5
 
 [torch]
 attributes=translucent,torch,flowable
-drop_table=torch
+drop=torch
 break_speed=0.2
 light_range=13
 light_color=1,0.9,0.4
@@ -225,7 +227,7 @@ light_color=1,0.9,0.4
 [jungle_torch]
 texture=torch_jungle
 attributes=translucent,torch,flowable
-drop_table=jungle_torch
+drop=jungle_torch
 break_speed=0.2
 light_range=13
 light_color=0.5,1,0.4
@@ -233,7 +235,7 @@ light_color=0.5,1,0.4
 [ice_torch]
 texture=torch_ice
 attributes=translucent,torch,flowable
-drop_table=ice_torch
+drop=ice_torch
 break_speed=0.2
 light_range=13
 light_color=0.4,0.5,1
@@ -241,69 +243,69 @@ light_color=0.4,0.5,1
 [desert_torch]
 texture=torch_desert
 attributes=translucent,torch,flowable
-drop_table=desert_torch
+drop=desert_torch
 break_speed=0.2
 light_range=13
 light_color=1,1,0.75
 
 [honey_block]
 attributes=solid,sticky
-drop_table=honey_block
+drop=honey_block
 break_speed=0.5
 
 [crispy_honey_block]
 attributes=solid
-drop_table=crispy_honey_block
+drop=crispy_honey_block
 break_speed=0.9
 
 [cactus_block]
 attributes=solid
-drop_table=cactus_block
+drop=cactus_block
 break_speed=0.5
-drop_table_wall=cactus_wall
+drop_wall=cactus_wall
 break_speed_wall=0.5
 
 [cactus_platform]
 attributes=solid,platform,translucent,flowable
-drop_table=cactus_platform
+drop=cactus_platform
 break_speed=0.35
 
 [ice_cactus_block]
 attributes=solid,ice
-drop_table=ice_cactus_block
+drop=ice_cactus_block
 break_speed=0.5
-drop_table_wall=ice_cactus_wall
+drop_wall=ice_cactus_wall
 break_speed_wall=0.5
 
 [ice_cactus_platform]
 attributes=solid,platform,translucent,flowable
-drop_table=ice_cactus_platform
+drop=ice_cactus_platform
 break_speed=0.35
 
 [coal_ore]
 attributes=solid
-drop_table=coal
+drop_table=coal;1;1;3
 break_speed=1.8
 tool_power=1
 tool_power_required=true
 
 [iron_ore]
 attributes=solid
-drop_table=iron_lump
+drop_table=iron_lump;1;1;3
 break_speed=2.3
 tool_power=1
 tool_power_required=true
 
 [gold_ore]
 attributes=solid
-drop_table=gold_lump
+drop_table=gold_lump;1;1;3
 break_speed=2.6
 tool_power=2
 tool_power_required=true
 
 [mythril_ore]
 attributes=solid
-drop_table=mythril_lump
+drop_table=mythril_lump;1;1;3
 break_speed=3.1
 tool_power=3
 tool_power_required=true

@@ -39,7 +39,9 @@ extern const std::unordered_map<std::string, CraftingStationType> CraftingStatio
 // Item data
 
 struct ToolData {
-   droptableid_t drop = 0;
+   int dropTableStart = 0; // Drop table and drop are two different things. Drop is 100% guaranteed
+   int dropTableCount = 0; // single item whereas drop table contains multiple items with their own
+   itemid_t drop = 0;      // chances and amounts.
    ToolType type = ToolType::none;
    bool powerRequired = false;
    int power = 0;
@@ -110,10 +112,6 @@ struct Drop {
    int dropMax = 1;
 };
 
-struct DropTable {
-   std::vector<Drop> drops;
-};
-
 // Recipe data
 
 struct RecipeInput {
@@ -146,7 +144,7 @@ struct DisplayRecipe {
 // Registries
 
 extern Registry<ItemData, itemid_t> Items;
-extern Registry<DropTable, droptableid_t> DropTables;
 extern Registry<RecipeData, recipeid_t> Recipes;
 extern std::vector<furnitureid_t> SeedMixSaplings;
+extern std::vector<Drop> DropTables;
 extern size_t MaterialCount;
