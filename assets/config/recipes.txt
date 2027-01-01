@@ -134,7 +134,7 @@ input=pine_platform;2
 output=pine_planks
 
 [pine_plank_wall]
-input=palm_planks
+input=pine_planks
 output=pine_plank_wall
 count=4
 

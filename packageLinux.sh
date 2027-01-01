@@ -1,17 +1,19 @@
 #!/bin/bash
-mkdir -p build Sandbox
-rm -rf build/* Sandbox/* Sandbox_Linux_x86_64.tar.gz
+set -euo pipefail
+cd "$(dirname "$0")"
 
-cmake -B build -DCMAKE_BUILD_TYPE=Release -DRELEASE_TYPE="Alpha"
-cmake --build build
-cp -r assets Sandbox/
-cp build/sandbox Sandbox/
+rm -rf build Sandbox Sandbox_Linux_x86_64.tar.gz
 
-# Copy Linux libraries
-cp /lib/x86_64-linux-gnu/libstdc++.so.6 Sandbox/
-cp /lib/x86_64-linux-gnu/libm.so.6 Sandbox/
-cp /lib/x86_64-linux-gnu/libgcc_s.so.1 Sandbox/
-cp /lib/x86_64-linux-gnu/libc.so.6 Sandbox/
+# Always build the dependencies from source so that they get linked statically
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DRELEASE_TYPE="Alpha" -DSTATIC_RUNTIME=ON -DBUNDLE_DEPS=ON
+cmake --build build --parallel
 
-tar -czf Sandbox_Linux_x86_64.tar.gz Sandbox/*
-rm -rf Sandbox/
+mkdir Sandbox
+cp -r assets build/sandbox Sandbox/
+
+# The game loads assets relative to the working directory
+printf '#!/bin/sh\ncd "$(dirname "$0")" && exec ./sandbox\n' > Sandbox/run.sh
+chmod +x Sandbox/run.sh
+
+tar -czf Sandbox_Linux_x86_64.tar.gz Sandbox
+rm -rf Sandbox

@@ -619,6 +619,11 @@ void MenuState::loadWorldButtons() {
    allWorlds.clear();
    favoriteWorlds.clear();
 
+   // Write it or else we'll get warnings on clean builds.
+   if (!std::filesystem::exists("data/favorites.txt")) {
+      writeFile("data/favorites.txt", "");
+   }
+
    getLinesFromFileInPlace(favoriteWorlds, "data/favorites.txt");
    std::filesystem::create_directories("data/worlds/");
 

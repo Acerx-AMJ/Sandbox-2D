@@ -1,16 +1,19 @@
 #!/bin/bash
-# Expects Raylib to be installed using homebrew
+set -euo pipefail
+cd "$(dirname "$0")"
 
-mkdir -p build Sandbox
-rm -rf build/* Sandbox/* Sandbox_MacOS.zip
+rm -rf build Sandbox Sandbox_MacOS.zip
 
-cmake -B build -DCMAKE_BUILD_TYPE=Release -DRELEASE_TYPE="Alpha"
-cmake --build build
-cp -r assets Sandbox/
-cp build/sandbox Sandbox/
+# Always build the dependencies from source so that they get linked statically
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DRELEASE_TYPE="Alpha" -DBUNDLE_DEPS=ON
+cmake --build build --parallel
 
-# Copy Mac libraries
-cp /opt/homebrew/opt/raylib/lib/libraylib.550.dylib Sandbox/
+mkdir Sandbox
+cp -r assets build/sandbox Sandbox/
 
-tar -czf Sandbox_MacOS.zip Sandbox/*
-rm -rf Sandbox/
+# Fix for opening through Finder
+printf '#!/bin/sh\ncd "$(dirname "$0")" && exec ./sandbox\n' > Sandbox/run.command
+chmod +x Sandbox/run.command
+
+zip -qr Sandbox_MacOS.zip Sandbox
+rm -rf Sandbox

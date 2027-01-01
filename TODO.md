@@ -1,6 +1,3 @@
-### Right Now
-- make loading and config easier with defaults (especially drop tables)
-
 ### Later
 - backgrounds
 - remove fixed update from state

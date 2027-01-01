@@ -21,17 +21,14 @@ The game is a WIP, so stay tuned for new features! Currently it includes;
 ## Controls
 - A, D - move left/right
 - SPACE - jump
-
-- LEFT CLICK - place blocks
-- RIGHT CLICK - destroy blocks
+- LEFT CLICK - destroy blocks
+- RIGHT CLICK - item action
 - MIDDLE CLICK - select a block
-
 - E - Toggle inventory
 - ESC - Toggle pause screen
 - MINUS - zoom in
 - EQUAL - zoom out
 - GRAVE - open console
-
 - F11 - toggle fullscreen
 
 ## Building
