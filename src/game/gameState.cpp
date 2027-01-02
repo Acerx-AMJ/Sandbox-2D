@@ -48,38 +48,17 @@ void GameState::update() {
       pauseButton.update(dt);
       if (pauseButton.clicked || handleKeyPressWithSound(KEY_ESCAPE, "click")) {
          phase = (phase == Phase::paused ? Phase::playing : Phase::paused);
-         calculateCameraBounds();
       }
    }
+
+   Vector2 playerCenter = player.getCenter();
+   camera.target = V2(damp(camera.target.x, playerCenter.x, cameraFollowSpeed, dt), damp(camera.target.y, playerCenter.y, cameraFollowSpeed, dt));
 
    switch (phase) {
    case Phase::playing: updatePlaying(); break;
    case Phase::paused:  updatePausing(); break;
    case Phase::died:    updateDying();   break;
    }
-}
-
-void GameState::fixedUpdate() {
-   camera.target = Vector2Lerp(camera.target, player.getCenter(), cameraFollowSpeed);
-   if (phase == Phase::paused) {
-      calculateCameraBounds(); // Make sure the camera does not go out of bounds
-      return;
-   }
-
-   if (player.hearts == 0) {
-      Phase lastPhase = phase;
-      phase = Phase::died;
-      player.died = true;
-
-      if (lastPhase != phase) {
-         playSound("die");
-         spawnParticles("dust", 0, nullptr, player.getCenter(), false);
-      }
-      calculateCameraBounds(); // Make sure the camera does not go out of bounds
-   } else {
-      player.updatePlayer(map);
-   }
-   physics.fixedUpdate(map, physicsBounds);
 }
 
 void GameState::updateResponsiveness() {
@@ -92,6 +71,45 @@ void GameState::updateResponsiveness() {
    continueButton.rect = mapRatioToArea(R4(V2(0.5f, 0.5f), BUTTON_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
    menuButton.rect = mapRatioToArea(R4(V2(0.5f, 0.5f + padding.y), BUTTON_SIZE), TOP_LEFT, WINDOW_AREA, CUBIC_RATIO);
    pauseButton.rect = mapRatioToArea(R4(V2(1.0f, 1.0f) - rawPadding, BUTTON_SIZE), CENTER, WINDOW_AREA, CUBIC_RATIO);
+}
+
+// Update game
+
+void GameState::updateGame() {
+   // Update furniture
+   Vector2 mousePos = GetScreenToWorld2D(GetMousePosition(), camera);
+   Vector2 playerCenter = player.getCenter();
+
+   float furnitureDt = (physics.ticks <= 0 ? 1e30f : dt / ((float)physics.ticks / DEFAULT_PHYSICS_TICKS));
+   physics.fixedUpdate(map, physicsBounds, dt);
+   map.updateFurniture(player, physicsBounds, mousePos, furnitureDt);
+
+   // Place and destroy blocks
+   if (phase == Phase::playing) {
+      playerBehavior.update(map, player, inventory, mousePos, playerCenter, maxToolRange, dt);
+   }
+
+   // Update dropped items
+   pushPendingDroppedItems();
+
+   for (auto &droppedItem: droppedItems) {
+      droppedItem.update(cameraBounds, dt);
+
+      if (!droppedItem.inBounds || Vector2Distance(playerCenter, V2(droppedItem.tileX, droppedItem.tileY)) > maxPickupRange) {
+         continue;
+      }
+      int count = droppedItem.count;
+      Item item {droppedItem.count, droppedItem.id, false};
+      droppedItem.count = (inventory.placeItem(item) ? 0 : item.count);
+
+      if (count != droppedItem.count) {
+         playSound("pickup");
+      }
+   }
+
+   droppedItems.erase(std::remove_if(droppedItems.begin(), droppedItems.end(), [](DroppedItem &i) -> bool {
+      return i.flagForDeletion || i.count <= 0;
+   }), droppedItems.end());
 }
 
 // Update playing
@@ -110,9 +128,9 @@ void GameState::updatePlaying() {
    }
    console.update(dt, *this);
 
-   if (console.input.typing && IsKeyPressed(KEY_ESCAPE)) {
-      console.input.typing = false;
-   }
+   // if (console.input.typing && IsKeyPressed(KEY_ESCAPE)) {
+   //    console.input.typing = false;
+   // }
    setInputBlocking(console.input.typing);
    player.blockInput = console.input.typing;
 
@@ -120,48 +138,24 @@ void GameState::updatePlaying() {
       inventory.isCreativeEnabled = player.creative;
       inventory.update(dt, player.craftingStationsInRange, !console.input.typing);
    }
+
+   // Update player
+   if (player.hearts == 0) {
+      phase = Phase::died;
+      player.died = true;
+      playSound("die");
+      spawnParticles("dust", 0, nullptr, player.getCenter(), false);
+   } else {
+      player.update(map, dt);
+   }
    calculateCameraBounds();
-
-   if (phase != Phase::playing) {
-      return;
-   }
-
-   // Update furniture
-   Vector2 mousePos = GetScreenToWorld2D(GetMousePosition(), camera);
-   Vector2 playerCenter = player.getCenter();
-
-   float furnitureDt = (physics.ticks <= 0 ? 1e30f : dt / ((float)physics.ticks / DEFAULT_PHYSICS_TICKS));
-   map.updateFurniture(player, physicsBounds, mousePos, furnitureDt);
-
-   // Place and destroy blocks
-   playerBehavior.update(map, player, inventory, mousePos, playerCenter, maxToolRange, dt);
-
-   // Update dropped items
-   pushPendingDroppedItems();
-
-   for (auto &droppedItem: droppedItems) {
-      droppedItem.update(cameraBounds, dt);
-
-      if (!droppedItem.inBounds || Vector2Distance(playerCenter, {(float)droppedItem.tileX, (float)droppedItem.tileY}) > maxPickupRange) {
-         continue;
-      }
-      int count = droppedItem.count;
-      Item item {droppedItem.count, droppedItem.id, false};
-      droppedItem.count = (inventory.placeItem(item) ? 0 : item.count);
-
-      if (count != droppedItem.count) {
-         playSound("pickup");
-      }
-   }
-
-   droppedItems.erase(std::remove_if(droppedItems.begin(), droppedItems.end(), [](DroppedItem &i) -> bool {
-      return i.flagForDeletion || i.count <= 0;
-   }), droppedItems.end());
+   updateGame();
 }
 
 // Update pause screen
 
 void GameState::updatePausing() {
+   calculateCameraBounds();
    continueButton.update(dt);
    menuButton.update(dt);
 
@@ -177,6 +171,9 @@ void GameState::updatePausing() {
 // Update death screen
 
 void GameState::updateDying() {
+   calculateCameraBounds();
+   updateGame();
+
    deathTimer += realDt;
    if (deathTimer >= timeToRespawn) {
       player.respawn();
@@ -191,7 +188,7 @@ void GameState::render() {
    background.render();
 
    BeginMode2D(camera);
-   map.render(droppedItems, player, accumulator, background.fade, cameraBounds);
+   map.render(droppedItems, player, background.fade, cameraBounds);
    drawParticles();
 
    if (phase == Phase::died) {

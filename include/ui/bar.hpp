@@ -3,7 +3,7 @@
 
 struct Bar {
    void init(Vector2 origin, Color foregroundTint, Color backgroundTint);
-   void update(float alpha);
+   void update(float dt);
    void render();
 
    // Members

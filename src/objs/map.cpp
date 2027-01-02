@@ -514,7 +514,7 @@ void Map::renderLighting(const Rectangle &cameraBounds, float lightFade) {
 
 // Render
 
-void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &player, float accumulator, float lightFade, const Rectangle &cameraBounds) {
+void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &player, float lightFade, const Rectangle &cameraBounds) {
    // Render background walls
    for (int y = cameraBounds.y; y <= cameraBounds.height; ++y) {
       for (int x = cameraBounds.x; x <= cameraBounds.width; ++x) {
@@ -578,7 +578,7 @@ void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &pla
 
    // Render the player
    if (player.hearts != 0) {
-      player.render(accumulator);
+      player.render();
    }
 
    for (const DroppedItem &droppedItem : droppedItems) {

@@ -10,7 +10,7 @@
 
 // Constants
 
-constexpr inline float CAMERA_FOLLOW_SPEED = 0.416f;
+constexpr inline float CAMERA_FOLLOW_SPEED = 10.0f;
 constexpr inline float CAMERA_MIN_ZOOM = 12.5f;
 constexpr inline float CAMERA_MAX_ZOOM = 200.0f;
 constexpr inline float CAMERA_ZOOM_FACTOR = 0.2f;
@@ -35,9 +35,9 @@ struct GameState: public State {
    // Update
 
    void update() override;
-   void fixedUpdate() override;
    void updateResponsiveness() override;
 
+   void updateGame();
    void updatePlaying();
    void updatePausing();
    void updateDying();

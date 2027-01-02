@@ -175,7 +175,7 @@ struct Map {
    // Render
 
    void renderLighting(const Rectangle &cameraBounds, float lightFade);
-   void render(const std::vector<struct DroppedItem> &droppedItems, const struct Player &player, float accumulator, float lightFade, const Rectangle &cameraBounds);
+   void render(const std::vector<struct DroppedItem> &droppedItems, const struct Player &player, float lightFade, const Rectangle &cameraBounds);
 
    // Members
 

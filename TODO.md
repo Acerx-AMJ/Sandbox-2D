@@ -1,6 +1,5 @@
 ### Now
 - backgrounds
-- remove fixed update from state
 - make dead torches and furniture drop itself
 - crafting variants
 - maybe don't destroy saplings if the tree doesn't grow

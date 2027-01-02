@@ -9,11 +9,18 @@ PhysicsHandler::PhysicsHandler() {
 
 // Update
 
-void PhysicsHandler::fixedUpdate(Map &map, Rectangle physicsBounds) {
-   counter = (counter + 1) % (ticks <= 0 ? 1 : ticks);
-   if (counter != 0) {
-      return;
+void PhysicsHandler::fixedUpdate(Map &map, Rectangle physicsBounds, float dt) {
+   accumulator += dt;
+   while (accumulator >= PHYSICS_FIXED_DT) {
+      accumulator -= PHYSICS_FIXED_DT;
+      counter = (counter + 1) % (ticks <= 0 ? 1 : ticks);
+      if (counter == 0) {
+         updateStep(map, physicsBounds);
+      }
    }
+}
+
+void PhysicsHandler::updateStep(Map &map, Rectangle physicsBounds) {
    sweepLeftToRight = !sweepLeftToRight;
 
    // Update liquid counters

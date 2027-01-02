@@ -1,6 +1,7 @@
 #include "ui/bar.hpp"
 #include "mngr/assets.hpp"
-#include "SRU/render.hpp"
+#include <SRU/render.hpp>
+#include <SRU/util.hpp>
 #include <raymath.h>
 
 void Bar::init(Vector2 origin, Color foregroundTint, Color backgroundTint) {
@@ -9,8 +10,8 @@ void Bar::init(Vector2 origin, Color foregroundTint, Color backgroundTint) {
    this->backgroundTint = backgroundTint;
 }
 
-void Bar::update(float alpha) {
-   progressInterpolation = Lerp(progressInterpolation, progress, alpha * 10.0f);
+void Bar::update(float dt) {
+   progressInterpolation = damp(progressInterpolation, progress, 10.0f, dt);
 }
 
 void Bar::render() {

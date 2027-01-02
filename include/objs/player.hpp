@@ -17,20 +17,21 @@ struct Player {
 
    // Update
 
-   void updatePlayer(Map &map);
-   void updateMovement();
-   void updateCollisions(Map &map);
-   void updateAnimation();
+   void update(Map &map, float dt);
+   void updateStep(Map &map, float dt);
+   float updateMovement(float dt);
+   void updateCollisions(Map &map, float dt, float gravityGain);
+   void updateAnimation(float dt);
 
    // Interaction
 
    void takeDamage(int damage, int critChance = 0, float critDamage = 0.0f);
-   void handleRegeneration();
+   void handleRegeneration(float dt);
    void placeBlock(bool placingWall, float placeSpeed);
 
    // Render
 
-   void render(float accumulator) const;
+   void render() const;
 
    // Getters
 
@@ -66,15 +67,15 @@ struct Player {
    bool flipX = false;
    bool ignoreCollision = false;
 
-   int breathFrameCounter = 0;
    int breath = MAX_BREATH;
    int maxHearts = STARTING_HEALTH;
+   float breathTimer = 0;
    float displayBreath = MAX_BREATH;
    float displayHearts = STARTING_HEALTH;
    int lastHearts = STARTING_HEALTH;
    int hearts = STARTING_HEALTH;
 
-   int regenerationFrameCounter = 0;
+   float regenerationTimer = 0;
    float immunityFrame = 0.0f;
    float timeSinceLastDamage = 0.0f;
    float timeSpentRegenerating = 0.0f;

@@ -44,12 +44,6 @@ void State::updateStateLogic() {
       updateFadingOut();
       return;
    }
-
-   accumulator += dt;
-   while (accumulator >= FIXED_UPDATE_DT) {
-      fixedUpdate();
-      accumulator -= FIXED_UPDATE_DT;
-   }
    updateParticles(dt);
    update();
 }
