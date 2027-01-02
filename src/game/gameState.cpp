@@ -137,7 +137,7 @@ void GameState::updatePlaying() {
    Vector2 mousePos = GetScreenToWorld2D(GetMousePosition(), camera);
    Vector2 playerCenter = player.getCenter();
 
-   float furnitureDt = (physics.ticks <= 0 ? 1e30f : dt / physics.ticks / DEFAULT_PHYSICS_TICKS);
+   float furnitureDt = (physics.ticks <= 0 ? 1e30f : dt / ((float)physics.ticks / DEFAULT_PHYSICS_TICKS));
    map.updateFurniture(player, physicsBounds, mousePos, furnitureDt);
 
    // Place and destroy blocks

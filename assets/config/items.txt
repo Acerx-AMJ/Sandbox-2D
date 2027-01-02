@@ -298,7 +298,7 @@ action=none
 
 [tree_seeds]
 action=seed_mix
-seed_mix_saplings=sapling,sapling_cyan,sapling_yellow,sapling_pink,palm_sapling,palm2_sapling,pine_sapling,jungle_sapling,jungle_sapling_giant
+seed_mix_saplings=sapling,sapling_cyan,sapling_yellow,sapling_pink,palm_sapling,palm2_sapling,sapling_white,pine_sapling,spruce_sapling,jungle_sapling,jungle_sapling_giant
 
 [cactus_seeds]
 action=seed_mix

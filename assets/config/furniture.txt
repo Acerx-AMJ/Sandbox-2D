@@ -104,7 +104,7 @@ drop_table=palm_planks;1;30;36,tree_seeds;1;0;3
 break_speed=2.2
 tool_type=axe
 
-[pine]
+[tree_white]
 type=tree
 tree_size_min=5
 tree_size_max=18
@@ -113,6 +113,30 @@ tree_branch_chance=15
 tree_soil=snow
 drop_table=pine_planks;1;24;36,tree_seeds;1;0;3
 break_speed=2.0
+tool_type=axe
+
+[pine]
+type=tree
+tree_size_min=12
+tree_size_max=24
+tree_top_size=3,3
+tree_root_chance=25
+tree_branch_chance=40
+tree_soil=snow
+drop_table=pine_planks;1;32;44,tree_seeds;1;0;4
+break_speed=3.0
+tool_type=axe
+
+[spruce]
+type=tree
+tree_size_min=4
+tree_size_max=8
+tree_top_size=3,3
+tree_root_chance=85
+tree_branch_chance=75
+tree_soil=snow
+drop_table=pine_planks;1;12;26,tree_seeds;1;0;2
+break_speed=1.6
 tool_type=axe
 
 [jungle_tree]
@@ -198,14 +222,34 @@ sapling_soil=sand
 break_speed=0.3
 tool_type=pickaxe
 
-[pine_sapling]
+[sapling_white]
 type=sapling
 size=1,2
-sapling_grows_into=pine
+sapling_grows_into=tree_white
 sapling_grow_speed_min=30
 sapling_grow_speed_max=200
 sapling_soil=snow
 break_speed=0.3
+tool_type=pickaxe
+
+[pine_sapling]
+type=sapling
+size=1,2
+sapling_grows_into=pine
+sapling_grow_speed_min=35
+sapling_grow_speed_max=240
+sapling_soil=snow
+break_speed=0.4
+tool_type=pickaxe
+
+[spruce_sapling]
+type=sapling
+size=1,2
+sapling_grows_into=spruce
+sapling_grow_speed_min=25
+sapling_grow_speed_max=170
+sapling_soil=snow
+break_speed=0.25
 tool_type=pickaxe
 
 [jungle_sapling]
