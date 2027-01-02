@@ -401,7 +401,7 @@ void Player::updateAnimation() {
       return;
    }
 
-   walkTimer += Clamp(abs(velocity.x) / PLAYER_SPEED, 0.1f, 1.5f) * FIXED_UPDATE_DT;
+   walkTimer += Clamp(std::abs(velocity.x) / PLAYER_SPEED, 0.1f, 1.5f) * FIXED_UPDATE_DT;
    if (walkTimer >= 0.08f) {
       walkTimer -= 0.08f;
 

@@ -250,7 +250,7 @@ void MenuState::updateLevelSelection() {
    favoriteButton.update(dt);
    playWorldButton.update(dt);
 
-   if (IsKeyDown(KEY_LEFT_SHIFT) && !allWorlds.empty()) {
+   if (IsKeyDown(KEY_LEFT_SHIFT) && !allWorlds.empty() && !worldSearchBar.typing) {
       deleteButton.text = "Delete All";
       deleteButton.disabled = false;
    } else {
@@ -391,7 +391,7 @@ void MenuState::updateLevelCreation() {
 
       std::error_code ec;
       std::filesystem::path root = std::filesystem::absolute("data/worlds", ec);
-      std::filesystem::path file = std::filesystem::absolute(root / (worldName.text + ".bin"), ec);
+      std::filesystem::path file = std::filesystem::absolute(root / (worldName.text + ".s2d"), ec);
 
       if (file.parent_path() != root || ec.value()) {
          insertPopup("Stop right there!", "Don't go outside of 'data/worlds/' folder. That's forbidden!", PopupType::error);
@@ -454,7 +454,7 @@ void MenuState::updateLevelRenaming() {
 
       std::error_code ec;
       std::filesystem::path root = std::filesystem::absolute("data/worlds", ec);
-      std::filesystem::path file = std::filesystem::absolute(root / (renameInput.text + ".bin"), ec);
+      std::filesystem::path file = std::filesystem::absolute(root / (renameInput.text + ".s2d"), ec);
 
       if (file.parent_path() != root || ec.value()) {
          insertPopup("Stop right there!", "Don't go outside of 'data/worlds/' folder. That's forbidden!", PopupType::error);
@@ -466,7 +466,7 @@ void MenuState::updateLevelRenaming() {
          return;
       }
 
-      std::filesystem::rename(TextFormat("data/worlds/%s.bin", selectedWorld.c_str()), file, ec);
+      std::filesystem::rename(TextFormat("data/worlds/%s.s2d", selectedWorld.c_str()), file, ec);
       if (ec.value()) {
          insertPopup("Failed to Rename", TextFormat("Could not rename world '%s' to '%s'. Reason: %s", selectedWorld.c_str(), renameInput.text.c_str(), ec.message().c_str()), PopupType::error);
          return;
@@ -620,19 +620,22 @@ void MenuState::loadWorldButtons() {
    favoriteWorlds.clear();
 
    // Write it or else we'll get warnings on clean builds.
+   std::filesystem::create_directories("data/worlds/");
    if (!std::filesystem::exists("data/favorites.txt")) {
       writeFile("data/favorites.txt", "");
    }
 
    getLinesFromFileInPlace(favoriteWorlds, "data/favorites.txt");
-   std::filesystem::create_directories("data/worlds/");
-
    if (anySelected) {
       anySelected = false;
       selectedButton = nullptr;
    }
 
    for (const auto &file: std::filesystem::directory_iterator("data/worlds")) {
+      if (file.path().extension() != ".s2d") {
+         continue;
+      }
+
       Button button;
       button.init(longButtonTexture, CENTER, file.path().stem().string());
       button.favorite = isWorldFavorite(button.text);

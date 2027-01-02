@@ -140,7 +140,7 @@ static bool c_spawnpoint(Console &console, std::vector<std::string> &args, GameS
       x = state.player.position.x;
       y = state.player.position.y;
    } else {
-      parsePosition(console, args, 1, state.map, x, y);
+      if (!parsePosition(console, args, 1, state.map, x, y)) return false;
    }
 
    state.player.spawnPos.x = x;
@@ -465,7 +465,6 @@ static const std::unordered_map<std::string, bool(*)(Console&, std::vector<std::
 
 void Console::init(GameState &state) {
    input.wrapinput = false;
-   input.cursor = true;
    input.textOrigin = CENTER_RIGHT;
    input.init({0}, TOP_LEFT, MAX_CONSOLE_CHARS, "'help' for a list of commands.");
    updateResponsiveness();

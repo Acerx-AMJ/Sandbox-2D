@@ -43,34 +43,6 @@ Map::~Map() {
 
 // Setters
 
-void Map::setRow(int y, const std::string &name) {
-   blockid_t id = Blocks.getID(name);
-   Block block = {id, 0, Blocks.get(id).attributes, TileType::root};
-   std::fill_n(&blocks[y * sizeX], sizeX, block);
-}
-
-void Map::setWallRow(int y, const std::string &name) {
-   blockid_t id = Blocks.getID(name);
-   Wall wall = {id, Blocks.get(id).attributes};
-   std::fill_n(&walls[y * sizeX], sizeX, wall);
-}
-
-void Map::setColumnFromPoint(int x, int y, const std::string &name) {
-   blockid_t id = Blocks.getID(name);
-   BlockType type = Blocks.get(id).attributes;
-
-   Block block {id, 0, type, TileType::root};
-   Wall wall {id, type};
-
-   int start = y * sizeX + x;
-   int end = sizeX * sizeY;
-
-   for (int i = start; i < end; i += sizeX) {
-      blocks[i] = block;
-      walls[i] = wall;
-   }
-}
-
 void Map::fill(int i, int n, blockid_t id) {
    Block block = {id, 0, Blocks.get(id).attributes, TileType::root};
    std::fill_n(&blocks[i], n, block);
@@ -91,6 +63,22 @@ void Map::fillLiquids(int i, int n, liquidid_t id) {
 void Map::fillLiquidHeights(int i, int n, liquidlayer_t height) {
    std::fill_n(&liquidHeights[i], n, height);
    updateLights(i, n);
+}
+
+void Map::setColumnFromPoint(int x, int y, const std::string &name) {
+   blockid_t id = Blocks.getID(name);
+   BlockType type = Blocks.get(id).attributes;
+
+   Block block {id, 0, type, TileType::root};
+   Wall wall {id, type};
+
+   int start = y * sizeX + x;
+   int end = sizeX * sizeY;
+
+   for (int i = start; i < end; i += sizeX) {
+      blocks[i] = block;
+      walls[i] = wall;
+   }
 }
 
 void Map::setBlock(int x, int y, const std::string &name) {

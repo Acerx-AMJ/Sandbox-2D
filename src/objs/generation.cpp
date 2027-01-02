@@ -146,7 +146,7 @@ void MapGenerator::generateTerrain() {
       }
 
       y = std::clamp(y, 0, map.sizeY - 1);
-      rockOffset = std::clamp(rockOffset, ROCK_OFFSET_MIN, ROCK_OFFSET_MAX);
+      rockOffset = std::clamp(rockOffset + randomInt(-1, 1), ROCK_OFFSET_MIN, ROCK_OFFSET_MAX);
 
       // Generate grass, dirt and stone
 

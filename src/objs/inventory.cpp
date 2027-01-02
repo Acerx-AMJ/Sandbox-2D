@@ -490,9 +490,15 @@ void Inventory::constructRecipeData() {
 // Item functions
 
 void Inventory::discardSelection() {
-   if (!selection.selected || selection.lastSelection == -1) return;
-   Item &target = items[selection.lastSelection];
+   if (!selection.selected) return;
 
+   if (selection.lastSelection == -1) {
+      placeItemOrDrop(selection.item);
+      selection = {};
+      return;
+   }
+
+   Item &target = items[selection.lastSelection];
    if (target.id == 0) {
       target = selection.item;
    }

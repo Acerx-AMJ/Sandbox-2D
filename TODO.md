@@ -4,6 +4,8 @@
 - end and home to inputs
 - make dead torches and furniture drop itself
 - crafting variants
+- maybe don't destroy saplings if the tree doesn't grow
+- store id maps in files to stop corruption from adding new config
 
 ### Furniture
 - Add furniture with chest logic.

@@ -16,7 +16,7 @@ The game is a WIP, so stay tuned for new features! Currently it includes;
 - Player controller and survival mode.
 - World generation with multiple biomes.
 
-![Game Screenshot](assets/screenshots/Screenshot_20261222_211924.png)
+![Game Screenshot](assets/screenshots/Screenshot_20270102_110321.png)
 
 ## Controls
 - A, D - move left/right

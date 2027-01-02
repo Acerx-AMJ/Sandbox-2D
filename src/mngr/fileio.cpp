@@ -11,7 +11,7 @@ constexpr static int FILE_VERSION = 15;
 // does not have them
 void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, const Vector2 &position, bool creative, int breath, int hearts, int maxHearts, float zoom, const Map &map, const GameState *state) {
    auto begin = std::chrono::steady_clock::now();
-   std::string filename = "data/worlds/" + name + ".bin";
+   std::string filename = "data/worlds/" + name + ".s2d";
    std::ofstream file (filename, std::ios::binary);
 
    if (!file.is_open()) {
@@ -234,7 +234,7 @@ void saveWorldData(const std::string &name, const Vector2 &playerSpawnPosition, 
 
 void loadWorldData(const std::string &name, GameState &state) {
    auto begin = std::chrono::steady_clock::now();
-   std::string filename = "data/worlds/" + name + ".bin";
+   std::string filename = "data/worlds/" + name + ".s2d";
    std::ifstream file (filename, std::ios::binary);
 
    if (!file.is_open()) {
@@ -385,7 +385,7 @@ void loadWorldData(const std::string &name, GameState &state) {
 
 // Delete a world
 bool deleteWorld(const std::string &name) {
-   std::string filename = "data/worlds/" + name + ".bin";
+   std::string filename = "data/worlds/" + name + ".s2d";
    size_t size = std::filesystem::file_size(filename);
    uintmax_t deleteCount = std::filesystem::remove_all(filename);
 
@@ -398,9 +398,9 @@ bool deleteWorld(const std::string &name) {
 }
 
 int getFileVersion(const std::string &name) {
-   std::ifstream file ("data/worlds/" + name + ".bin", std::ios::binary);
+   std::ifstream file ("data/worlds/" + name + ".s2d", std::ios::binary);
    if (!file.is_open()) {
-      log(ERROR, "getFileVersion: Failed to load world 'data/worlds/%s.bin'.\n", name.c_str());
+      log(ERROR, "getFileVersion: Failed to load world 'data/worlds/%s.s2d'.\n", name.c_str());
       return 0;
    }
 

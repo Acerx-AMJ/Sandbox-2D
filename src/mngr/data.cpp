@@ -228,6 +228,11 @@ inline static bool readDropTable(ToolData &data, const std::string &value, const
       float dropChance = (array.size() > 1 ? getFloatValue(array[1]) : 1.0f);
       int dropMin = (array.size() > 2 ? getIntValue(array[2]) : 1);
       int dropMax = (array.size() > 3 ? getIntValue(array[3]) : 1);
+      if (dropMin > dropMax) {
+         log(WARNING, "[%s] '%s': Drop chance of item '%s' is invalid. drop_min (%d) <= drop_max (%d) failed.\n", header.name.c_str(), field.c_str(), array[0].c_str(), dropMin, dropMax);
+         continue;
+      }
+
       DropTables.emplace_back(id, dropChance, dropMin, dropMax);
       data.dropTableCount += 1;
    }
