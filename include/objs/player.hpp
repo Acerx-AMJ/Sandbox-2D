@@ -7,6 +7,7 @@
 constexpr inline int MAX_BREATH = 100;
 constexpr inline int STARTING_HEALTH = 100;
 constexpr inline float DEFAULT_BLOCK_PLACEMENT_SPEED = 0.1f;
+constexpr inline float WALL_PLACEMENT_SPEED_MULTIPLIER = 0.75f; // the less the faster
 
 // Player
 
@@ -25,7 +26,7 @@ struct Player {
 
    void takeDamage(int damage, int critChance = 0, float critDamage = 0.0f);
    void handleRegeneration();
-   void placeBlock();
+   void placeBlock(bool placingWall, float placeSpeed);
 
    // Render
 

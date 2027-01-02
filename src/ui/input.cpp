@@ -61,24 +61,32 @@ void Input::update(float dt) {
       typing = false;
    }
 
-   if (typing && (isKeyRepeated(KEY_LEFT))) {
+   if (typing && isKeyRepeated(KEY_LEFT)) {
       cursor = (cursor == 0 ? cursor : cursor - 1);
 
-      if (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) {
-         while (cursor != 0 && !std::isspace(text[cursor - 1])) {
-            cursor -= 1;
-         }
+      while (areModifiersDown(MODIFIER_CTRL) && cursor != 0 && !std::isspace(text[cursor - 1])) {
+         cursor -= 1;
       }
       rendercursor = true;
       cursorcounter = 0.0f;
-   } else if (typing && (isKeyRepeated(KEY_RIGHT))) {
+   } else if (typing && isKeyRepeated(KEY_RIGHT)) {
       cursor = (cursor == text.size() ? cursor : cursor + 1);
 
-      if (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) {
-         while (cursor != text.size() && !std::isspace(text[cursor - 1])) {
-            cursor += 1;
-         }
+      while (areModifiersDown(MODIFIER_CTRL) && cursor != text.size() && !std::isspace(text[cursor - 1])) {
+         cursor += 1;
       }
+      rendercursor = true;
+      cursorcounter = 0.0f;
+   }
+
+   if (typing && isKeyPressed(KEY_HOME)) {
+      cursor = 0;
+      rendercursor = true;
+      cursorcounter = 0.0f;
+   }
+
+   if (typing && isKeyPressed(KEY_END)) {
+      cursor = text.size();
       rendercursor = true;
       cursorcounter = 0.0f;
    }

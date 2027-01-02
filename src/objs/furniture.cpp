@@ -179,7 +179,7 @@ void Furniture::update(Map &map, Player &player, Vector2 mousePos, float dt) {
       }
 
       if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && CheckCollisionPointRec(mousePos, doorRect) && Vector2Distance(V2(x + width / 2.0f, y + height / 2.0f), player.getCenter()) < data.interactionRange) {
-         player.placeBlock();
+         player.placeBlock(false, 1.0f);
          ivalue1 = !ivalue1;
          ivalue2 = false;
       }

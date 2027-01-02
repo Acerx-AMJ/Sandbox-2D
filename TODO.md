@@ -1,11 +1,16 @@
-### Later
+### Now
 - backgrounds
 - remove fixed update from state
-- end and home to inputs
 - make dead torches and furniture drop itself
 - crafting variants
 - maybe don't destroy saplings if the tree doesn't grow
 - store id maps in files to stop corruption from adding new config
+- add smart cursor
+- INVENTORY: Display item's name and description on hover.
+
+### Tutorial
+- highlight new button on first launch
+- make a little tutorial world with some introductory tasks
 
 ### Furniture
 - Add furniture with chest logic.
@@ -16,7 +21,6 @@
 - Make new blocks light up until hovered on
 - Add quick-stacking to nearby chests
 - Add inventory sorting.
-- Display item's name and description on hover.
 - Add ammo slots.
 
 ### Entities

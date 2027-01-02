@@ -370,11 +370,11 @@ void Player::updateCollisions(Map &map) {
 
 void Player::updateAnimation() {
    if (breakingBlock || placedBlockAnimation) {
-      float thingamajig = 0.2f / (toolBreakMultiplier == 0.0f ? 1.0f : toolBreakMultiplier);
+      float breakTime = 0.2f / (toolBreakMultiplier == 0.0f ? 1.0f : toolBreakMultiplier);
       breakAnimationTimer += FIXED_UPDATE_DT;
 
-      while (breakAnimationTimer >= thingamajig) {
-         breakAnimationTimer -= thingamajig;
+      while (breakAnimationTimer >= breakTime) {
+         breakAnimationTimer -= breakTime;
          breakAnimation = (breakAnimation + 1) % 3;
          placedBlockAnimation = placedBlockAnimation && breakAnimation != 0;
       }
@@ -451,11 +451,13 @@ void Player::handleRegeneration() {
    hearts = std::min<int>(maxHearts, hearts + regeneration * std::min(1.0f, timeSpentRegenerating / TIME_TO_RAMP_UP_REGENERATION));
 }
 
-void Player::placeBlock() {
+void Player::placeBlock(bool placingWall, float placeSpeed) {
    if (canPlaceBlock) {
+      const float multiplier = (placingWall ? WALL_PLACEMENT_SPEED_MULTIPLIER : 1.0f);
       placedBlockAnimation = true;
       canPlaceBlock = false;
-      blockPlacementTimer = blockPlacementSpeed;
+      blockPlacementTimer = blockPlacementSpeed * multiplier;
+      toolBreakMultiplier = placeSpeed / multiplier;
    }
 }
 
