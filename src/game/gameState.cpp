@@ -125,8 +125,10 @@ void GameState::updatePlaying() {
    setInputBlocking(console.input.typing);
    player.blockInput = console.input.typing;
 
-   inventory.isCreativeEnabled = player.creative;
-   inventory.update(dt, player.craftingStationsInRange, !console.input.typing);
+   if (renderUI) {
+      inventory.isCreativeEnabled = player.creative;
+      inventory.update(dt, player.craftingStationsInRange, !console.input.typing);
+   }
    calculateCameraBounds();
 
    if (phase != Phase::playing) {
@@ -246,7 +248,7 @@ void GameState::render() {
    }
 
    // Render all of the hearts dynamically
-   if (!player.creative) {
+   if (!player.creative && renderUI) {
       float static sineCounter = 0.0f;
       sineCounter += dt * 60.0f * (1.0f - float(player.hearts) / player.maxHearts);
       float sine = std::sin(sineCounter * 0.5f);
@@ -269,7 +271,10 @@ void GameState::render() {
    }
 
    // Render other game UI
-   inventory.render();
+   if (renderUI) {
+      inventory.render();
+   }
+
    if (phase != Phase::died) {
       console.render();
    }
@@ -278,7 +283,9 @@ void GameState::render() {
       continueButton.render();
       menuButton.render();
    }
-   pauseButton.render();
+   else if (renderUI) {
+      pauseButton.render();
+   }
 }
 
 // Change states

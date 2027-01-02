@@ -77,6 +77,7 @@ struct GameState: public State {
    float maxPickupRange = DEFAULT_PICKUP_RANGE;
    float maxToolRange = DEFAULT_TOOL_RANGE;
    float timeSpeed = 1.0f;
+   bool renderUI = true;
 
    // Assets
 

@@ -487,6 +487,7 @@ void Console::init(GameState &state) {
       {"camera.rotation", &state.camera.rotation}, {"camera.zoom", &state.camera.zoom},
       {"camera.zoom.min", &state.minCameraZoom}, {"camera.zoom.max", &state.maxCameraZoom},
       {"camera.follow_speed", &state.cameraFollowSpeed}, {"map.time_speed", &state.timeSpeed},
+      {"render_ui", &state.renderUI}
    };
 }
 
