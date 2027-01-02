@@ -1,6 +1,5 @@
 #pragma once
 #include "game/state.hpp"
-#include "raylib.h"
 #include <string>
 
 struct LoadingState: public State {
@@ -10,7 +9,7 @@ struct LoadingState: public State {
    // Load phases
 
    enum class Phase: unsigned char {
-      textures, shaders, sounds, music, data, count
+      shaders, textures, sounds, music, data, count
    };
 
    // Functions
@@ -22,9 +21,8 @@ struct LoadingState: public State {
    // Members
 
    std::string splashText;
-   std::string loadingText = "Loading Textures... ";
-   Texture loadingTexture;
-   Phase loadPhase = Phase::textures;
+   std::string loadingText = "Loading Shaders... ";
+   Phase loadPhase = Phase::shaders;
 
    float finalWaitTimer = 0.0f;
    float iconRotation = 0.0f;

@@ -87,7 +87,4 @@ struct Inventory {
    bool mouseOnCraftingMenu = false;
    int lastCreativeSelected = -1;
    int creativeMenuPage = 0;
-
-   Texture frame, frameSelected, frameTrash, frameFavorite, frameFavoriteSelected,
-           craftingMenuIcon, creativeModeIcon;
 };

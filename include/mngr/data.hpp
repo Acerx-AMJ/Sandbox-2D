@@ -1,8 +1,6 @@
 #pragma once
 #include <raylib.h>
 
-extern Font ChewyFont;
-
 enum LogLevel: unsigned char {
    INFO, WARNING, ERROR
 };
@@ -13,4 +11,3 @@ __attribute__((format(printf, 2, 3)));
 #endif
 
 void loadData();
-void initParticles();

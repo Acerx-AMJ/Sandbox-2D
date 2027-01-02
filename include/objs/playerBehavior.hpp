@@ -9,7 +9,6 @@ enum class BreakTarget: unsigned char {
 };
 
 struct PlayerBehavior {
-   void init();
    void update(struct Map &map, struct Player &player, struct Inventory &inventory, Vector2 mousePos, Vector2 playerCenter, float toolRange, float dt);
 
    bool handleLeftClick(Map &map, Player &player, Inventory &inventory, int x, int y, float dt);
@@ -33,7 +32,4 @@ struct PlayerBehavior {
    BreakTarget lastBreakTarget = BreakTarget::none;
    int lastBreakingX = 0;
    int lastBreakingY = 0;
-
-   Shader waterPreviewShader;
-   int waterPreviewTimeLocation = 0;
 };

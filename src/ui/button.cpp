@@ -1,5 +1,5 @@
+#include "mngr/assets.hpp"
 #include "ui/button.hpp"
-#include "mngr/data.hpp"
 #include "ui/keybindIndicator.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/input.hpp"
@@ -63,6 +63,6 @@ void Button::render() {
    if (texture.id != 0) {
       drawTexture(texture, R4pos(rect), size, origin, tint);
    }
-   drawText(ChewyFont, R4anchor(rect, origin, CENTER), text.c_str(), getFontSizeScaled(35.0f * scale), CENTER, tint);
+   drawText(Assets.font, R4anchor(rect, origin, CENTER), text.c_str(), getFontSizeScaled(35.0f * scale), CENTER, tint);
    drawKeybindIndicator(keybind, R4anchor(rect, origin, TOP_RIGHT), tint);
 }

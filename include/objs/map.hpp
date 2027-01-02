@@ -112,8 +112,6 @@ extern const std::unordered_map<std::string, BlockType> BlockTypes;
 
 struct Map {   
    void init();
-   void initThreadSafe();
-   void initContainers();
    ~Map();
 
    // Setters
@@ -198,7 +196,6 @@ struct Map {
 
    int sizeX = 0;
    int sizeY = 0;
-   int waterTimeShaderLocation = 0;
    bool liquidShaderEnabled = true;
    bool lightingEnabled = true;
 };

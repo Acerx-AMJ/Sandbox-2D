@@ -12,16 +12,12 @@
 - highlight new button on first launch
 - make a little tutorial world with some introductory tasks
 
-### Furniture
+### Chests
 - Add furniture with chest logic.
 - Add all of the inventory quirks to chests.
 - Make crafting use nearby chests.
-
-### Inventory
-- Make new blocks light up until hovered on
 - Add quick-stacking to nearby chests
 - Add inventory sorting.
-- Add ammo slots.
 
 ### Entities
 - Add entities.
@@ -39,5 +35,5 @@
 
 ### Other
 - World generation.
-- Add more sounds for sitting, opening doors, swimming, drowning, stepping on sticky and bouncy blocks. And fix existing sounds.
 - use that Raylib UI corner feature for dynamic UI elements
+- SFX redesign

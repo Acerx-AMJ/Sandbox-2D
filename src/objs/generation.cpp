@@ -80,14 +80,13 @@ MapGenerator::MapGenerator(const std::string &name, int sizeX, int sizeY, std::m
    : infoTextMutex(infoTextMutex), infoText(infoText), progress(progress), name(name) {
    map.sizeX = sizeX;
    map.sizeY = sizeY;
-   map.initThreadSafe();
    setInfo("Initializing...", 0.0f);
 }
 
 // Generation functions
 
 void MapGenerator::generate() {
-   map.initContainers(); // Do expensive initialization in a thread
+   map.init(); // Do expensive initialization in a thread
    rockStartHeights.resize(map.sizeX);
 
    generateTerrain();

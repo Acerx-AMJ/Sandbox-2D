@@ -2,14 +2,10 @@
 #include "objs/item.hpp"
 #include "objs/map.hpp"
 #include "SRU/assets.hpp"
-#include "SRU/particles.hpp"
 #include "SRU/text.hpp"
-#include "SRU/util.hpp"
 #include <SRU/file.hpp>
 #include <algorithm>
 #include <unordered_set>
-
-Font ChewyFont;
 
 // Logging
 
@@ -434,10 +430,4 @@ void loadData() {
    loadItemData(itemHeaders);
    log(INFO, "Loading recipe data from '%s'...\n", RECIPE_CONFIG);
    loadRecipeData(recipeHeaders);
-}
-
-// Particles
-
-void initParticles() {
-   pushParticleCluster("dust", ParticleConfig{&getTexture("dust"), {V2(), V2(-1.3f), V2(), V2(0.5f), 0.99f, 0.0f, -720.0f, 0.0f, 0.5f}, {V2(), V2(1.3f), V2(), V2(0.9f), 1.01f, 360.0f, 720.0f, 0.0f, 1.3f}, 8});
 }

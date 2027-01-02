@@ -1,8 +1,7 @@
-#include "mngr/data.hpp"
+#include "mngr/assets.hpp"
 #include "ui/button.hpp"
 #include "ui/popup.hpp"
 #include "SRU/audio.hpp"
-#include "SRU/assets.hpp"
 #include "SRU/input.hpp"
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
@@ -34,7 +33,6 @@ static Rectangle rect;
 static Button confirmationButton;
 static Button denialButton;
 static Button okayButton;
-static Texture popupFrameTexture;
 
 // Helper functions
 
@@ -70,26 +68,18 @@ void fadeIn(float dt) {
 // Init functions
 
 void initPopups() {
-   Texture texture = getTexture("button");
-   popupFrameTexture = getTexture("popup_frame");
-
-   confirmationButton.init(texture, CENTER, "YES");
-   denialButton.init(texture, CENTER, "NO");
-   okayButton.init(texture, CENTER, "OKAY");
+   confirmationButton.init(Assets.buttonTexture, CENTER, "YES");
+   denialButton.init(Assets.buttonTexture, CENTER, "NO");
+   okayButton.init(Assets.buttonTexture, CENTER, "OKAY");
    updatePopupResponsiveness();
 }
 
 // Popup functions
 
 void insertPopup(const std::string &header, const std::string &body, PopupType type) {
-   std::string wrappedBody = wrap(body, ChewyFont, rect.width - mapRatioToWidth(0.05f, rect, CUBIC_RATIO), getFontSizeScaled(BODY_FONT_SIZE));
+   std::string wrappedBody = wrap(body, Assets.font, rect.width - mapRatioToWidth(0.05f, rect, CUBIC_RATIO), getFontSizeScaled(BODY_FONT_SIZE));
    popups.emplace_back(header, wrappedBody, type);
-
-   if (type == PopupType::error) {
-      playSound("failure");
-   } else {
-      playSound("notice");
-   }
+   playSound(type == PopupType::error ? "failure" : "notice");
 }
 
 bool isPopupConfirmed() {
@@ -154,9 +144,9 @@ void renderPopups() {
    }
 
    const Popup &popup = popups.back();
-   drawTexture(popupFrameTexture, rect, TOP_LEFT);
-   drawTextResponsive(ChewyFont, HEADER_POSITION, popup.header.c_str(), HEADER_FONT_SIZE, CENTER, WHITE, rect);
-   drawTextResponsive(ChewyFont, BODY_POSITION, popup.body.c_str(), BODY_FONT_SIZE, TOP_CENTER, WHITE, rect);
+   drawTexture(Assets.popupFrameTexture, rect, TOP_LEFT);
+   drawTextResponsive(Assets.font, HEADER_POSITION, popup.header.c_str(), HEADER_FONT_SIZE, CENTER, WHITE, rect);
+   drawTextResponsive(Assets.font, BODY_POSITION, popup.body.c_str(), BODY_FONT_SIZE, TOP_CENTER, WHITE, rect);
 
    if (popup.type == PopupType::confirmation) {
       confirmationButton.render();

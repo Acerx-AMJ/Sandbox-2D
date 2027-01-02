@@ -1,6 +1,6 @@
 #include "game/gameState.hpp"
+#include "mngr/assets.hpp"
 #include "objs/console.hpp"
-#include "mngr/data.hpp"
 #include "objs/inventory.hpp"
 #include "objs/parallax.hpp"
 #include "objs/player.hpp"
@@ -493,7 +493,7 @@ void Console::init(GameState &state) {
 
 void Console::output(const std::string &string, Color color) {
    size_t last = text.size();
-   divideTextInPlace(text, string, ChewyFont, input.rect.width - mapRatioToX(0.01f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(CONSOLE_FONT_SIZE));
+   divideTextInPlace(text, string, Assets.font, input.rect.width - mapRatioToX(0.01f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(CONSOLE_FONT_SIZE));
 
    for (size_t i = last; i < text.size(); ++i) {
       textColors.push_back(color);
@@ -561,7 +561,7 @@ void Console::render() {
    input.render();
 
    for (int i = scrollback; i < scrollback + MAX_LINES && (size_t)i < text.size(); ++i) {
-      drawText(ChewyFont, {constX, constY + (i - scrollback) * paddingY}, text[i].c_str(), getFontSizeScaled(CONSOLE_FONT_SIZE), TOP_LEFT, textColors[i]);
+      drawText(Assets.font, {constX, constY + (i - scrollback) * paddingY}, text[i].c_str(), getFontSizeScaled(CONSOLE_FONT_SIZE), TOP_LEFT, textColors[i]);
    }
 }
 

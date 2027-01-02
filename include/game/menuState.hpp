@@ -65,8 +65,6 @@ struct MenuState: public State {
 
    // Members
 
-   Texture longButtonTexture, longSelectedButtonTexture, buttonTexture, searchBarTexture,
-           barTexture, titleTexture, starTexture, scrollframeTexture, scrollbarTexture;
    Button playButton, optionsButton, quitButton, backButton, renameButton, deleteButton,
           favoriteButton, playWorldButton, newButton, backButtonCreation, createButtonCreation,
           backButtonRenaming, renameButtonRenaming, *selectedButton = nullptr; 

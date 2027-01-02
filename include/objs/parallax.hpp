@@ -36,5 +36,4 @@ struct Background {
    MapGenerator::Biome biome;
    Texture bgTexture = {0};
    Texture fgTexture = {0};
-   Texture sunTexture, moonTexture, starsTexture, skyTexture;
 };

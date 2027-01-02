@@ -1,16 +1,15 @@
-#include "SRU/audio.hpp"
-#include "SRU/util.hpp"
 #include "game/gameState.hpp"
 #include "game/menuState.hpp"
-#include "mngr/data.hpp"
+#include "mngr/assets.hpp"
 #include "mngr/fileio.hpp"
 #include "objs/generation.hpp"
 #include "ui/popup.hpp"
-#include "SRU/assets.hpp"
+#include "SRU/audio.hpp"
 #include "SRU/file.hpp"
 #include "SRU/input.hpp"
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
+#include "SRU/util.hpp"
 #include <filesystem>
 #include <thread>
 
@@ -28,45 +27,35 @@ constexpr static int DEFAULT_MAP_SIZE_Y = 750;
 // Constructors
 
 MenuState::MenuState() {
-   buttonTexture = getTexture("button");
-   searchBarTexture = getTexture("search_bar");
-   barTexture = getTexture("bar");
-   titleTexture = getTexture("title");
-   starTexture = getTexture("star");
-   scrollframeTexture = getTexture("scrollframe");
-   scrollbarTexture = getTexture("scrollbar");
-   longButtonTexture = getTexture("button_long");
-   longSelectedButtonTexture = getTexture("button_long_selected");
-
    // Init title screen
-   playButton.init(buttonTexture, CENTER, "Play");
-   optionsButton.init(buttonTexture, CENTER, "Options", "O");
-   quitButton.init(buttonTexture, CENTER, "Quit");
+   playButton.init(Assets.buttonTexture, CENTER, "Play");
+   optionsButton.init(Assets.buttonTexture, CENTER, "Options", "O");
+   quitButton.init(Assets.buttonTexture, CENTER, "Quit");
 
    // Init world selection screen
-   worldSearchBar.init(searchBarTexture, TOP_LEFT, MAX_WORLD_NAME_SIZE, "Search for a World...");
-   deleteButton.init(buttonTexture, CENTER, "Delete", "D");
-   renameButton.init(buttonTexture, CENTER, "Rename", "F2");
-   backButton.init(buttonTexture, CENTER, "Back");
-   favoriteButton.init(buttonTexture, CENTER, "Favorite", "F");
-   playWorldButton.init(buttonTexture, CENTER, "Play");
-   newButton.init(buttonTexture, CENTER, "New", "N");
+   worldSearchBar.init(Assets.searchBarTexture, TOP_LEFT, MAX_WORLD_NAME_SIZE, "Search for a World...");
+   deleteButton.init(Assets.buttonTexture, CENTER, "Delete", "D");
+   renameButton.init(Assets.buttonTexture, CENTER, "Rename", "F2");
+   backButton.init(Assets.buttonTexture, CENTER, "Back");
+   favoriteButton.init(Assets.buttonTexture, CENTER, "Favorite", "F");
+   playWorldButton.init(Assets.buttonTexture, CENTER, "Play");
+   newButton.init(Assets.buttonTexture, CENTER, "New", "N");
    loadWorldButtons();
 
    // Init world creation screen
-   backButtonCreation.init(buttonTexture, CENTER, "Back");
-   createButtonCreation.init(buttonTexture, CENTER, "Create");
-   worldName.init(buttonTexture, CENTER, MAX_WORLD_NAME_SIZE, "Name Your New World...");
+   backButtonCreation.init(Assets.buttonTexture, CENTER, "Back");
+   createButtonCreation.init(Assets.buttonTexture, CENTER, "Create");
+   worldName.init(Assets.buttonTexture, CENTER, MAX_WORLD_NAME_SIZE, "Name Your New World...");
    shouldWorldBeFlat.init(CENTER, "F");
 
    // Init world renaming screen
-   backButtonRenaming.init(buttonTexture, CENTER, "Back");
-   renameButtonRenaming.init(buttonTexture, CENTER, "Rename");
-   renameInput.init(buttonTexture, CENTER, MAX_WORLD_NAME_SIZE, "Rename Your World...");
+   backButtonRenaming.init(Assets.buttonTexture, CENTER, "Back");
+   renameButtonRenaming.init(Assets.buttonTexture, CENTER, "Rename");
+   renameInput.init(Assets.buttonTexture, CENTER, MAX_WORLD_NAME_SIZE, "Rename Your World...");
 
    // Init world generation screen
    generationProgressBar.progress = generationProgressBar.progressInterpolation = 0.0f;
-   generationProgressBar.init(barTexture, CENTER, WHITE, GRAY);
+   generationProgressBar.init(CENTER, WHITE, GRAY);
 
    updateResponsiveness();
    background.init();
@@ -202,11 +191,11 @@ void MenuState::updateLevelSelection() {
             break;
          }
          if (anySelected) {
-            selectedButton->texture = longButtonTexture;
+            selectedButton->texture = Assets.longButtonTexture;
          }
          anySelected = true;
          selectedButton = &button;
-         selectedButton->texture = longSelectedButtonTexture;
+         selectedButton->texture = Assets.longSelectedButtonTexture;
       }
    }
 
@@ -227,11 +216,11 @@ void MenuState::updateLevelSelection() {
       } else {
          int currentIndex = getSelectedButtonIndex();
          currentIndex = (shouldGoUp ? (currentIndex - 1 + worldButtons.size()) : (currentIndex + 1)) % worldButtons.size();
-         selectedButton->texture = longButtonTexture;
+         selectedButton->texture = Assets.longButtonTexture;
          selectedButton = &worldButtons.at(currentIndex);
          scrollIndex = fmin(currentIndex, fmax(0, (int)worldButtons.size() - BUTTONS_IN_WORLD_FRAME));
       }
-      selectedButton->texture = longSelectedButtonTexture;
+      selectedButton->texture = Assets.longSelectedButtonTexture;
    }
 
    // Update world-specific buttons
@@ -414,7 +403,7 @@ void MenuState::updateLevelCreation() {
       }
 
       generationSplash = getRandomLineFromFile("assets/config/splash.txt");
-      wrapInPlace(generationSplash, ChewyFont, GetScreenWidth() - mapRatioToX(0.05f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(40.0f));
+      wrapInPlace(generationSplash, Assets.font, GetScreenWidth() - mapRatioToX(0.05f, WINDOW_AREA, CUBIC_RATIO), getFontSizeScaled(40.0f));
       phase = Phase::generatingLevel;
    }
 }
@@ -530,8 +519,8 @@ void MenuState::render() {
 // Render title
 
 void MenuState::renderTitle() {
-   drawTextureResponsive(titleTexture, V2(0.5f, 0.3f), V2(1.0f, 0.167f), CENTER, WHITE, FULL_SOURCE, WINDOW_AREA, CUBIC_RATIO);
-   drawTextResponsive(ChewyFont, V2(0.01f, 0.99f), TextFormat("%d.%d.%d %s", S2D_MAJOR, S2D_MINOR, S2D_PATCH, S2D_RELEASE_TYPE), 25.0f, BOTTOM_LEFT, LIGHTGRAY);
+   drawTextureResponsive(Assets.titleTexture, V2(0.5f, 0.3f), V2(1.0f, 0.167f), CENTER, WHITE, FULL_SOURCE, WINDOW_AREA, CUBIC_RATIO);
+   drawTextResponsive(Assets.font, V2(0.01f, 0.99f), TextFormat("%d.%d.%d %s", S2D_MAJOR, S2D_MINOR, S2D_PATCH, S2D_RELEASE_TYPE), 25.0f, BOTTOM_LEFT, LIGHTGRAY);
    playButton.render();
    optionsButton.render();
    quitButton.render();
@@ -540,7 +529,7 @@ void MenuState::renderTitle() {
 // Render level selection screen
 
 void MenuState::renderLevelSelection() {
-   drawTextResponsive(ChewyFont, V2(0.5f, 0.106f), "SELECT WORLD", 180.0f);
+   drawTextResponsive(Assets.font, V2(0.5f, 0.106f), "SELECT WORLD", 180.0f);
    backButton.render();
    renameButton.render();
    deleteButton.render();
@@ -551,8 +540,8 @@ void MenuState::renderLevelSelection() {
 
    float scrollbarHeight = ((int)worldButtons.size() <= BUTTONS_IN_WORLD_FRAME ? 1.0f : BUTTONS_IN_WORLD_FRAME / (float)worldButtons.size());
    float scrollbarY = ((int)worldButtons.size() <= BUTTONS_IN_WORLD_FRAME ? 0.0f : (1.0f - convertRatioY(scrollbarHeight, CUBIC_RATIO, RATIO)) * (scrollIndex / float(worldButtons.size() - BUTTONS_IN_WORLD_FRAME)));
-   drawTexture(scrollframeTexture, worldFrame, TOP_LEFT);
-   drawTexture(scrollbarTexture, mapRatioToArea(R4(1.0f, scrollbarY, 1.222f * 0.0525f, scrollbarHeight), TOP_RIGHT, worldFrame, CUBIC_RATIO), TOP_LEFT);
+   drawTexture(Assets.scrollFrameTexture, worldFrame, TOP_LEFT);
+   drawTexture(Assets.scrollBarTexture, mapRatioToArea(R4(1.0f, scrollbarY, 1.222f * 0.0525f, scrollbarHeight), TOP_RIGHT, worldFrame, CUBIC_RATIO), TOP_LEFT);
 
    for (int i = scrollIndex; i - scrollIndex < BUTTONS_IN_WORLD_FRAME && i - scrollIndex < (int)worldButtons.size(); ++i) {
       Button &button = worldButtons[i];
@@ -561,7 +550,7 @@ void MenuState::renderLevelSelection() {
 
       if (button.favorite) {
          Vector2 position = {button.rect.x + (button.rect.width * button.scale) / 2.f - (button.rect.height * button.scale) / 2.f, button.rect.y};
-         drawTexture(starTexture, position, mapRatioToArea(0.05f, 0.05f, WINDOW_AREA, CUBIC_RATIO));
+         drawTexture(Assets.starIcon, position, mapRatioToArea(0.05f, 0.05f, WINDOW_AREA, CUBIC_RATIO));
       }
    }
 }
@@ -569,38 +558,38 @@ void MenuState::renderLevelSelection() {
 // Render level creation screen
 
 void MenuState::renderLevelCreation() {
-   drawTextResponsive(ChewyFont, V2(0.5f, 0.13f), "CREATE WORLD", 180.0f);
+   drawTextResponsive(Assets.font, V2(0.5f, 0.13f), "CREATE WORLD", 180.0f);
    backButtonCreation.render();
    createButtonCreation.render();
    worldName.render();
    shouldWorldBeFlat.render();
 
    Vector2 anchor = R4anchor(worldName.rect, worldName.origin, CENTER_LEFT) - mapRatioToArea(0.05f, 0.0f, WINDOW_AREA, CUBIC_RATIO);
-   drawText(ChewyFont, anchor, "World Name:", getFontSizeScaled(50.0f), CENTER_RIGHT);
-   drawText(ChewyFont, V2(anchor.x, shouldWorldBeFlat.rect.y), "Flat World:", getFontSizeScaled(50.0f), CENTER_RIGHT);
+   drawText(Assets.font, anchor, "World Name:", getFontSizeScaled(50.0f), CENTER_RIGHT);
+   drawText(Assets.font, V2(anchor.x, shouldWorldBeFlat.rect.y), "Flat World:", getFontSizeScaled(50.0f), CENTER_RIGHT);
 }
 
 // Render level renaming screen
 
 void MenuState::renderLevelRenaming() {
-   drawTextResponsive(ChewyFont, V2(0.5f, 0.13f), "RENAME WORLD", 180.0f);
+   drawTextResponsive(Assets.font, V2(0.5f, 0.13f), "RENAME WORLD", 180.0f);
    backButtonRenaming.render();
    renameButtonRenaming.render();
    renameInput.render();
 
    Vector2 anchor = R4anchor(renameInput.rect, renameInput.origin, CENTER_LEFT) - mapRatioToArea(0.05f, 0.0f, WINDOW_AREA, CUBIC_RATIO);
    Vector2 topOffset = mapRatioToArea(0.0f, 0.139f);
-   drawText(ChewyFont, anchor, "New World Name:", getFontSizeScaled(50.0f), CENTER_RIGHT);
-   drawText(ChewyFont, anchor + topOffset, "Old World Name:", getFontSizeScaled(50.0f), CENTER_RIGHT);
-   drawText(ChewyFont, R4anchor(renameInput.rect, renameInput.origin, CENTER) + topOffset, selectedWorld.c_str(), getFontSizeScaled(50.0f));
+   drawText(Assets.font, anchor, "New World Name:", getFontSizeScaled(50.0f), CENTER_RIGHT);
+   drawText(Assets.font, anchor + topOffset, "Old World Name:", getFontSizeScaled(50.0f), CENTER_RIGHT);
+   drawText(Assets.font, R4anchor(renameInput.rect, renameInput.origin, CENTER) + topOffset, selectedWorld.c_str(), getFontSizeScaled(50.0f));
 }
 
 // Render level generation screen
 
 void MenuState::renderGeneratingLevel() {
    generationProgressBar.render();
-   drawTextResponsive(ChewyFont, V2(0.5f, 0.5f - convertRatioY(0.0926f, RATIO, CUBIC_RATIO)), generationInfoTextShown.c_str(), 50.0f);
-   drawTextResponsive(ChewyFont, V2(0.5f, 0.5f + convertRatioY(0.0926f, RATIO, CUBIC_RATIO)), generationSplash.c_str(), 40.0f);
+   drawTextResponsive(Assets.font, V2(0.5f, 0.5f - convertRatioY(0.0926f, RATIO, CUBIC_RATIO)), generationInfoTextShown.c_str(), 50.0f);
+   drawTextResponsive(Assets.font, V2(0.5f, 0.5f + convertRatioY(0.0926f, RATIO, CUBIC_RATIO)), generationSplash.c_str(), 40.0f);
 }
 
 // Change states
@@ -637,7 +626,7 @@ void MenuState::loadWorldButtons() {
       }
 
       Button button;
-      button.init(longButtonTexture, CENTER, file.path().stem().string());
+      button.init(Assets.longButtonTexture, CENTER, file.path().stem().string());
       button.favorite = isWorldFavorite(button.text);
 
       if (worldSearchBar.text.empty()) {
@@ -670,7 +659,7 @@ void MenuState::sortWorldButtonsByFavorites() {
 void MenuState::resetSelection() {
    if (anySelected) {
       anySelected = false;
-      selectedButton->texture = longButtonTexture;
+      selectedButton->texture = Assets.longButtonTexture;
       selectedButton = nullptr;
    }
 }

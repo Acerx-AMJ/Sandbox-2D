@@ -1,3 +1,4 @@
+#include "mngr/assets.hpp"
 #include "objs/parallax.hpp"
 #include "SRU/assets.hpp"
 #include "SRU/random.hpp"
@@ -50,11 +51,6 @@ static const std::array<s, (size_t)MapGenerator::Biome::count> BIOME_FOREGROUND_
 // Constructor
 
 void Background::init() {
-   sunTexture = getTexture("sun");
-   moonTexture = getTexture("moon");
-   starsTexture = getTexture("stars");
-   skyTexture = getTexture("sky");
-
    setBackground(MapGenerator::Biome(randomIndex((size_t)MapGenerator::Biome::count)));
    update(0, 0, 0);
 }
@@ -136,22 +132,24 @@ void Background::render() {
    Vector2 origin = getOrigin(screenSize);
 
    // Draw the sky
-   drawTexture(skyTexture, getWindowArea(), TOP_LEFT, ColorLerp(SKY_COLOR_DAY, SKY_COLOR_NIGHT, fade));
+   drawTexture(Assets.skyTexture, getWindowArea(), TOP_LEFT, ColorLerp(SKY_COLOR_DAY, SKY_COLOR_NIGHT, fade));
 
    for (int i = 0; i < starCount; ++i) {
       BackgroundStar &star = stars[i];
-      drawTexture(starsTexture, R4(star.position * screenSize, star.size), TOP_LEFT, Fade(WHITE, 0.5f - (1.0f - fade)), R4(star.frameX * starsTexture.height, 0.0f, starsTexture.height, starsTexture.height));
+      float theight = Assets.starsTexture.height;
+      drawTexture(Assets.starsTexture, R4(star.position * screenSize, star.size), TOP_LEFT, Fade(WHITE, 0.5f - (1.0f - fade)), R4(star.frameX * theight, 0.0f, theight, theight));
    }
 
    // Draw either moon or sun based on the time
    if (isNight) {
       Vector2 position = {origin.x, screenSize.y};
       Vector2 size = mapRatioToArea(MOON_SIZE, WINDOW_AREA, CUBIC_RATIO);
-      drawTexture(moonTexture, R4(position, size), origin / size, WHITE, R4(moonPhase * moonTexture.height, 0.0f, moonTexture.height, moonTexture.height), currentTime - 180.0f);
+      float theight = Assets.moonTexture.height;
+      drawTexture(Assets.moonTexture, R4(position, size), origin / size, WHITE, R4(moonPhase * theight, 0.0f, theight, theight), currentTime - 180.0f);
    } else {
       Vector2 position = {origin.x, screenSize.y};
       Vector2 size = mapRatioToArea(SUN_SIZE, WINDOW_AREA, CUBIC_RATIO);
-      drawTexture(sunTexture, R4(position, size), origin / size, WHITE, FULL_SOURCE, currentTime);
+      drawTexture(Assets.sunTexture, R4(position, size), origin / size, WHITE, FULL_SOURCE, currentTime);
    }
 
    // Draw backgrounds

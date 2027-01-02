@@ -42,7 +42,6 @@ struct Player {
    std::vector<int> liquidCounts;
    std::vector<char> craftingStationsInRange;
 
-   Texture texture;
    Vector2 position, spawnPos, velocity, previousPosition, delta;
    bool blockInput = false;
    bool feetCollision = false;

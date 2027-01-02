@@ -1,5 +1,5 @@
+#include "mngr/assets.hpp"
 #include "objs/map.hpp"
-#include "SRU/assets.hpp"
 #include "SRU/render.hpp"
 #include "SRU/util.hpp"
 #include "objs/player.hpp"
@@ -19,15 +19,6 @@ Registry<LiquidData, liquidid_t> Liquids ("none", {});
 // Map constructors
 
 void Map::init() {
-   initThreadSafe();
-   initContainers();
-}
-
-void Map::initThreadSafe() {
-   waterTimeShaderLocation = GetShaderLocation(getShader("water"), "time");
-}
-
-void Map::initContainers() {
    const int area = sizeX * sizeY;
    blocks = std::vector<Block>(area, Block{});
    walls = std::vector<Wall>(area, Wall{});
@@ -596,10 +587,9 @@ void Map::render(const std::vector<DroppedItem> &droppedItems, const Player &pla
 
    // Render fluids
    if (liquidShaderEnabled) {
-      Shader &waterShader = getShader("water");
       float time = GetTime();
-      SetShaderValue(waterShader, waterTimeShaderLocation, &time, SHADER_UNIFORM_FLOAT);
-      BeginShaderMode(waterShader);
+      SetShaderValue(Assets.waterShader, Assets.waterShaderTimeLocation, &time, SHADER_UNIFORM_FLOAT);
+      BeginShaderMode(Assets.waterShader);
    }
 
    // Render fluids

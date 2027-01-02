@@ -78,9 +78,4 @@ struct GameState: public State {
    float maxToolRange = DEFAULT_TOOL_RANGE;
    float timeSpeed = 1.0f;
    bool renderUI = true;
-
-   // Assets
-
-   Texture buttonTexture, vignetteTexture, breakingTexture, bubbleTexture, heartTexture;
-   Shader grayscaleShader;
 };

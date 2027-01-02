@@ -1,10 +1,10 @@
+#include "mngr/assets.hpp"
 #include "ui/input.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/input.hpp"
 #include "SRU/render.hpp"
 #include "SRU/text.hpp"
 #include "SRU/util.hpp"
-#include "mngr/data.hpp"
 #include <algorithm>
 
 // Constants
@@ -143,7 +143,7 @@ void Input::render() {
    }
 
    if (wrapinput) {
-      wrapInPlace(selected, ChewyFont, rect.width - mapRatioToWidth(TEXT_WRAP_PADDING, WINDOW_AREA, CUBIC_RATIO), fontsize);
+      wrapInPlace(selected, Assets.font, rect.width - mapRatioToWidth(TEXT_WRAP_PADDING, WINDOW_AREA, CUBIC_RATIO), fontsize);
    }
 
    if (typing && rendercursor && !text.empty()) {
@@ -165,10 +165,10 @@ void Input::render() {
          find = before.find('\n', lineStart);
       }
 
-      Vector2 textTopleft = R4anchor(rect, origin, textOrigin) - getTextOrigin(ChewyFont, selected.c_str(), fontsize, textOrigin);
-      float lineWidth = getTextSize(ChewyFont, before.substr(lineStart).c_str(), fontsize).x;
-      float lineHeight = lineIndex * getTextSize(ChewyFont, "X", fontsize).y;
+      Vector2 textTopleft = R4anchor(rect, origin, textOrigin) - getTextOrigin(Assets.font, selected.c_str(), fontsize, textOrigin);
+      float lineWidth = getTextSize(Assets.font, before.substr(lineStart).c_str(), fontsize).x;
+      float lineHeight = lineIndex * getTextSize(Assets.font, "X", fontsize).y;
       drawRect(V2(lineWidth, lineHeight) + textTopleft, V2(fontsize * (15.0f / 35.0f), fontsize), TOP_LEFT, Fade(WHITE, 0.75f));
    }
-   drawText(ChewyFont, R4anchor(rect, origin, textOrigin), selected.c_str(), fontsize, textOrigin, Color{value, value, value, 255});
+   drawText(Assets.font, R4anchor(rect, origin, textOrigin), selected.c_str(), fontsize, textOrigin, Color{value, value, value, 255});
 }

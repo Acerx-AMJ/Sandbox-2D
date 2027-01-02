@@ -1,7 +1,7 @@
 #include "game/state.hpp"
+#include "mngr/assets.hpp"
 #include "objs/player.hpp"
 #include "SRU/audio.hpp"
-#include "SRU/assets.hpp"
 #include "SRU/random.hpp"
 #include <SRU/render.hpp>
 #include <SRU/util.hpp>
@@ -50,7 +50,6 @@ void Player::init() {
    delta = velocity = {0, 0};
    previousPosition = position;
 
-   texture = getTexture("player");
    liquidCounts.resize(Liquids.count);
    craftingStationsInRange.resize((int)CraftingStationType::count);
 }
@@ -469,8 +468,8 @@ void Player::render(float accumulator) const {
    const float flippedFrameX = (flipX ? -PLAYER_FRAME_SIZE_X : PLAYER_FRAME_SIZE_X);
 
    // render the player
-   drawTexture(texture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {frameX * PLAYER_FRAME_SIZE_X, 0.f, flippedFrameX, PLAYER_FRAME_SIZE_Y});
-   drawTexture(texture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {PLAYER_FRAME_SIZE_X * (breakingBlock || placedBlockAnimation ? 10 + breakAnimation : frameX), PLAYER_FRAME_SIZE_Y, flippedFrameX, PLAYER_FRAME_SIZE_Y});
+   drawTexture(Assets.playerTexture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {frameX * PLAYER_FRAME_SIZE_X, 0.f, flippedFrameX, PLAYER_FRAME_SIZE_Y});
+   drawTexture(Assets.playerTexture, drawPos, PLAYER_SIZE, TOP_LEFT, drawColor, {PLAYER_FRAME_SIZE_X * (breakingBlock || placedBlockAnimation ? 10 + breakAnimation : frameX), PLAYER_FRAME_SIZE_Y, flippedFrameX, PLAYER_FRAME_SIZE_Y});
 
    // offset X, offset Y, rotation
    constexpr static Vector3 toolData[] = {

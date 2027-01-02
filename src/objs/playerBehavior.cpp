@@ -1,3 +1,4 @@
+#include "mngr/assets.hpp"
 #include "objs/playerBehavior.hpp"
 #include "objs/inventory.hpp"
 #include "objs/player.hpp"
@@ -44,13 +45,6 @@ static ToolData getTargetToolData(const Map &map, BreakTarget target, int x, int
    case BreakTarget::wall:      return Blocks.get(map.getWall(x, y).id).wallTool;
    default: return {};
    }
-}
-
-// Init
-
-void PlayerBehavior::init() {
-   waterPreviewShader = getShader("water_preview");
-   waterPreviewTimeLocation = GetShaderLocation(waterPreviewShader, "time");
 }
 
 // Update
@@ -282,8 +276,8 @@ void PlayerBehavior::renderPreview(Map &map, Player &player, Inventory &inventor
          Color tint = (map.getBlock(mouseX, mouseY).tile != TileType::root || map.isEmpty(mouseX, mouseY) ? WHITE : RED);
          float time = GetTime();
 
-         SetShaderValue(waterPreviewShader, waterPreviewTimeLocation, &time, SHADER_UNIFORM_FLOAT);
-         BeginShaderMode(waterPreviewShader);
+         SetShaderValue(Assets.waterPreviewShader, Assets.waterPreviewShaderTimeLocation, &time, SHADER_UNIFORM_FLOAT);
+         BeginShaderMode(Assets.waterPreviewShader);
          drawTexture(Liquids.get(data.liquid).texture, V2(mouseX, mouseY), {1.0f, 1.0f}, TOP_LEFT, Fade(tint, FURNITURE_PREVIEW_ALPHA));
          EndShaderMode();
       }

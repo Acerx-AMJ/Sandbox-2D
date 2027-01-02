@@ -1,6 +1,6 @@
+#include "mngr/assets.hpp"
 #include "ui/checkbox.hpp"
 #include "ui/keybindIndicator.hpp"
-#include "SRU/assets.hpp"
 #include "SRU/audio.hpp"
 #include "SRU/input.hpp"
 #include "SRU/render.hpp"
@@ -9,8 +9,6 @@
 void CheckBox::init(Vector2 origin, const std::string &keybind) {
    this->origin = origin;
    this->keybind = keybind;
-   textureOn = getTexture("checkbox_checked");
-   textureOff = getTexture("checkbox_unchecked");
 }
 
 void CheckBox::update() {
@@ -25,6 +23,6 @@ void CheckBox::update() {
 }
 
 void CheckBox::render() {
-   drawTexture((checked ? textureOn : textureOff), rect, origin);
+   drawTexture((checked ? Assets.checkboxChecked : Assets.checkboxUnchecked), rect, origin);
    drawKeybindIndicator(keybind, R4anchor(rect, origin, TOP_RIGHT));
 }

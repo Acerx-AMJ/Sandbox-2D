@@ -1,9 +1,8 @@
 #include "game/gameState.hpp"
 #include "game/menuState.hpp"
-#include "mngr/data.hpp"
+#include "mngr/assets.hpp"
 #include "mngr/fileio.hpp"
 #include "SRU/audio.hpp"
-#include "SRU/assets.hpp"
 #include "SRU/input.hpp"
 #include "SRU/particles.hpp"
 #include "SRU/render.hpp"
@@ -12,14 +11,6 @@
 // Constructors
 
 GameState::GameState(const std::string &worldName) {
-   buttonTexture = getTexture("button");
-   vignetteTexture = getTexture("vignette");
-   breakingTexture = getTexture("break_animation");
-   bubbleTexture = getTexture("bubble_icon");
-   heartTexture = getTexture("heart_icon");
-   grayscaleShader = getShader("grayscale");
-   playerBehavior.init();
-   
    // Init world and camera
    this->worldName = worldName;
    loadWorldData(worldName, *this);
@@ -32,8 +23,8 @@ GameState::GameState(const std::string &worldName) {
    calculateCameraBounds();
 
    // Init UI
-   continueButton.init(buttonTexture, CENTER, "Continue");
-   menuButton.init(buttonTexture, CENTER, "Save & Quit");
+   continueButton.init(Assets.buttonTexture, CENTER, "Continue");
+   menuButton.init(Assets.buttonTexture, CENTER, "Save & Quit");
    pauseButton.init({0}, CENTER, "Pause");
    console.init(*this);
    updateResponsiveness();
@@ -205,9 +196,9 @@ void GameState::render() {
 
    if (phase == Phase::died) {
       EndMode2D();
-      drawTexture(vignetteTexture, getWindowArea(), TOP_LEFT);
-      drawTextResponsive(ChewyFont, V2(0.5f, 0.5f - 0.0278f), "YOU'VE DIED!", 120, CENTER, RED);
-      drawTextResponsive(ChewyFont, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWNING IN %d...", int(timeToRespawn - deathTimer) + 1), 50, CENTER, RED);
+      drawTexture(Assets.vignetteTexture, getWindowArea(), TOP_LEFT);
+      drawTextResponsive(Assets.font, V2(0.5f, 0.5f - 0.0278f), "YOU'VE DIED!", 120, CENTER, RED);
+      drawTextResponsive(Assets.font, V2(0.5f, 0.5f + 0.0278f), TextFormat("RESPAWNING IN %d...", int(timeToRespawn - deathTimer) + 1), 50, CENTER, RED);
       return;
    }
 
@@ -218,8 +209,8 @@ void GameState::render() {
    // Render block breaking preview
    if (player.breakTime != 0.0f) {
       int textureX = (player.breakTime / player.breakSpeed) * 5;
-      int tsize = (breakingTexture.height);
-      DrawTexturePro(breakingTexture, R4(textureX * tsize, 0, tsize, tsize), R4(playerBehavior.lastBreakingX, playerBehavior.lastBreakingY, 1, 1), V2(), 0, WHITE);
+      int tsize = (Assets.breakingTexture.height);
+      DrawTexturePro(Assets.breakingTexture, R4(textureX * tsize, 0, tsize, tsize), R4(playerBehavior.lastBreakingX, playerBehavior.lastBreakingY, 1, 1), V2(), 0, WHITE);
    }
 
    // Render breath dynamically
@@ -238,13 +229,13 @@ void GameState::render() {
 
       for (int i = 0; i < bubbles; ++i) {
          float a = 1.0f - std::min(1.0f, float((i + 1) * breathValue - player.displayBreath) / breathValue);
-         drawTexture(bubbleTexture, {startingX + padding * i - halfSine, startingY - halfSine}, {size + sine, size + sine}, TOP_LEFT, Fade(WHITE, a));
+         drawTexture(Assets.bubbleTexture, {startingX + padding * i - halfSine, startingY - halfSine}, {size + sine, size + sine}, TOP_LEFT, Fade(WHITE, a));
       }
    }
    EndMode2D();
 
    if (!player.creative && player.hearts != player.maxHearts) {
-      drawTexture(vignetteTexture, getWindowArea(), TOP_LEFT, Fade(WHITE, 1.0f - float(player.hearts) / player.maxHearts));
+      drawTexture(Assets.vignetteTexture, getWindowArea(), TOP_LEFT, Fade(WHITE, 1.0f - float(player.hearts) / player.maxHearts));
    }
 
    // Render all of the hearts dynamically
@@ -260,14 +251,14 @@ void GameState::render() {
       Rectangle area = mapRatioToArea(R4(0.99f, 0.035f, heartsPerRow * 0.025f, rows * 0.025f), TOP_RIGHT, WINDOW_AREA, CUBIC_RATIO);
       Vector2 size = mapRatioToArea(0.023f, 0.023f, WINDOW_AREA, CUBIC_RATIO) - V2(sine);
 
-      BeginShaderMode(grayscaleShader);
+      BeginShaderMode(Assets.grayscaleShader);
       for (int i = 0; i < heartCount; ++i) {
          float a = 1.0f - std::min(1.0f, float((i + 1) * heartValue - player.displayHearts) / heartValue);
-         drawTexture(heartTexture, gridPosition(area, heartsPerRow, rows, i % heartsPerRow, i / heartsPerRow, CENTER), size, CENTER, Fade(WHITE, a));
+         drawTexture(Assets.heartTexture, gridPosition(area, heartsPerRow, rows, i % heartsPerRow, i / heartsPerRow, CENTER), size, CENTER, Fade(WHITE, a));
       }
       EndShaderMode();
       // bit of a grid hack. index out of bounds to get the preffered position. only works because there are no checks there
-      drawText(ChewyFont, gridPosition(area, heartsPerRow, rows, heartsPerRow / 2, -1, CENTER_LEFT), TextFormat("HP: %d/%d", player.hearts, player.maxHearts), getFontSizeScaled(20));
+      drawText(Assets.font, gridPosition(area, heartsPerRow, rows, heartsPerRow / 2, -1, CENTER_LEFT), TextFormat("HP: %d/%d", player.hearts, player.maxHearts), getFontSizeScaled(20));
    }
 
    // Render other game UI
